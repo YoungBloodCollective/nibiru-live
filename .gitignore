@@ -1,0 +1,11 @@
+node_modules
+node_modules.nosync
+dist
+dev-dist
+android/app/build
+android/build
+android/.gradle
+*.apk
+.DS_Store
+*.tsbuildinfo
+data-raw/official-map.png

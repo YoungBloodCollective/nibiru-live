@@ -1,0 +1,73 @@
+import { useMemo, useState } from 'react'
+import { CATEGORY, MAP_CATS, nearestPlace, POIS, type Category, type Poi } from '../data/venue'
+import { dist, fmtDist, walkMinutes } from '../geo/geo'
+import { useStore } from '../state/store'
+import { Icon } from './Icon'
+import { nearLabel } from './MapOverlay'
+import { useCrowd } from '../state/crowd'
+
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
+const DUP = POIS.reduce<Record<string, number>>((a, p) => ({ ...a, [p.name]: (a[p.name] ?? 0) + 1 }), {})
+
+function title(p: Poi) {
+  const n = DUP[p.name] > 1 ? nearestPlace(p.pos) : null
+  const near = nearLabel(p) ?? (n && n.id !== p.id ? `lângă ${n.name}` : null)
+  return near ? `${p.name} ${near}` : p.name
+}
+
+export function Explore({ onClose }: { onClose: () => void }) {
+  const [q, setQ] = useState('')
+  const [cat, setCat] = useState<Category | null>(null)
+  const me = useStore(s => s.me.pos)
+  const crowd = useCrowd()
+  const select = useStore(s => s.select)
+  const fly = useStore(s => s.fly)
+  const cats = useMemo(() => MAP_CATS.filter(c => POIS.some(p => p.cat === c)), [])
+  const rows = useMemo(() => {
+    const words = norm(q).split(/\s+/).filter(Boolean)
+    const list = POIS.filter(p => (!cat || p.cat === cat) && words.every(w => norm(`${title(p)} ${CATEGORY[p.cat].label}`).includes(w)))
+      .map(p => ({ p, d: me ? dist(me, p.pos) : null, c: crowd.get(p.id) }))
+    const cost = (r: (typeof list)[number]) => (r.d !== null ? r.d / 75 : 0) + (cat && r.c?.wait != null ? r.c.wait : 0)
+    const exact = (r: (typeof list)[number]) => (words.length && norm(r.p.name).startsWith(words.join(' ')) ? 0 : 1)
+    return list.sort((a, b) => exact(a) - exact(b) || (a.d !== null || (cat && a.c) ? cost(a) - cost(b) : 0) || a.p.name.localeCompare(b.p.name, 'ro'))
+  }, [q, cat, me, crowd])
+  const open = (p: Poi) => {
+    onClose()
+    select({ type: 'poi', id: p.id })
+    fly(p.pos, p.cat === 'stage' ? 300 : 190)
+  }
+  return (
+    <section className="explore" role="dialog" aria-label="Explorează">
+      <div className="explore-head">
+        <h2 className="sheet-title">Explorează</h2>
+        <button className="sheet-close" onClick={onClose} aria-label="Închide">×</button>
+      </div>
+      <label className="explore-search">
+        <Icon name="search" size={16} />
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Caută o scenă, un stand, toalete…" enterKeyHint="search" autoFocus={false} />
+      </label>
+      <div className="explore-cats" role="toolbar" aria-label="Categorii">
+        {cats.map(c => (
+          <button key={c} className={`dot-chip ${cat === c ? 'on' : ''}`} style={{ '--c': CATEGORY[c].color } as React.CSSProperties} aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)}>
+            <span className="dot-chip-dot" />{CATEGORY[c].label}
+          </button>
+        ))}
+      </div>
+      <div className="explore-count">{rows.length} {rows.length === 1 ? 'loc' : 'locuri'}{cat && crowd.size && rows.some(r => r.c?.wait != null) ? ' · cele mai rapide primele (drum + coadă)' : me ? ' · cele mai apropiate primele' : ''}</div>
+      <ul className="explore-list">
+        {rows.map(({ p, d, c }) => (
+          <li key={p.id}>
+            <button onClick={() => open(p)}>
+              <span className="explore-ico" style={{ '--c': CATEGORY[p.cat].color } as React.CSSProperties}><Icon name={p.cat} size={15} /></span>
+              <span className="explore-name"><b>{title(p)}</b><small>{CATEGORY[p.cat].label}{p.num ? ` · nr. ${p.num}` : ''}</small></span>
+              {c && c.wait !== null && p.cat !== 'medic' && <span className={`wait-chip lvl-${c.level}`}>{c.wait < 1 ? 'liber' : `${c.wait}′ coadă`}</span>}
+              {d !== null && <span className="explore-d">{fmtDist(d)}<small>{walkMinutes(d)} min</small></span>}
+            </button>
+          </li>
+        ))}
+        {!rows.length && <li className="muted center small">Nimic găsit. Încearcă alt cuvânt.</li>}
+      </ul>
+    </section>
+  )
+}
