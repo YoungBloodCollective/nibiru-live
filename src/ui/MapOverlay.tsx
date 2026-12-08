@@ -10,6 +10,10 @@ import { Explore } from './Explore'
 import { fasterAlternative, fmtPeople, LEVEL_LABEL, STAGE_LEVEL_LABEL, useCrowd } from '../state/crowd'
 import { useEffect, useState } from 'react'
 import { CHALLENGE_BY_POI } from '../data/challenges'
+import { FOOD_BY_POI } from '../data/food'
+import { ACTIVITY_BY_POI } from '../data/activities'
+import { queueFor } from './OrderSheet'
+import { useBest } from './ActivitySheet'
 import { NowTicker } from './NowPanel'
 
 function PinBar() {
@@ -133,6 +137,34 @@ function CrowdLine({ poi }: { poi: Poi }) {
   )
 }
 
+function FoodBlock({ poiId }: { poiId: string }) {
+  const stand = FOOD_BY_POI[poiId]
+  const now = useFestivalNow()
+  const crowd = useCrowd()
+  if (!stand) return null
+  const closed = stand.opensAt !== undefined && now.minutes < stand.opensAt
+  return (
+    <div className="info-box" style={{ '--b': '#ff7a45' } as React.CSSProperties}>
+      <div className="info-row"><span className={`status ${closed ? 'off' : 'on'}`}>{closed ? `Închis · deschide la ${fmtTime(stand.opensAt!)}` : 'Deschis'}</span><span>Coadă estimată: <b>{queueFor(crowd.get(poiId)?.wait)}</b></span></div>
+      <ul className="menu menu-read">{stand.menu.map(i => <li key={i.id}><span>{i.name}</span><b>{i.price} lei</b></li>)}</ul>
+      <p className="muted small">Preparare ~{stand.prepMinutes} min · actualizat acum 2 min</p>
+    </div>
+  )
+}
+
+function ActivityBlock({ poiId }: { poiId: string }) {
+  const a = ACTIVITY_BY_POI[poiId]
+  const { scores, best } = useBest(poiId)
+  if (!a) return null
+  return (
+    <div className="info-box" style={{ '--b': '#22d3ee' } as React.CSSProperties}>
+      <div className="info-row"><span className={`status ${a.full ? 'off' : 'on'}`}>{a.full ? 'Plin' : 'Deschis'}</span><span>Așteptare: <b>{a.waitMinutes ? `~${a.waitMinutes} min` : 'intri acum'}</b></span></div>
+      <p className="small">{a.how}</p>
+      <p className="muted small">Încercări rămase: {a.maxAttempts - scores.length} din {a.maxAttempts}{best !== null ? ` · cel mai bun scor ${best}` : ''}</p>
+    </div>
+  )
+}
+
 function PoiSheet({ id }: { id: string }) {
   const poi = POI_BY_ID[id]
   const select = useStore(s => s.select)
@@ -140,6 +172,11 @@ function PoiSheet({ id }: { id: string }) {
   const challenge = CHALLENGE_BY_POI[id]
   const won = useStore(s => s.rewards.some(r => r.challengeId === challenge?.id && r.win))
   const stamped = useStore(s => s.stamps.some(x => x.challengeId === challenge?.id && x.poiId === id))
+  const food = FOOD_BY_POI[id]
+  const activity = ACTIVITY_BY_POI[id]
+  const now = useFestivalNow()
+  const closed = !!food && food.opensAt !== undefined && now.minutes < food.opensAt
+  const open = useStore(s => s.openOverlay)
   useEffect(() => { useStore.getState().track('poi_open') }, [id])
   if (!poi) return null
   const c = CATEGORY[poi.cat]
@@ -154,13 +191,18 @@ function PoiSheet({ id }: { id: string }) {
       {poi.desc && <p className="sheet-desc">{poi.desc}</p>}
       {poi.cat === 'stage' && <StageNow stageId={poi.id} />}
       {challenge && <SponsorChallenge poiId={poi.id} />}
+      {food && <FoodBlock poiId={poi.id} />}
+      {activity && <ActivityBlock poiId={poi.id} />}
       <DistanceLine to={poi.pos} />
       {poi.items && <ul className="items">{poi.items.map(i => <li key={i}>{i}</li>)}</ul>}
       <div className="sheet-actions">
         {poi.cat === 'stage' && <StageActions stageId={poi.id} />}
         {challenge && (!won || challenge.type === 'stamp') && !(challenge.type === 'stamp' && (stamped || won)) && <button className="btn btn-go" onClick={start}>{challenge.type === 'stamp' ? 'Check-in la stand' : 'Începe provocarea'}</button>}
         {challenge && won && <button className="btn btn-dark" onClick={start}>Vezi codul</button>}
-        <button className={`btn ${poi.cat === 'stage' || challenge ? 'btn-dark' : 'btn-go'}`} onClick={() => void showRoute(poi.pos, poi.name)}><Icon name="compass" size={17} />Mergi la</button>
+        {food && <button className="btn btn-go" disabled={closed} onClick={() => open({ kind: 'order', poiId: id })}>{closed ? 'Standul este închis acum' : 'Precomandă'}</button>}
+        {activity && <button className="btn btn-go" onClick={() => open({ kind: 'play', poiId: id })}>Joacă</button>}
+        {activity && <button className="btn btn-dark" onClick={() => open({ kind: 'board', poiId: id })}>Clasament</button>}
+        <button className={`btn ${poi.cat === 'stage' || challenge || food || activity ? 'btn-dark' : 'btn-go'}`} onClick={() => void showRoute(poi.pos, poi.name)}><Icon name="compass" size={17} />Mergi la</button>
         {demo && <button className="btn btn-ghost" onClick={() => { moveMeTo(poi.pos); select(null) }}>Mută-mă aici (demo)</button>}
       </div>
     </section>

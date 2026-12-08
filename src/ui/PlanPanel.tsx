@@ -4,6 +4,8 @@ import { fmtTime, LINEUP } from '../data/lineup'
 import { POI_BY_ID } from '../data/venue'
 import { useStore } from '../state/store'
 import { useNow } from './NowPanel'
+import { ACTIVITIES } from '../data/activities'
+import { board } from './ActivitySheet'
 
 function go(poiId: string) {
   const st = useStore.getState()
@@ -20,6 +22,9 @@ export function PlanPanel() {
   const rewards = useStore(s => s.rewards).filter(r => r.win)
   const stamps = useStore(s => s.stamps)
   const toggleFav = useStore(s => s.toggleFav)
+  const orders = useStore(s => s.orders)
+  const scores = useStore(s => s.scores)
+  const cancel = useStore(s => s.cancelOrder)
   useEffect(() => { useStore.getState().track('plan_open') }, [])
   const reminders = LINEUP.filter(s => favs.includes(s.id)).sort((a, b) => a.day - b.day || a.start - b.start)
   const inProgress = CHALLENGES.filter(c => c.type === 'stamp' && !rewards.some(r => r.challengeId === c.id) && stamps.some(s => s.challengeId === c.id))
@@ -83,7 +88,39 @@ export function PlanPanel() {
       ) : <p className="plan-empty">Nu ai provocări completate. Începe cu un sponsor.</p>}
 
       <h3 className="plan-h">Comenzi</h3>
-      <p className="plan-empty">Nu ai comenzi. Precomanda la food vine în curând.</p>
+      {orders.length ? (
+        <ul className="plan-list">
+          {orders.map(o => {
+            const until = o.pickup - now.minutes
+            return (
+              <li key={o.id} className="plan-item">
+                <div>
+                  <b>{POI_BY_ID[o.poiId]?.name} · ridici la {fmtTime(o.pickup)}</b>
+                  <small>{o.items.map(i => `${i.qty} × ${i.name}`).join(', ')} · {o.total} lei, plătești la stand</small>
+                  <small className={until <= 0 ? 'ready' : ''}>{until > 0 ? `În preparare · gata în ${until} min` : 'Gata de ridicat'}</small>
+                </div>
+                <button className="btn btn-small" onClick={() => { cancel(o.id); useStore.getState().showToast('Comandă anulată.') }}>Anulează</button>
+              </li>
+            )
+          })}
+        </ul>
+      ) : <p className="plan-empty">Nu ai comenzi. Precomandă la un stand de food.</p>}
+
+      <h3 className="plan-h">Activitate</h3>
+      {ACTIVITIES.some(a => scores[a.poiId]?.length) ? (
+        <ul className="plan-list">
+          {ACTIVITIES.filter(a => scores[a.poiId]?.length).map(a => {
+            const best = Math.max(...scores[a.poiId])
+            const rank = board(a, best).find(r => r.me)?.rank
+            return (
+              <li key={a.poiId} className="plan-item">
+                <div><b>{a.title} · {best} puncte</b><small>{POI_BY_ID[a.poiId]?.name} · locul {rank} · {a.maxAttempts - scores[a.poiId].length} încercări rămase</small></div>
+                <button className="btn btn-small" onClick={() => useStore.getState().openOverlay({ kind: 'board', poiId: a.poiId })}>Clasament</button>
+              </li>
+            )
+          })}
+        </ul>
+      ) : <p className="plan-empty">Nu ai jucat încă. Alege o activitate.</p>}
 
       <button className="btn btn-ghost btn-block plan-reset" onClick={reset}>Resetează demo</button>
     </section>

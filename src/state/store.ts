@@ -7,6 +7,8 @@ export type Tab = 'map' | 'now' | 'plan' | 'program'
 
 export interface Reward { challengeId: string; poiId: string; label: string; code: string; win: boolean; ts: number }
 export interface Stamp { challengeId: string; poiId: string; ts: number }
+export interface Order { id: string; poiId: string; items: { id: string; name: string; qty: number; price: number }[]; total: number; pickup: number; day: number; ts: number }
+export type Overlay = { kind: 'challenge' | 'order' | 'play' | 'board'; poiId: string }
 
 export interface Me {
   pos: XZ | null
@@ -33,7 +35,9 @@ interface State {
   stamps: Stamp[]
   spins: Record<string, number>
   insights: Record<string, number>
-  challenge: string | null
+  overlay: Overlay | null
+  orders: Order[]
+  scores: Record<string, number[]>
   stageFilter: string
   showToast(text: string): void
   setTab(t: Tab): void
@@ -51,6 +55,10 @@ interface State {
   spin(challengeId: string): number
   track(event: string): void
   openChallenge(poiId: string | null): void
+  openOverlay(o: Overlay | null): void
+  addOrder(o: Order): void
+  cancelOrder(id: string): void
+  addScore(poiId: string, score: number): void
   openProgram(stageId: string): void
   resetDemo(): void
 }
@@ -76,10 +84,12 @@ export const useStore = create<State>()(
       stamps: [],
       spins: {},
       insights: {},
-      challenge: null,
+      overlay: null,
+      orders: [],
+      scores: {},
       stageFilter: 'all',
       showToast: text => set({ toast: { text, nonce: Math.random() } }),
-      setTab: tab => set(tab === get().tab ? { tab } : { tab, challenge: null }),
+      setTab: tab => set(tab === get().tab ? { tab } : { tab, overlay: null }),
       select: selected => set({ selected }),
       setRoute: route => set({ route }),
       setFilters: filters => set({ filters }),
@@ -105,13 +115,20 @@ export const useStore = create<State>()(
         return n
       },
       track: e => set({ insights: { ...get().insights, [e]: (get().insights[e] ?? 0) + 1 } }),
-      openChallenge: challenge => set({ challenge }),
+      openChallenge: poiId => set({ overlay: poiId ? { kind: 'challenge', poiId } : null }),
+      openOverlay: overlay => set({ overlay }),
+      addOrder: o => {
+        set({ orders: [...get().orders, o] })
+        get().track('order_created')
+      },
+      cancelOrder: id => set({ orders: get().orders.filter(o => o.id !== id) }),
+      addScore: (poiId, score) => set({ scores: { ...get().scores, [poiId]: [...(get().scores[poiId] ?? []), score] } }),
       openProgram: stageFilter => set({ tab: 'program', stageFilter, selected: null }),
-      resetDemo: () => set({ favSets: [], rewards: [], stamps: [], spins: {}, insights: {}, challenge: null }),
+      resetDemo: () => set({ favSets: [], rewards: [], stamps: [], spins: {}, insights: {}, overlay: null, orders: [], scores: {} }),
     }),
     {
       name: 'nibiru-live:v1',
-      partialize: s => ({ lite: s.lite, favSets: s.favSets, rewards: s.rewards, stamps: s.stamps, spins: s.spins, insights: s.insights }),
+      partialize: s => ({ lite: s.lite, favSets: s.favSets, rewards: s.rewards, stamps: s.stamps, spins: s.spins, insights: s.insights, orders: s.orders, scores: s.scores }),
     },
   ),
 )

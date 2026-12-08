@@ -12,6 +12,8 @@ import { MapFallback, webglAvailable } from './ui/MapFallback'
 import { NowPanel } from './ui/NowPanel'
 import { PlanPanel } from './ui/PlanPanel'
 import { ChallengeSheet } from './ui/ChallengeSheet'
+import { OrderSheet } from './ui/OrderSheet'
+import { ActivitySheet } from './ui/ActivitySheet'
 import { startRouting } from './state/routes'
 
 const MapScene = lazy(() => import('./scene/MapScene').then(m => ({ default: m.MapScene })))
@@ -19,7 +21,7 @@ const HAS_GL = webglAvailable()
 
 export function App() {
   const tab = useStore(s => s.tab)
-  const challenge = useStore(s => s.challenge)
+  const overlay = useStore(s => s.overlay)
   useEffect(() => {
     useStore.getState().track('map_open')
     return startRouting()
@@ -41,7 +43,9 @@ export function App() {
       {tab === 'program' && <ProgramPanel />}
       {tab === 'now' && <NowPanel />}
       {tab === 'plan' && <PlanPanel />}
-      {challenge && <ChallengeSheet key={challenge} poiId={challenge} />}
+      {overlay?.kind === 'challenge' && <ChallengeSheet key={overlay.poiId} poiId={overlay.poiId} />}
+      {overlay?.kind === 'order' && <OrderSheet key={overlay.poiId} poiId={overlay.poiId} />}
+      {(overlay?.kind === 'play' || overlay?.kind === 'board') && <ActivitySheet key={overlay.poiId + overlay.kind} poiId={overlay.poiId} view={overlay.kind} />}
       <BottomNav />
       <UpdatePrompt />
       <Toast />
