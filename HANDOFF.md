@@ -1,6 +1,6 @@
 # HANDOFF
 
-Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă).
+Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă) și hero flow-ul (scene + sponsori).
 
 - Link public: https://lively-sand-0e86efa0f.5.azurestaticapps.net
 - Repo: YoungBloodCollective/nibiru-live (privat). Push pe `main` = deploy (Azure Static Web Apps `nibiru-live`, resource group YBC, ~2 min).
@@ -24,19 +24,24 @@ Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă).
 - Pini pe categorii, filtre, căutare fără diacritice (Explorează) și card pentru fiecare locație.
 - Card de scenă cu „Acum” și „Urmează”, plus programul complet și favorite.
 - Coadă estimată pe card, cu sugestie de loc mai liber.
+- **Hero flow:**
+  - card de scenă cu „Pune reminder” pentru următorul artist și „Vezi programul”;
+  - 8 provocări la sponsori (`src/data/challenges.ts`), dintre care 7 cu roata (check-in, apoi 6 segmente; primul spin câștigă) și una cu stampile: Turul Lidl, 3 standuri, smoothie la final. Fiecare provocare dă un cod `NIBIRU-XXXX`;
+  - Planul (remindere și provocări), salvat în `localStorage` sub cheia `nibiru-live:v1`, cu buton „Resetează demo”;
+  - Acum: un ticker pe hartă cu 3 sugestii (scenă live, provocare) și ecranul Acum cu 6;
+  - bara de jos Hartă / Acum / Plan;
+  - deep links `#/poi/<id>`, `#/stage/<id>`, `#/plan`, `#/now`;
+  - insights numărate în store (`map_open`, `poi_open`, `reminder_set`, `challenge_start`, `challenge_complete`, `plan_open`), încă fără ecran.
 - Fallback fără WebGL: listă de locații în loc de hartă.
 
 ## Ce lipsește (următorii pași, din spec)
 
-1. Planul: remindere, comenzi, stampile, salvate în `localStorage` (`nibiru-live:v1`).
-2. Sponsor: check-in, roata cu 6 segmente, codul `NIBIRU-XXXX`.
-3. Food: meniu, precomandă, ora de ridicare.
-4. Activități și clasament.
-5. Tickerul „Acum” cu 3 sugestii și bara de jos Hartă / Acum / Plan.
-6. Deep links (`#/poi/<id>`, `#/plan`, `#/now`).
-7. Insights și About.
-8. Layout pe 3 coloane pentru desktop.
-9. Poster de fallback, video de backup, QR către link.
+1. Food: meniu, precomandă, ora de ridicare (secțiunea „Comenzi” din plan e goală).
+2. Activități și clasament.
+3. Ecranele Insights și About (cu „Demo. Codul nu este real.”).
+4. Layout pe 3 coloane pentru desktop.
+5. Poster de fallback, video de backup, QR către link.
+6. Test pe telefon real (iPhone și Android).
 
 ## Abateri de la spec (de confirmat cu Vlad)
 
@@ -45,6 +50,7 @@ Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă).
 - **Categoriile:** 10 categorii de pini în stilul hărții Nibiru, în loc de cele 5 din §7.7.
 - **Datele** stau în `src/data`, ca import, nu în `public/data`.
 - **§2.1 din spec se contrazice** (copiere de asset-uri și cod Nibiru). Am preluat doar date: geometrie, nume, descrieri. Nu am preluat cod, mesh-uri, texturi sau logouri.
+- **Sponsorii și premiile:** brandurile sunt cele de pe harta Nibiru (Takis, Lidl, Red Bull, eMAG, Oppo, BT, Sprite, Essence). Premiile și codurile sunt inventate și trebuie confirmate de Vlad înainte să arătăm demo-ul unui sponsor.
 - **Iconițele aplicației** (`public/icons`) sunt încă cele din BP Map.
 
 ## Cum rulezi

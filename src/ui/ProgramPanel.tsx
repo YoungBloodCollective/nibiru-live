@@ -17,7 +17,7 @@ const STAGE_FILTERS = [
   { id: 'nib-155', label: 'Main' },
   { id: 'nib-350', label: 'Center' },
   { id: 'nib-405', label: 'Dome' },
-  { id: 'fav', label: 'Ale mele' },
+  { id: 'fav', label: 'Remindere' },
 ]
 
 function stageName(id: string) {
@@ -39,7 +39,7 @@ function SetRow({ s, live, past, anchor }: { s: SetSlot; live: boolean; past: bo
         <button className="set-stage" onClick={() => { if (!stage) return; setTab('map'); select({ type: 'poi', id: stage.id }); fly(stage.pos, 300) }}>{stageName(s.stageId)} · {s.genre}</button>
       </div>
       <div className="set-actions">
-        <button className={`icon-btn ${fav ? 'icon-on' : ''}`} aria-label={fav ? 'Scoate de la favorite' : 'Adaugă la favorite'} aria-pressed={fav} onClick={() => toggleFav(s.id)}>{fav ? '★' : '☆'}</button>
+        <button className={`icon-btn ${fav ? 'icon-on' : ''}`} aria-label={fav ? `Șterge reminderul pentru ${s.artist}` : `Pune reminder pentru ${s.artist}`} aria-pressed={fav} onClick={() => { toggleFav(s.id); useStore.getState().showToast(fav ? 'Reminder șters.' : `Reminder setat pentru ${fmtTime(s.start)}.`) }}>{fav ? '★' : '☆'}</button>
       </div>
     </li>
   )
@@ -48,7 +48,8 @@ function SetRow({ s, live, past, anchor }: { s: SetSlot; live: boolean; past: bo
 export function ProgramPanel() {
   const now = useFestivalNow()
   const [day, setDay] = useState(now.day)
-  const [filter, setFilter] = useState('all')
+  const filter = useStore(s => s.stageFilter)
+  const setFilter = (stageFilter: string) => useStore.setState({ stageFilter })
   const favs = useStore(s => s.favSets)
   const sets = useMemo(() => {
     return LINEUP.filter(s => s.day === day)
@@ -92,7 +93,7 @@ export function ProgramPanel() {
         {STAGE_FILTERS.map(f => <button key={f.id} className={filter === f.id ? 'chip on' : 'chip'} onClick={() => setFilter(f.id)}>{f.label}</button>)}
       </div>
       {sets.length === 0 ? (
-        <p className="muted center">{filter === 'fav' ? 'Apasă ☆ la artiștii pe care vrei să-i vezi și apar aici.' : 'Nimic în ziua asta.'}</p>
+        <p className="muted center">{filter === 'fav' ? 'Apasă ☆ la artiștii pe care vrei să-i vezi și apar aici, și în plan.' : 'Nimic în ziua asta.'}</p>
       ) : (
         <ul className="sets">
           {sets.map(s => <SetRow key={s.id} s={s} anchor={s.id === firstUpcoming ? anchorRef : undefined} live={isToday && s.start <= now.minutes && now.minutes < s.end} past={isToday && s.end <= now.minutes} />)}

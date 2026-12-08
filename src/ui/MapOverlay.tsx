@@ -1,14 +1,16 @@
-import { CATEGORY, MAP_CATS, nearestPlace, POI_BY_ID, STAGE_IDS, type Poi } from '../data/venue'
+import { CATEGORY, MAP_CATS, nearestPlace, POI_BY_ID, type Poi } from '../data/venue'
 import { bearingLabel, dist, fmtDist, walkMinutes, type XZ } from '../geo/geo'
 import { locateMe, moveMeTo } from '../state/location'
-import { fmtTime, LINEUP, stageNowNext } from '../data/lineup'
+import { fmtTime, stageNowNext } from '../data/lineup'
 import { useFestivalNow } from './ProgramPanel'
 import { useStore } from '../state/store'
 import { HOME } from '../scene/home'
 import { Icon } from './Icon'
 import { Explore } from './Explore'
 import { fasterAlternative, fmtPeople, LEVEL_LABEL, STAGE_LEVEL_LABEL, useCrowd } from '../state/crowd'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { CHALLENGE_BY_POI } from '../data/challenges'
+import { NowTicker } from './NowPanel'
 
 function PinBar() {
   const filters = useStore(s => s.filters)
@@ -61,29 +63,47 @@ export function nearLabel(poi: Poi) {
 
 function StageNow({ stageId }: { stageId: string }) {
   const now = useFestivalNow()
-  const setTab = useStore(s => s.setTab)
   const { current, next } = stageNowNext(stageId, now)
-  if (!current && !next) return <p className="muted small">Nimic programat azi aici.</p>
+  if (!current && !next) return <p className="muted small">Programul nu este disponibil încă.</p>
   return (
     <div className="stage-now">
-      {current && <div><span className="live-dot">LIVE</span><b>{current.artist}</b><small>până la {fmtTime(current.end)}</small></div>}
-      {next && <div><span className="next-tag">urmează</span><b>{next.artist}</b><small>la {fmtTime(next.start)}</small></div>}
-      <button className="link" onClick={() => setTab('program')}>Tot programul</button>
+      {current && <div><span className="live-dot">ACUM</span><b>{current.artist}</b><small>până la {fmtTime(current.end)} · {current.genre}</small></div>}
+      {next && <div><span className="next-tag">urmează</span><b>{next.artist}</b><small>la {fmtTime(next.start)} · {next.genre}</small></div>}
     </div>
   )
 }
 
-function LiveStrip() {
+function StageActions({ stageId }: { stageId: string }) {
   const now = useFestivalNow()
-  const setTab = useStore(s => s.setTab)
-  const live = LINEUP.filter(s => s.day === now.day && s.start <= now.minutes && now.minutes < s.end && STAGE_IDS.includes(s.stageId)).sort((a, b) => STAGE_IDS.indexOf(a.stageId) - STAGE_IDS.indexOf(b.stageId))
-  if (!live.length) return null
-  const main = live[0]
+  const { next } = stageNowNext(stageId, now)
+  const set = useStore(s => (next ? s.favSets.includes(next.id) : false))
+  const toggle = useStore(s => s.toggleFav)
+  const openProgram = useStore(s => s.openProgram)
   return (
-    <button className="live-pill" onClick={() => setTab('program')}>
-      <span className="live-dot">LIVE</span>
-      <span className="live-pill-text"><b>{main.artist}</b> pe {POI_BY_ID[main.stageId]?.name}{live.length > 1 ? ` · +${live.length - 1} scene` : ''}</span>
-    </button>
+    <>
+      {next && (
+        <button className={`btn ${set ? 'btn-dark' : 'btn-go'}`} aria-pressed={set} onClick={() => {
+          toggle(next.id)
+          useStore.getState().showToast(set ? 'Reminder șters.' : `Reminder setat pentru ${fmtTime(next.start)}.`)
+        }}>{set ? `Reminder setat · ${fmtTime(next.start)}` : `Pune reminder · ${next.artist}`}</button>
+      )}
+      <button className="btn btn-dark" onClick={() => openProgram(stageId)}>Vezi programul</button>
+    </>
+  )
+}
+
+function SponsorChallenge({ poiId }: { poiId: string }) {
+  const c = CHALLENGE_BY_POI[poiId]
+  const won = useStore(s => s.rewards.find(r => r.challengeId === c?.id && r.win))
+  const stamps = useStore(s => s.stamps).filter(x => x.challengeId === c?.id)
+  if (!c) return null
+  return (
+    <div className="challenge-box">
+      <div className="challenge-head"><span className="tag" style={{ background: '#ffb86b' }}>Provocare</span><b>{c.title}</b></div>
+      <p>{c.description}</p>
+      {c.type === 'stamp' && <p className="small">Stampile: <b>{stamps.length} din {c.requiredStamps}</b>{stamps.some(s => s.poiId === poiId) ? ' · ai făcut check-in aici' : ''}</p>}
+      {won ? <p className="challenge-won">Ai completat provocarea: <b>{won.label}</b> <code>{won.code}</code></p> : <p className="small">Recompensă posibilă: <b>{c.reward}</b></p>}
+    </div>
   )
 }
 
@@ -117,21 +137,30 @@ function PoiSheet({ id }: { id: string }) {
   const poi = POI_BY_ID[id]
   const select = useStore(s => s.select)
   const demo = useStore(s => s.demo || s.me.source === 'demo')
+  const challenge = CHALLENGE_BY_POI[id]
+  const won = useStore(s => s.rewards.some(r => r.challengeId === challenge?.id && r.win))
+  const stamped = useStore(s => s.stamps.some(x => x.challengeId === challenge?.id && x.poiId === id))
+  useEffect(() => { useStore.getState().track('poi_open') }, [id])
   if (!poi) return null
   const c = CATEGORY[poi.cat]
   const near = nearLabel(poi)
+  const start = () => { useStore.getState().track('challenge_start'); useStore.getState().openChallenge(id) }
   return (
-    <section className="sheet" style={{ '--c': c.color } as React.CSSProperties}>
+    <section className="sheet" role="dialog" aria-labelledby="poi-title" style={{ '--c': c.color } as React.CSSProperties}>
       <button className="sheet-close" onClick={() => select(null)} aria-label="Închide">×</button>
-      <h2 className="sheet-title">{poi.name}</h2>
+      <h2 className="sheet-title" id="poi-title">{poi.name}</h2>
       <div className="sheet-tags"><span className="tag">{c.label}</span>{poi.sub && <span className="tag tag-ghost">{poi.sub}</span>}{poi.num ? <span className="tag tag-ghost">nr. {poi.num}</span> : null}{near && <span className="near">{near}</span>}</div>
       <CrowdLine poi={poi} />
       {poi.desc && <p className="sheet-desc">{poi.desc}</p>}
       {poi.cat === 'stage' && <StageNow stageId={poi.id} />}
+      {challenge && <SponsorChallenge poiId={poi.id} />}
       <DistanceLine to={poi.pos} />
       {poi.items && <ul className="items">{poi.items.map(i => <li key={i}>{i}</li>)}</ul>}
       <div className="sheet-actions">
-        <button className="btn btn-go" onClick={() => void showRoute(poi.pos, poi.name)}><Icon name="compass" size={17} />Mergi la</button>
+        {poi.cat === 'stage' && <StageActions stageId={poi.id} />}
+        {challenge && (!won || challenge.type === 'stamp') && !(challenge.type === 'stamp' && (stamped || won)) && <button className="btn btn-go" onClick={start}>{challenge.type === 'stamp' ? 'Check-in la stand' : 'Începe provocarea'}</button>}
+        {challenge && won && <button className="btn btn-dark" onClick={start}>Vezi codul</button>}
+        <button className={`btn ${poi.cat === 'stage' || challenge ? 'btn-dark' : 'btn-go'}`} onClick={() => void showRoute(poi.pos, poi.name)}><Icon name="compass" size={17} />Mergi la</button>
         {demo && <button className="btn btn-ghost" onClick={() => { moveMeTo(poi.pos); select(null) }}>Mută-mă aici (demo)</button>}
       </div>
     </section>
@@ -149,7 +178,7 @@ export function MapOverlay() {
   return (
     <>
       <PinBar />
-      {!selected && <LiveStrip />}
+      {!selected && <NowTicker />}
       {!selected && !explore && (
         <div className="fabs">
           <button className="fab" onClick={() => fly(HOME.target, HOME.dist)} title="Recentrează" aria-label="Recentrează harta"><Icon name="home" size={20} /></button>
