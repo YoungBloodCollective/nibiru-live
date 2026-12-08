@@ -533,3 +533,29 @@ code { font-family: ui-monospace, Menlo, monospace; }
 .clock-slider { width: 100%; accent-color: #ff4d9d; }
 .clock-ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
 .osm-attr { position: absolute; z-index: 20; left: 8px; bottom: calc(var(--nav-h) + var(--safe-b) + 4px); font-size: 10px; color: rgba(255, 255, 255, 0.55); background: rgba(0, 0, 0, 0.35); padding: 1px 6px; border-radius: 6px; text-decoration: none; }
+
+/* Desktop: 3 coloane (spec 9.3) */
+.desk { --nav-h: 0px; --top-h: 64px; --left-w: 320px; --right-w: 380px; }
+.desk .topbar { height: var(--top-h); padding: 0 16px 0 20px; border-bottom: 1px solid #1c1c1c; }
+.desk .brand-name { font-size: 26px; }
+.topnav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #111; border: 1px solid #262626; }
+.topnav button { position: relative; border: 0; background: none; border-radius: 999px; height: 38px; padding: 0 20px; font-weight: 700; font-size: 14px; color: var(--muted); }
+.topnav button:hover { color: #fff; }
+.topnav button.on { background: #ffa0d1; color: #1a0b14; }
+.topnav .nav-ico { display: none; }
+.topnav .badge { top: -5px; left: auto; right: -3px; }
+.desk .stage, .desk .pin-layer, .desk .fallback { top: var(--top-h); left: var(--left-w); right: var(--right-w); bottom: 0; }
+.desk .fallback { padding-top: 80px; }
+.desk .pinbar { top: var(--top-h); left: var(--left-w); right: var(--right-w); }
+.desk .ticker, .desk .explore-fab { display: none; }
+.desk .fabs { right: calc(var(--right-w) + 16px); bottom: 16px; }
+.desk .hint { left: calc(var(--left-w) + 16px); right: auto; bottom: 16px; max-width: 420px; }
+.desk .osm-attr { left: calc(var(--left-w) + 8px); bottom: 4px; }
+.desk .toast { left: calc(var(--left-w) + 16px); right: calc(var(--right-w) + 16px); top: calc(var(--top-h) + 64px); }
+.desk .snack { left: calc(50% - 30px); bottom: 24px; }
+.desk .explore-embedded { z-index: 30; left: 0; right: auto; width: var(--left-w); top: var(--top-h); bottom: 0; border: 0; border-right: 1px solid #1c1c1c; border-radius: 0; padding-bottom: 0; animation: none; }
+.desk .explore-list button:hover { background: #171717; }
+.desk .sheet, .desk .panel { top: var(--top-h); bottom: 0; right: 0; left: auto; width: var(--right-w); max-height: none; border: 0; border-left: 1px solid #1c1c1c; border-radius: 0; box-shadow: none; animation: none; }
+.desk .panel { background: #0e0e0e; padding: 18px 18px 24px; }
+.desk .sheet { padding: 20px 18px 18px; }
+.desk button:focus-visible, .desk input:focus-visible { outline: 2px solid #ffa0d1; outline-offset: 2px; }

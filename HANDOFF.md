@@ -1,6 +1,6 @@
 # HANDOFF
 
-Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul (scene + sponsori), food, activități, About și Insights.
+Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul (scene + sponsori), food, activități, About, Insights și layoutul de desktop.
 
 - Link public: https://lively-sand-0e86efa0f.5.azurestaticapps.net
 - Repo: YoungBloodCollective/nibiru-live (privat). Push pe `main` = deploy (Azure Static Web Apps `nibiru-live`, resource group YBC, ~2 min).
@@ -37,13 +37,13 @@ Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul 
   - **Insights** (din About, „Insights pentru organizatori”): funnelul hartă → card → acțiune → finalizat, cu conversia, top 3 categorii deschise, toate evenimentele și un **glisor de oră demo** între 18:00 și 02:00, care schimbă scenele, cozile și Acum. Ora nu se salvează: la reîncărcare revine la 21:00;
   - atribuirea „© OpenStreetMap contributors” e vizibilă în colțul hărții;
   - evenimente numărate în store (`map_open`, `poi_open`, `reminder_set`, `challenge_start`, `challenge_complete`, `order_created`, `activity_join`, `activity_complete`, `search`, `category_filter`, `plan_open`, plus `cat:<categorie>`).
+- **Desktop (de la 1200 px lățime):** 3 coloane, cum cere §9.3. În stânga e Explorează (320 px: căutare, categorii, listă), la mijloc harta (minimum 500 px), iar în dreapta (380 px) apar cardul locației, precomanda, jocul sau provocarea; dacă nu e nimic selectat, apar Acum sau Planul. Tab-urile Hartă / Acum / Plan trec în top bar, iar bara de jos și tickerul dispar. Clic pe un pin dintr-un alt tab te duce pe Hartă și deschide cardul în dreapta. Pragul e în `src/ui/useDesktop.ts`, stilurile sunt la finalul `src/styles.css`, sub `.desk`.
 - Fallback fără WebGL: listă de locații în loc de hartă.
 
 ## Ce lipsește (următorii pași, din spec)
 
-1. Layout pe 3 coloane pentru desktop.
-2. Poster de fallback, video de backup, QR către link.
-3. Test pe telefon real (iPhone și Android).
+1. Poster de fallback, video de backup, QR către link.
+2. Test pe telefon real (iPhone și Android).
 
 ## Abateri de la spec (de confirmat cu Vlad)
 

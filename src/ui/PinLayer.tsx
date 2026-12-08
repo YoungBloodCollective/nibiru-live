@@ -1,3 +1,4 @@
+import { useDesktop } from './useDesktop'
 import { useEffect, useState } from 'react'
 import { CATEGORY, POIS, type Poi } from '../data/venue'
 import { Icon } from './Icon'
@@ -34,6 +35,7 @@ export function PinLayer() {
   const filters = useStore(s => s.filters)
   const me = useStore(s => s.me)
   const tab = useStore(s => s.tab)
+  const desk = useDesktop()
   const lod = useStore(s => s.lod)
   const crowd = useCrowd()
   const [, tick] = useState(0)
@@ -44,7 +46,7 @@ export function PinLayer() {
   const selectedId = useStore(s => s.selected?.id ?? null)
   const shown = POIS.filter(p => p.id === selectedId || filters.includes(p.cat))
   return (
-    <div className={`pin-layer ${tab !== 'map' ? 'pin-layer-dim' : ''}`} data-lod={lod} aria-label="Puncte pe hartă">
+    <div className={`pin-layer ${tab !== 'map' && !desk ? 'pin-layer-dim' : ''}`} data-lod={lod} aria-label="Puncte pe hartă">
       {shown.map(p => <PoiPin key={p.id} poi={p} crowd={crowd.get(p.id)} />)}
       {me.pos && (
         <div className="anchor" ref={anchorRef('me', me.pos[0], 8, me.pos[1])}>

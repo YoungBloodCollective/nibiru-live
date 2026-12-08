@@ -16,7 +16,7 @@ function title(p: Poi) {
   return near ? `${p.name} ${near}` : p.name
 }
 
-export function Explore({ onClose }: { onClose: () => void }) {
+export function Explore({ onClose, embedded = false }: { onClose?: () => void; embedded?: boolean }) {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState<Category | null>(null)
   const me = useStore(s => s.me.pos)
@@ -38,15 +38,15 @@ export function Explore({ onClose }: { onClose: () => void }) {
     return list.sort((a, b) => exact(a) - exact(b) || (a.d !== null || (cat && a.c) ? cost(a) - cost(b) : 0) || a.p.name.localeCompare(b.p.name, 'ro'))
   }, [q, cat, me, crowd])
   const open = (p: Poi) => {
-    onClose()
+    onClose?.()
     select({ type: 'poi', id: p.id })
     fly(p.pos, p.cat === 'stage' ? 300 : 190)
   }
   return (
-    <section className="explore" role="dialog" aria-label="Explorează">
+    <section className={`explore ${embedded ? 'explore-embedded' : ''}`} role={embedded ? 'complementary' : 'dialog'} aria-label="Explorează">
       <div className="explore-head">
         <h2 className="sheet-title">Explorează</h2>
-        <button className="sheet-close" onClick={onClose} aria-label="Închide">×</button>
+        {!embedded && <button className="sheet-close" onClick={onClose} aria-label="Închide">×</button>}
       </div>
       <label className="explore-search">
         <Icon name="search" size={16} />

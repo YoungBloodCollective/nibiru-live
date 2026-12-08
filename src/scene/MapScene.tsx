@@ -1,3 +1,4 @@
+import { isDesktop } from '../ui/useDesktop'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { MapControls, PerformanceMonitor, Stars } from '@react-three/drei'
@@ -92,7 +93,7 @@ function CameraRig() {
     const dir = camera.position.clone().sub(controls.target).normalize()
     const dist = flyTo.zoom ?? Math.min(camera.position.distanceTo(controls.target), 420)
     const ground = new THREE.Vector3(dir.x, 0, dir.z).normalize()
-    const lift = useStore.getState().selected ? dist * 0.28 : 0
+    const lift = useStore.getState().selected && !isDesktop() ? dist * 0.28 : 0
     const toT = new THREE.Vector3(flyTo.pos[0], 0, flyTo.pos[1]).addScaledVector(ground, lift)
     anim.current = { fromT: controls.target.clone(), toT, fromP: camera.position.clone(), toP: toT.clone().add(dir.multiplyScalar(dist)), t: 0 }
   }, [flyTo, controls, camera])

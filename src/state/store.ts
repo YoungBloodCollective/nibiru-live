@@ -97,8 +97,8 @@ export const useStore = create<State>()(
       scores: {},
       stageFilter: 'all',
       showToast: text => set({ toast: { text, nonce: Math.random() } }),
-      setTab: tab => set(tab === get().tab ? { tab, info: null } : { tab, overlay: null, info: null }),
-      select: selected => set({ selected }),
+      setTab: tab => set(tab === get().tab ? { tab, info: null } : { tab, overlay: null, info: null, ...(tab === 'map' ? {} : { selected: null }) }),
+      select: selected => set(selected ? { selected, tab: 'map', info: null } : { selected }),
       setRoute: route => set({ route }),
       setFilters: filters => set({ filters }),
       toggleFilter: c => {
