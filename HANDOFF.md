@@ -2,6 +2,9 @@
 
 Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă).
 
+- Link public: https://lively-sand-0e86efa0f.5.azurestaticapps.net
+- Repo: YoungBloodCollective/nibiru-live (privat). Push pe `main` = deploy (Azure Static Web Apps `nibiru-live`, resource group YBC, ~2 min).
+
 ## Ce e real
 
 - **Geometria venue-ului:** 221 de clădiri, 159 de suprafețe (iarbă, alei, piațete, terase), 337 de copaci și 180 de locații, toate din harta publică nibiru.net/harta. Snapshot-ul e în `src/data/nibiru.json`, generat cu `scripts/nibiru-snapshot.mjs`. Coordonatele sunt GPS reale, proiectate în metri locali; coincid cu OpenStreetMap.
@@ -33,7 +36,7 @@ Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă).
 6. Deep links (`#/poi/<id>`, `#/plan`, `#/now`).
 7. Insights și About.
 8. Layout pe 3 coloane pentru desktop.
-9. Deploy public, poster de fallback, video de backup.
+9. Poster de fallback, video de backup, QR către link.
 
 ## Abateri de la spec (de confirmat cu Vlad)
 
