@@ -15,6 +15,7 @@ import { ChallengeSheet } from './ui/ChallengeSheet'
 import { OrderSheet } from './ui/OrderSheet'
 import { ActivitySheet } from './ui/ActivitySheet'
 import { startRouting } from './state/routes'
+import { AboutPanel, InsightsPanel } from './ui/InfoPanels'
 
 const MapScene = lazy(() => import('./scene/MapScene').then(m => ({ default: m.MapScene })))
 const HAS_GL = webglAvailable()
@@ -22,6 +23,7 @@ const HAS_GL = webglAvailable()
 export function App() {
   const tab = useStore(s => s.tab)
   const overlay = useStore(s => s.overlay)
+  const info = useStore(s => s.info)
   useEffect(() => {
     useStore.getState().track('map_open')
     return startRouting()
@@ -46,6 +48,9 @@ export function App() {
       {overlay?.kind === 'challenge' && <ChallengeSheet key={overlay.poiId} poiId={overlay.poiId} />}
       {overlay?.kind === 'order' && <OrderSheet key={overlay.poiId} poiId={overlay.poiId} />}
       {(overlay?.kind === 'play' || overlay?.kind === 'board') && <ActivitySheet key={overlay.poiId + overlay.kind} poiId={overlay.poiId} view={overlay.kind} />}
+      {info === 'about' && <AboutPanel />}
+      {info === 'insights' && <InsightsPanel />}
+      {HAS_GL && tab === 'map' && !info && <a className="osm-attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>}
       <BottomNav />
       <UpdatePrompt />
       <Toast />

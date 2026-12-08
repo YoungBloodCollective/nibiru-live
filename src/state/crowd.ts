@@ -150,6 +150,7 @@ export function crowdChanged() {
 
 export function useCrowd() {
   const demo = useStore(s => s.demo)
+  useStore(s => s.clock)
   const [, setT] = useState(tick)
   useEffect(() => {
     const l = () => setT(tick)

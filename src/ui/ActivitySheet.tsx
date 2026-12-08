@@ -133,6 +133,7 @@ export function ActivitySheet({ poiId, view }: { poiId: string; view: 'play' | '
   }
   const finish = (score: number) => {
     useStore.getState().addScore(poiId, score)
+    useStore.getState().track('activity_complete')
     setLast(score)
     setPhase('done')
   }

@@ -1,6 +1,6 @@
 # HANDOFF
 
-Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul (scene + sponsori), food și activități.
+Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul (scene + sponsori), food, activități, About și Insights.
 
 - Link public: https://lively-sand-0e86efa0f.5.azurestaticapps.net
 - Repo: YoungBloodCollective/nibiru-live (privat). Push pe `main` = deploy (Azure Static Web Apps `nibiru-live`, resource group YBC, ~2 min).
@@ -33,15 +33,17 @@ Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul 
   - deep links `#/poi/<id>`, `#/stage/<id>`, `#/plan`, `#/now`;
   - **Food:** 8 standuri cu meniu de 3 produse, în `src/data/food.ts`. Cardul arată dacă e deschis, coada estimată (din modelul de aglomerație) și meniul. Precomanda îți arată ora de ridicare (acum + coadă + preparare + 2 min) și o pune în Plan, cu numărătoare inversă și anulare. Texas BBQ e închis până la 22:00, ca să se vadă și starea închis;
   - **Activități:** 5 jocuri, în `src/data/activities.ts`: 3 cu aruncări la țintă (3 aruncări în 10 s), Hook a Duck cu roată de puncte și un quiz de 3 întrebări. Fiecare are maximum 3 încercări și un clasament local cu 5 jucători inventați, unde apari evidențiat;
-  - insights numărate în store (`map_open`, `poi_open`, `reminder_set`, `challenge_start`, `challenge_complete`, `order_created`, `activity_join`, `plan_open`), încă fără ecran.
+  - **About** (butonul „i” din colț): ce e real, ce e simulat, nota „Demo hackathon. Date simulate.”, atribuirea OSM și „Resetează demo”;
+  - **Insights** (din About, „Insights pentru organizatori”): funnelul hartă → card → acțiune → finalizat, cu conversia, top 3 categorii deschise, toate evenimentele și un **glisor de oră demo** între 18:00 și 02:00, care schimbă scenele, cozile și Acum. Ora nu se salvează: la reîncărcare revine la 21:00;
+  - atribuirea „© OpenStreetMap contributors” e vizibilă în colțul hărții;
+  - evenimente numărate în store (`map_open`, `poi_open`, `reminder_set`, `challenge_start`, `challenge_complete`, `order_created`, `activity_join`, `activity_complete`, `search`, `category_filter`, `plan_open`, plus `cat:<categorie>`).
 - Fallback fără WebGL: listă de locații în loc de hartă.
 
 ## Ce lipsește (următorii pași, din spec)
 
-1. Ecranele Insights și About (cu „Demo. Codul nu este real.”).
-2. Layout pe 3 coloane pentru desktop.
-3. Poster de fallback, video de backup, QR către link.
-4. Test pe telefon real (iPhone și Android).
+1. Layout pe 3 coloane pentru desktop.
+2. Poster de fallback, video de backup, QR către link.
+3. Test pe telefon real (iPhone și Android).
 
 ## Abateri de la spec (de confirmat cu Vlad)
 

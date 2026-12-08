@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CATEGORY, MAP_CATS, nearestPlace, POIS, type Category, type Poi } from '../data/venue'
 import { dist, fmtDist, walkMinutes } from '../geo/geo'
 import { useStore } from '../state/store'
@@ -23,6 +23,11 @@ export function Explore({ onClose }: { onClose: () => void }) {
   const crowd = useCrowd()
   const select = useStore(s => s.select)
   const fly = useStore(s => s.fly)
+  useEffect(() => {
+    if (q.trim().length < 2) return
+    const t = window.setTimeout(() => useStore.getState().track('search'), 900)
+    return () => window.clearTimeout(t)
+  }, [q])
   const cats = useMemo(() => MAP_CATS.filter(c => POIS.some(p => p.cat === c)), [])
   const rows = useMemo(() => {
     const words = norm(q).split(/\s+/).filter(Boolean)

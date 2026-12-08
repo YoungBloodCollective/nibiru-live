@@ -13,6 +13,7 @@ export function TopBar() {
           <span className="dot" />
           live · demo
         </span>
+        <button className="info-btn" onClick={() => useStore.getState().setInfo(useStore.getState().info === 'about' ? null : 'about')} aria-label="Despre Nibiru Live">i</button>
       </div>
     </header>
   )

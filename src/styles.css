@@ -512,3 +512,24 @@ code { font-family: ui-monospace, Menlo, monospace; }
 .board li span { font-weight: 800; color: var(--muted); }
 .board li em { font-style: normal; font-weight: 800; }
 .board li.me { border-color: #22d3ee; background: rgba(34, 211, 238, 0.12); }
+
+/* About + Insights */
+.info-panel { z-index: 45; }
+.info-panel h2 { margin-bottom: 8px; padding-right: 44px; }
+.panel-close { position: absolute; top: 12px; right: 14px; }
+.lead { font-size: 15.5px; color: #d8d2ea; margin: 0 0 12px; }
+.info-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #d8d2ea; }
+.info-link { margin-top: 4px; align-self: flex-start; font-size: 13px; }
+.info-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); font-weight: 800; font-family: Georgia, serif; font-style: italic; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.funnel { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.funnel li { display: grid; grid-template-columns: 112px 1fr 34px 40px; align-items: center; gap: 8px; font-size: 13px; }
+.funnel b { text-align: right; }
+.funnel small { color: var(--muted); text-align: right; }
+.funnel-bar { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.funnel-bar div { height: 100%; background: linear-gradient(90deg, #ff4d9d, #8b5cf6); border-radius: 999px; }
+.info-counts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.info-counts li { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 7px 10px; }
+.clock-slider { width: 100%; accent-color: #ff4d9d; }
+.clock-ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.osm-attr { position: absolute; z-index: 20; left: 8px; bottom: calc(var(--nav-h) + var(--safe-b) + 4px); font-size: 10px; color: rgba(255, 255, 255, 0.55); background: rgba(0, 0, 0, 0.35); padding: 1px 6px; border-radius: 6px; text-decoration: none; }

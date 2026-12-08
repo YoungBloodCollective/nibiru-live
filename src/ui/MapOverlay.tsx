@@ -177,7 +177,11 @@ function PoiSheet({ id }: { id: string }) {
   const now = useFestivalNow()
   const closed = !!food && food.opensAt !== undefined && now.minutes < food.opensAt
   const open = useStore(s => s.openOverlay)
-  useEffect(() => { useStore.getState().track('poi_open') }, [id])
+  useEffect(() => {
+    const st = useStore.getState()
+    st.track('poi_open')
+    if (POI_BY_ID[id]) st.track(`cat:${POI_BY_ID[id].cat}`)
+  }, [id])
   if (!poi) return null
   const c = CATEGORY[poi.cat]
   const near = nearLabel(poi)

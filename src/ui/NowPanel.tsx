@@ -6,11 +6,13 @@ import { suggestions, type Suggestion } from '../state/now'
 import { useStore } from '../state/store'
 
 export function useNow() {
+  const clock = useStore(s => s.clock)
   const [now, setNow] = useState(() => festivalNow())
   useEffect(() => {
+    setNow(festivalNow())
     const t = window.setInterval(() => setNow(festivalNow()), 60000)
     return () => window.clearInterval(t)
-  }, [])
+  }, [clock])
   return now
 }
 

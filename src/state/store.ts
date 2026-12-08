@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { XZ } from '../geo/geo'
 import type { Category } from '../data/venue'
+import { setDemoClock } from '../data/lineup'
 
 export type Tab = 'map' | 'now' | 'plan' | 'program'
 
@@ -36,6 +37,8 @@ interface State {
   spins: Record<string, number>
   insights: Record<string, number>
   overlay: Overlay | null
+  info: 'about' | 'insights' | null
+  clock: number
   orders: Order[]
   scores: Record<string, number[]>
   stageFilter: string
@@ -56,6 +59,9 @@ interface State {
   track(event: string): void
   openChallenge(poiId: string | null): void
   openOverlay(o: Overlay | null): void
+  setInfo(i: State['info']): void
+  setClock(minutes: number): void
+  resetInsights(): void
   addOrder(o: Order): void
   cancelOrder(id: string): void
   addScore(poiId: string, score: number): void
@@ -85,15 +91,20 @@ export const useStore = create<State>()(
       spins: {},
       insights: {},
       overlay: null,
+      info: null,
+      clock: 0,
       orders: [],
       scores: {},
       stageFilter: 'all',
       showToast: text => set({ toast: { text, nonce: Math.random() } }),
-      setTab: tab => set(tab === get().tab ? { tab } : { tab, overlay: null }),
+      setTab: tab => set(tab === get().tab ? { tab, info: null } : { tab, overlay: null, info: null }),
       select: selected => set({ selected }),
       setRoute: route => set({ route }),
       setFilters: filters => set({ filters }),
-      toggleFilter: c => set({ filters: get().filters.includes(c) ? get().filters.filter(x => x !== c) : [...get().filters, c] }),
+      toggleFilter: c => {
+        set({ filters: get().filters.includes(c) ? get().filters.filter(x => x !== c) : [...get().filters, c] })
+        get().track('category_filter')
+      },
       setView: view => set({ view }),
       setMe: m => set({ me: { ...get().me, ...m } }),
       fly: (pos, zoom) => set({ flyTo: { pos, zoom, nonce: Math.random() } }),
@@ -117,6 +128,12 @@ export const useStore = create<State>()(
       track: e => set({ insights: { ...get().insights, [e]: (get().insights[e] ?? 0) + 1 } }),
       openChallenge: poiId => set({ overlay: poiId ? { kind: 'challenge', poiId } : null }),
       openOverlay: overlay => set({ overlay }),
+      setInfo: info => set({ info, overlay: null }),
+      setClock: minutes => {
+        setDemoClock(minutes)
+        set({ clock: get().clock + 1 })
+      },
+      resetInsights: () => set({ insights: {} }),
       addOrder: o => {
         set({ orders: [...get().orders, o] })
         get().track('order_created')

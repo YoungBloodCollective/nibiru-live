@@ -4,11 +4,13 @@ import { POI_BY_ID } from '../data/venue'
 import { useStore } from '../state/store'
 
 export function useFestivalNow() {
+  const clock = useStore(s => s.clock)
   const [now, setNow] = useState(() => festivalNow())
   useEffect(() => {
+    setNow(festivalNow())
     const t = window.setInterval(() => setNow(festivalNow()), 30000)
     return () => window.clearInterval(t)
-  }, [])
+  }, [clock])
   return now
 }
 

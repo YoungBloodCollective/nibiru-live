@@ -63,10 +63,16 @@ export function fmtTime(min: number) {
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 }
 
-const LOADED = Date.now()
+let clockBase = Date.now()
+let clockStart = EVENT.demoStart
+
+export function setDemoClock(minutes: number) {
+  clockStart = minutes
+  clockBase = Date.now()
+}
 
 export function festivalNow(date = new Date()): { day: number; minutes: number; simulated: boolean } {
-  return { day: EVENT.demoDay, minutes: EVENT.demoStart + Math.floor((date.getTime() - LOADED) / 60000), simulated: true }
+  return { day: EVENT.demoDay, minutes: clockStart + Math.floor((date.getTime() - clockBase) / 60000), simulated: true }
 }
 
 export function stageNowNext(stageId: string, now = festivalNow()) {
