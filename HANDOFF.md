@@ -1,6 +1,6 @@
 # HANDOFF
 
-Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul (scene + sponsori), food, activități, About, Insights și layoutul de desktop.
+Stare la 9 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul (scene + sponsori), food, activități, About, Insights, layoutul de desktop, posterul și QR-ul.
 
 - Link public: https://lively-sand-0e86efa0f.5.azurestaticapps.net
 - Repo: YoungBloodCollective/nibiru-live (privat). Push pe `main` = deploy (Azure Static Web Apps `nibiru-live`, resource group YBC, ~2 min).
@@ -38,11 +38,13 @@ Stare la 8 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul 
   - atribuirea „© OpenStreetMap contributors” e vizibilă în colțul hărții;
   - evenimente numărate în store (`map_open`, `poi_open`, `reminder_set`, `challenge_start`, `challenge_complete`, `order_created`, `activity_join`, `activity_complete`, `search`, `category_filter`, `plan_open`, plus `cat:<categorie>`).
 - **Desktop (de la 1200 px lățime):** 3 coloane, cum cere §9.3. În stânga e Explorează (320 px: căutare, categorii, listă), la mijloc harta (minimum 500 px), iar în dreapta (380 px) apar cardul locației, precomanda, jocul sau provocarea; dacă nu e nimic selectat, apar Acum sau Planul. Tab-urile Hartă / Acum / Plan trec în top bar, iar bara de jos și tickerul dispar. Clic pe un pin dintr-un alt tab te duce pe Hartă și deschide cardul în dreapta. Pragul e în `src/ui/useDesktop.ts`, stilurile sunt la finalul `src/styles.css`, sub `.desk`.
-- Fallback fără WebGL: listă de locații în loc de hartă.
+- Fallback fără WebGL: posterul hărții văzute de sus (`public/posters/map-fallback.webp`), cu eticheta „Hartă 2D”, apoi lista de locații; cardurile, planul și căutarea merg în continuare. Îl poți vedea pe orice dispozitiv cu `?nogl` în URL.
+- **Poster:** `npm run poster` face build-ul, pornește `vite preview`, deschide `/?poster` în Chrome headless la 1200×1600 (vedere 2D, fără interfață și fără cozile estimate) și salvează `public/posters/map-fallback.webp`. Merge și fără build, cu `node scripts/make-poster.mjs --no-build`, iar `ZOOM=1400` mută camera mai departe.
+- **QR:** `npm run qr` scrie `public/pitch/qr.svg` și `public/pitch/qr.gif` (GIF-ul e pentru Google Slides, care nu acceptă SVG), către linkul public; pentru alt link: `npm run qr -- <url>`. Pe desktop, QR-ul apare și în About, la „Deschide pe telefon”, ca publicul să-l scaneze direct de pe ecranul proiectat. Live: `/pitch/qr.svg` și `/pitch/qr.gif`.
 
 ## Ce lipsește (următorii pași, din spec)
 
-1. Poster de fallback, video de backup, QR către link.
+1. Video de backup de 3 minute (§5.3), înregistrat cu o zi înainte, cu fluxul de pitch și vocea voastră.
 2. Test pe telefon real (iPhone și Android).
 
 ## Abateri de la spec (de confirmat cu Vlad)

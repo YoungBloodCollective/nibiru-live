@@ -17,6 +17,10 @@ function FallbackList() {
   const list = POIS.filter(p => filters.includes(p.cat)).sort((a, b) => a.name.localeCompare(b.name, 'ro'))
   return (
     <div className="fallback">
+      <figure className="fallback-poster">
+        <img src="/posters/map-fallback.webp" alt="Harta Nibiru văzută de sus" width={1200} height={1600} />
+        <figcaption>Hartă 2D</figcaption>
+      </figure>
       <p className="fallback-note">Harta 3D nu este disponibilă pe acest dispozitiv.</p>
       <ul className="fallback-list">
         {list.map(p => (

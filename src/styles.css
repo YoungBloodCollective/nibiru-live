@@ -559,3 +559,16 @@ code { font-family: ui-monospace, Menlo, monospace; }
 .desk .panel { background: #0e0e0e; padding: 18px 18px 24px; }
 .desk .sheet { padding: 20px 18px 18px; }
 .desk button:focus-visible, .desk input:focus-visible { outline: 2px solid #ffa0d1; outline-offset: 2px; }
+
+/* Poster: doar harta, pentru scripts/make-poster.mjs */
+.poster .topbar, .poster .bottomnav, .poster .pinbar, .poster .ticker, .poster .fabs, .poster .hint, .poster .explore-embedded, .poster .panel, .poster .sheet, .poster .snack, .poster .toast { display: none; }
+.poster .stage, .poster .pin-layer { inset: 0; }
+.poster .osm-attr { left: 8px; bottom: 4px; }
+.poster .tpin-wait { display: none; }
+.fallback-poster { position: relative; margin: 0 0 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); }
+.fallback-poster img { display: block; width: 100%; height: auto; max-height: 52vh; object-fit: cover; }
+.fallback-poster figcaption { position: absolute; top: 10px; left: 10px; background: rgba(12, 10, 18, 0.88); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-weight: 800; font-size: 13px; }
+.about-qr { display: none; }
+.desk .about-qr { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); }
+.desk .about-qr img { border-radius: 8px; flex: none; }
+.desk .about-qr .plan-h { margin-top: 0; }

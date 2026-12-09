@@ -54,6 +54,11 @@ export function AboutPanel() {
       <h3 className="plan-h">Datele tale</h3>
       <p className="small muted">Fără cont și fără date personale. Planul, codurile și scorurile stau doar în acest browser.</p>
 
+      <div className="about-qr">
+        <img src="/pitch/qr.svg" alt="Cod QR către Nibiru Live" width={132} height={132} />
+        <div><h3 className="plan-h">Deschide pe telefon</h3><p className="small muted">Scanează codul ca să încerci demo-ul pe telefonul tău.</p></div>
+      </div>
+
       <div className="sheet-actions">
         <button className="btn btn-dark" onClick={reset}>Resetează demo</button>
         <button className="link info-link" onClick={() => useStore.getState().setInfo('insights')}>Insights pentru organizatori</button>

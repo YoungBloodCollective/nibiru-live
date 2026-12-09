@@ -20,7 +20,12 @@ import { Explore } from './ui/Explore'
 import { useDesktop } from './ui/useDesktop'
 
 const MapScene = lazy(() => import('./scene/MapScene').then(m => ({ default: m.MapScene })))
-const HAS_GL = webglAvailable()
+const HAS_GL = webglAvailable() && !new URLSearchParams(location.search).has('nogl')
+const POSTER = new URLSearchParams(location.search).get('poster')
+if (POSTER !== null) {
+  useStore.setState({ view: '2d' })
+  window.setTimeout(() => useStore.getState().fly([27, -10], Number(POSTER) || 1100), 2500)
+}
 
 export function App() {
   const tab = useStore(s => s.tab)
@@ -34,7 +39,7 @@ export function App() {
     return startRouting()
   }, [])
   return (
-    <div className={`app ${desk ? 'desk' : ''}`}>
+    <div className={`app ${desk ? 'desk' : ''} ${POSTER !== null ? 'poster' : ''}`}>
       <div className="stage">
         {HAS_GL ? (
           <MapFallback.Boundary>
