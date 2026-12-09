@@ -1,6 +1,6 @@
 # HANDOFF
 
-Stare la 9 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul (scene + sponsori), food, activități, About, Insights, layoutul de desktop, posterul și QR-ul.
+Stare la 9 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul (scene + sponsori), food, activități, About, Insights, layoutul de desktop, posterul, QR-ul, testele și DEMO.md.
 
 - Link public: https://lively-sand-0e86efa0f.5.azurestaticapps.net
 - Repo: YoungBloodCollective/nibiru-live (privat). Push pe `main` = deploy (Azure Static Web Apps `nibiru-live`, resource group YBC, ~2 min).
@@ -63,4 +63,10 @@ Stare la 9 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul 
 npm install
 npm run dev
 npm run build
+npm test            # verificarea datelor + teste unitare (Vitest, sub o secundă)
+npm run test:e2e    # build + fluxul de demo în Chrome, pe mobil (390×844) și desktop (1440×900)
 ```
+
+- **Verificarea datelor** (`src/data/validate-data.test.ts`, rulează și singură cu `npm run validate`) iese cu cod 1 dacă: ID-urile se repetă, o categorie nu există, o locație e în afara hărții, două sloturi se suprapun pe aceeași scenă, o provocare, un stand sau o activitate trimite la o locație inexistentă, un meniu nu are 3 produse cu prețuri plauzibile, un quiz are răspunsul greșit indexat, sau un text demo are emoji ori linie de dialog. Rulează-o după orice schimbare în `src/data`.
+- **E2E** (`e2e/demo.spec.ts`, Playwright cu Chrome-ul instalat, fără descărcare de browser): fluxul din DEMO.md (Main Stage și reminder, roata Takis cu NIBIRU-10, precomanda la August Rumenit, quiz-ul de la Art Area, Planul, persistența după refresh și zero erori în consolă), plus deep link, fallback-ul fără WebGL și layoutul (fără scroll orizontal; 3 coloane pe desktop). Nu apasă pe canvas, folosește căutarea și lista.
+- Verificarea a prins o problemă reală: „Parking 1” era la 682 m nord, în afara limitelor hărții, deci camera nu putea ajunge la el. Limita e acum la 780 m (`BOUNDS` în `src/data/layout.ts`).

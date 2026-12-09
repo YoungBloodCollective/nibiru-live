@@ -9,3 +9,5 @@ android/.gradle
 .DS_Store
 *.tsbuildinfo
 data-raw/official-map.png
+test-results/
+playwright-report/

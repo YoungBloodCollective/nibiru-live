@@ -29,4 +29,4 @@ export const VENUE_POLY: XZ[] = [[-143.5, -281.5], [-202.5, -181.5], [-217.5, -1
 
 export const CAMP_POLY: XZ[] = OSM.areas.find(a => a.k === 'camp')?.p ?? []
 
-export const BOUNDS = { minX: -700, maxX: 720, minZ: -620, maxZ: 640 }
+export const BOUNDS = { minX: -700, maxX: 720, minZ: -780, maxZ: 640 }
