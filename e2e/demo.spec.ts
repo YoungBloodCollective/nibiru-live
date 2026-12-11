@@ -1,23 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
+import { nav, openPlace } from './helpers'
 
 function watchErrors(page: Page) {
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
   return errors
-}
-
-const nav = (page: Page, name: string) => page.locator('.bottomnav, .topnav').getByRole('button', { name: new RegExp(name) }).click()
-
-async function openPlace(page: Page, query: string, name = query) {
-  await nav(page, 'Hartă')
-  const card = page.locator('.sheet').first()
-  if (await card.isVisible()) await card.locator('.sheet-close').click()
-  const search = page.getByPlaceholder('Caută o scenă, un stand, toalete…')
-  if (!(await search.isVisible())) await page.getByRole('button', { name: 'Explorează' }).click()
-  await search.fill(query)
-  await page.locator('.explore-list button').filter({ hasText: name }).first().click()
-  await expect(page.locator('.sheet .sheet-title').first()).toHaveText(name)
 }
 
 test('fluxul de demo: scenă, sponsor, food, activitate, plan', async ({ page }) => {

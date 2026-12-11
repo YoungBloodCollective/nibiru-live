@@ -2,7 +2,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { XZ } from '../geo/geo'
 import type { Category } from '../data/venue'
-import { setDemoClock } from '../data/lineup'
+import { festivalNow, setDemoClock } from '../data/lineup'
+import { post } from './bus'
 
 export type Tab = 'map' | 'now' | 'plan' | 'program'
 
@@ -42,6 +43,8 @@ interface State {
   orders: Order[]
   scores: Record<string, number[]>
   stageFilter: string
+  announce: { text: string; ts: number } | null
+  setAnnounce(a: State['announce']): void
   showToast(text: string): void
   setTab(t: Tab): void
   select(s: State['selected']): void
@@ -56,7 +59,7 @@ interface State {
   addReward(r: Reward): void
   addStamp(s: Stamp): boolean
   spin(challengeId: string): number
-  track(event: string): void
+  track(event: string, meta?: { poiId?: string; detail?: string }): void
   openChallenge(poiId: string | null): void
   openOverlay(o: Overlay | null): void
   setInfo(i: State['info']): void
@@ -66,7 +69,7 @@ interface State {
   cancelOrder(id: string): void
   addScore(poiId: string, score: number): void
   openProgram(stageId: string): void
-  resetDemo(): void
+  resetDemo(silent?: boolean): void
 }
 
 export const DEFAULT_FILTERS: Category[] = ['stage', 'sponsor', 'wc', 'entry', 'medic']
@@ -96,6 +99,8 @@ export const useStore = create<State>()(
       orders: [],
       scores: {},
       stageFilter: 'all',
+      announce: null,
+      setAnnounce: announce => set({ announce }),
       showToast: text => set({ toast: { text, nonce: Math.random() } }),
       setTab: tab => set(tab === get().tab ? { tab, info: null } : { tab, overlay: null, info: null, ...(tab === 'map' ? {} : { selected: null }) }),
       select: selected => set(selected ? { selected, tab: 'map', info: null } : { selected }),
@@ -112,7 +117,7 @@ export const useStore = create<State>()(
       toggleFav: id => {
         const on = !get().favSets.includes(id)
         set({ favSets: on ? [...get().favSets, id] : get().favSets.filter(x => x !== id) })
-        if (on) get().track('reminder_set')
+        if (on) get().track('reminder_set', { detail: id })
       },
       addReward: r => set({ rewards: [...get().rewards.filter(x => !(x.challengeId === r.challengeId && !x.win)), r] }),
       addStamp: st => {
@@ -125,7 +130,12 @@ export const useStore = create<State>()(
         set({ spins: { ...get().spins, [id]: n } })
         return n
       },
-      track: e => set({ insights: { ...get().insights, [e]: (get().insights[e] ?? 0) + 1 } }),
+      track: (e, meta) => {
+        const ins = { ...get().insights, [e]: (get().insights[e] ?? 0) + 1 }
+        if (meta?.poiId) ins[`${e}@${meta.poiId}`] = (ins[`${e}@${meta.poiId}`] ?? 0) + 1
+        set({ insights: ins })
+        if (!e.startsWith('cat:')) post({ type: 'event', name: e, ...meta, clock: festivalNow().minutes, ts: Date.now() })
+      },
       openChallenge: poiId => set({ overlay: poiId ? { kind: 'challenge', poiId } : null }),
       openOverlay: overlay => set({ overlay }),
       setInfo: info => set({ info, overlay: null }),
@@ -136,12 +146,15 @@ export const useStore = create<State>()(
       resetInsights: () => set({ insights: {} }),
       addOrder: o => {
         set({ orders: [...get().orders, o] })
-        get().track('order_created')
+        get().track('order_created', { poiId: o.poiId, detail: o.id })
       },
       cancelOrder: id => set({ orders: get().orders.filter(o => o.id !== id) }),
       addScore: (poiId, score) => set({ scores: { ...get().scores, [poiId]: [...(get().scores[poiId] ?? []), score] } }),
       openProgram: stageFilter => set({ tab: 'program', stageFilter, selected: null }),
-      resetDemo: () => set({ favSets: [], rewards: [], stamps: [], spins: {}, insights: {}, overlay: null, orders: [], scores: {} }),
+      resetDemo: silent => {
+        set({ favSets: [], rewards: [], stamps: [], spins: {}, insights: { map_open: 1 }, overlay: null, orders: [], scores: {}, announce: null })
+        if (!silent) post({ type: 'reset' })
+      },
     }),
     {
       name: 'nibiru-live:v1',

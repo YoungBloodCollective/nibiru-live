@@ -179,13 +179,13 @@ function PoiSheet({ id }: { id: string }) {
   const open = useStore(s => s.openOverlay)
   useEffect(() => {
     const st = useStore.getState()
-    st.track('poi_open')
+    st.track('poi_open', { poiId: id })
     if (POI_BY_ID[id]) st.track(`cat:${POI_BY_ID[id].cat}`)
   }, [id])
   if (!poi) return null
   const c = CATEGORY[poi.cat]
   const near = nearLabel(poi)
-  const start = () => { useStore.getState().track('challenge_start'); useStore.getState().openChallenge(id) }
+  const start = () => { useStore.getState().track('challenge_start', { poiId: id }); useStore.getState().openChallenge(id) }
   return (
     <section className="sheet" role="dialog" aria-labelledby="poi-title" style={{ '--c': c.color } as React.CSSProperties}>
       <button className="sheet-close" onClick={() => select(null)} aria-label="Închide">×</button>

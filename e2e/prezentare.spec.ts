@@ -1,0 +1,50 @@
+import { expect, test } from '@playwright/test'
+import { openPlace } from './helpers'
+
+test('modul de prezentare: telefonul trimite, standul, sponsorul și organizatorul primesc', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'modul de prezentare e pentru laptop')
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+  await page.goto('/?prezentare')
+  const phone = page.frameLocator('.pres-phone iframe')
+  await expect(phone.locator('.bottomnav')).toBeVisible()
+  await page.getByRole('button', { name: 'Resetează demo' }).click()
+  const stand = page.locator('.pres-card[data-who="stand"]')
+  const sponsor = page.locator('.pres-card[data-who="sponsor"]')
+  const feed = page.locator('.pres-feed')
+  await expect(stand).toContainText('Nicio comandă încă')
+
+  await openPlace(phone, 'takis', 'Takis')
+  await expect(feed).toContainText('Card deschis: Takis')
+  await phone.getByRole('button', { name: 'Începe provocarea' }).click()
+  await expect(feed).toContainText('Check-in la Takis')
+  await phone.getByRole('button', { name: 'Învârte' }).click()
+  await expect(sponsor).toContainText('cod NIBIRU-10', { timeout: 15_000 })
+  await expect(feed).toContainText('Cod emis la Takis: NIBIRU-10')
+  await phone.locator('.sheet.challenge').getByRole('button', { name: 'Am înțeles' }).click()
+
+  await openPlace(phone, 'august rumenit', 'August Rumenit')
+  await phone.getByRole('button', { name: 'Precomandă' }).click()
+  const order = phone.locator('.sheet.challenge')
+  await order.getByRole('button', { name: /^Adaugă / }).first().click()
+  await order.getByRole('button', { name: 'Confirmă comanda' }).click()
+  await expect(stand.locator('.pres-orders li')).toHaveCount(1)
+  await expect(stand).toContainText('August Rumenit')
+  await expect(stand).toContainText(/Ridicare \d\d:\d\d/)
+  await expect(feed).toContainText('Comandă nouă la August Rumenit')
+
+  await page.getByRole('button', { name: /^Main Stage începe/ }).click()
+  await expect(phone.locator('.announce')).toContainText('Main Stage începe cu 15 minute mai târziu.')
+  await page.getByLabel('Textul anunțului').fill('Test anunț liber.')
+  await page.getByRole('button', { name: 'Trimite', exact: true }).click()
+  await expect(phone.locator('.announce')).toContainText('Test anunț liber.')
+  await phone.getByRole('button', { name: 'Închide anunțul' }).click()
+  await expect(phone.locator('.announce')).toHaveCount(0)
+  await page.screenshot({ path: 'test-results/prezentare.png' })
+
+  await page.getByRole('button', { name: 'Resetează demo' }).click()
+  await expect(stand).toContainText('Nicio comandă încă')
+  await expect(feed).toContainText('Fiecare tap din telefon apare aici.')
+  expect(errors).toEqual([])
+})

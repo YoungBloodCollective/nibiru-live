@@ -66,6 +66,25 @@ Dacă juriul întreabă de măsurare: „i”, apoi **Insights pentru organizato
 - Pe un ecran de cel puțin 1200 px lățime, aplicația trece pe 3 coloane: Explorează în stânga, harta la mijloc, cardul sau planul în dreapta. Fluxul e același; în loc de „Explorează” cauți direct în stânga.
 - About arată și QR-ul, la „Deschide pe telefon”, ca publicul să încerce în timp ce vorbești.
 
+## Modul de prezentare: cum arătăm comunicarea
+
+Link: https://lively-sand-0e86efa0f.5.azurestaticapps.net/?prezentare, pe laptop, pe proiector, la cel puțin 1280 px lățime.
+
+În stânga e telefonul vizitatorului, pe care dai clic ca pe un telefon. În dreapta sunt ecranele celorlalți: tableta standului, dashboard-ul sponsorului, organizatorul și fluxul live. Fiecare tap din telefon apare în dreapta în aceeași secundă. Testul `e2e/prezentare.spec.ts` acoperă pașii de mai jos.
+
+Înainte: **Resetează demo** din colțul din dreapta sus.
+
+Fluxul e același ca pe telefon, doar că, după fiecare pas, arăți spre dreapta:
+
+1. **Takis**, roata, NIBIRU-10. În dreapta: „Check-in la Takis”, apoi „Cod emis la Takis: NIBIRU-10”, iar dashboard-ul sponsorului arată 1 check-in și codul.
+   > „Asta vede Takis: nu impresii, ci check-in-uri și coduri emise, în timp real.”
+2. **August Rumenit**, precomandă. În dreapta, pe tableta standului, apare comanda, cu ora de ridicare și suma.
+   > „Standul știe ce vine și când. Pregătește comanda înainte să se facă coadă.”
+3. La organizator, apasă **„Main Stage începe cu 15 minute mai târziu.”**. Anunțul apare imediat pe telefon, sus.
+   > „Și invers: organizatorul vorbește cu toți vizitatorii, din același loc, fără SMS și fără app nouă.”
+
+Dacă juriul întreabă cum circulă datele: în demo, mesajele circulă local, în browser (nota din colțul fluxului live spune asta). La festival trec prin API-ul hărții Nibiru. Pe un telefon real, separat de laptop, panoul nu primește nimic: de aceea partea asta se arată pe proiector.
+
 ## Dacă ceva nu merge
 
 | Problemă | Ce faci |

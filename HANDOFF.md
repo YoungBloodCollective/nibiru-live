@@ -1,6 +1,6 @@
 # HANDOFF
 
-Stare la 9 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul (scene + sponsori), food, activități, About, Insights, layoutul de desktop, posterul, QR-ul, testele și DEMO.md.
+Stare la 11 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul (scene + sponsori), food, activități, About, Insights, layoutul de desktop, posterul, QR-ul, testele, DEMO.md și modul de prezentare.
 
 - Link public: https://lively-sand-0e86efa0f.5.azurestaticapps.net
 - Repo: YoungBloodCollective/nibiru-live (privat). Push pe `main` = deploy (Azure Static Web Apps `nibiru-live`, resource group YBC, ~2 min).
@@ -42,6 +42,14 @@ Stare la 9 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul 
 - **Poster:** `npm run poster` face build-ul, pornește `vite preview`, deschide `/?poster` în Chrome headless la 1200×1600 (vedere 2D, fără interfață și fără cozile estimate) și salvează `public/posters/map-fallback.webp`. Merge și fără build, cu `node scripts/make-poster.mjs --no-build`, iar `ZOOM=1400` mută camera mai departe.
 - **QR:** `npm run qr` scrie `public/pitch/qr.svg` și `public/pitch/qr.gif` (GIF-ul e pentru Google Slides, care nu acceptă SVG), către linkul public; pentru alt link: `npm run qr -- <url>`. Pe desktop, QR-ul apare și în About, la „Deschide pe telefon”, ca publicul să-l scaneze direct de pe ecranul proiectat. Live: `/pitch/qr.svg` și `/pitch/qr.gif`.
 
+- **Mod de prezentare (`?prezentare`, pentru laptop sau proiector):** în stânga, aplicația într-un telefon de 390×844 (un iframe pe `/`); în dreapta, ce primesc ceilalți, live:
+  - **Tableta de la stand:** comenzile food, cu ora de ridicare și suma de încasat;
+  - **Dashboard sponsor:** vizualizări, check-in-uri, stampile și codurile emise pe fiecare provocare;
+  - **Organizator:** funnelul și „Trimite anunț către vizitatori” (3 anunțuri gata scrise sau text liber), care apare imediat în aplicație ca banner „Anunț de la organizator”;
+  - **Flux live:** fiecare tap din telefon, cu ora demo și cui îi ajunge;
+  - „Resetează demo” din colț golește tot și readuce ceasul la 21:00.
+  Fără backend: aplicația trimite evenimentele pe un `BroadcastChannel` (`src/state/bus.ts`), iar panoul citește și starea salvată în `localStorage`. Merge doar în același browser (iframe sau alt tab), nu de pe un telefon real către laptop; pentru asta ar trebui un server de relay, adică backend, deci decizia lui Vlad. Codul e în `src/present/Presentation.tsx`.
+
 ## Ce lipsește (următorii pași, din spec)
 
 1. Video de backup de 3 minute (§5.3), înregistrat cu o zi înainte, cu fluxul de pitch și vocea voastră.
@@ -64,7 +72,7 @@ npm install
 npm run dev
 npm run build
 npm test            # verificarea datelor + teste unitare (Vitest, sub o secundă)
-npm run test:e2e    # build + fluxul de demo în Chrome, pe mobil (390×844) și desktop (1440×900)
+npm run test:e2e    # build + fluxul de demo în Chrome, pe mobil (390×844) și desktop (1440×900), plus modul de prezentare
 ```
 
 - **Verificarea datelor** (`src/data/validate-data.test.ts`, rulează și singură cu `npm run validate`) iese cu cod 1 dacă: ID-urile se repetă, o categorie nu există, o locație e în afara hărții, două sloturi se suprapun pe aceeași scenă, o provocare, un stand sau o activitate trimite la o locație inexistentă, un meniu nu are 3 produse cu prețuri plauzibile, un quiz are răspunsul greșit indexat, sau un text demo are emoji ori linie de dialog. Rulează-o după orice schimbare în `src/data`.

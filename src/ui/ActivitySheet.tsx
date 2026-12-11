@@ -127,13 +127,13 @@ export function ActivitySheet({ poiId, view }: { poiId: string; view: 'play' | '
   if (!a || !poi) return null
   const left = a.maxAttempts - scores.length
   const play = () => {
-    useStore.getState().track('activity_join')
+    useStore.getState().track('activity_join', { poiId })
     setRound(r => r + 1)
     setPhase('play')
   }
   const finish = (score: number) => {
     useStore.getState().addScore(poiId, score)
-    useStore.getState().track('activity_complete')
+    useStore.getState().track('activity_complete', { poiId, detail: String(score) })
     setLast(score)
     setPhase('done')
   }

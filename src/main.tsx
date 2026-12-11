@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/anton/latin-ext-400.css'
 import '@fontsource/anton/latin-400.css'
@@ -5,6 +6,9 @@ import '@fontsource-variable/inter'
 import './styles.css'
 import { App } from './App'
 
+const Presentation = lazy(() => import('./present/Presentation').then(m => ({ default: m.Presentation })))
+const PRES = new URLSearchParams(location.search).has('prezentare')
+
 createRoot(document.getElementById('root')!).render(
-  <App />,
+  PRES ? <Suspense fallback={null}><Presentation /></Suspense> : <App />,
 )

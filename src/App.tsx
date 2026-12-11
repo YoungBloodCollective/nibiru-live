@@ -18,6 +18,7 @@ import { startRouting } from './state/routes'
 import { AboutPanel, InsightsPanel } from './ui/InfoPanels'
 import { Explore } from './ui/Explore'
 import { useDesktop } from './ui/useDesktop'
+import { Announce, useBus } from './ui/Announce'
 
 const MapScene = lazy(() => import('./scene/MapScene').then(m => ({ default: m.MapScene })))
 const HAS_GL = webglAvailable() && !new URLSearchParams(location.search).has('nogl')
@@ -34,6 +35,7 @@ export function App() {
   const selected = useStore(s => s.selected)
   const desk = useDesktop()
   const side = !desk || !selected
+  useBus()
   useEffect(() => {
     useStore.getState().track('map_open')
     return startRouting()
@@ -64,6 +66,7 @@ export function App() {
       {HAS_GL && (tab === 'map' || desk) && !info && <a className="osm-attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>}
       {!desk && <BottomNav />}
       <UpdatePrompt />
+      <Announce />
       <Toast />
       <FavReminder />
     </div>

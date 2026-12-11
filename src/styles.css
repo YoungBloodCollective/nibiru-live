@@ -572,3 +572,64 @@ code { font-family: ui-monospace, Menlo, monospace; }
 .desk .about-qr { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); }
 .desk .about-qr img { border-radius: 8px; flex: none; }
 .desk .about-qr .plan-h { margin-top: 0; }
+
+/* Anunț de la organizator */
+.announce { position: absolute; z-index: 72; left: 10px; right: 10px; top: calc(60px + var(--safe-t)); display: flex; gap: 10px; align-items: flex-start; background: var(--panel-solid); border: 1px solid var(--cyan); border-radius: 14px; padding: 10px 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); animation: up 0.25s ease-out; }
+.announce > div { flex: 1; }
+.announce p { margin: 2px 0 0; font-size: 14px; font-weight: 600; }
+.announce-k { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); font-weight: 700; }
+.announce button { background: none; border: 0; font-size: 22px; line-height: 1; padding: 0 4px; color: var(--muted); }
+.desk .announce { top: calc(var(--top-h) + 10px); left: calc(var(--left-w) + 16px); right: calc(var(--right-w) + 16px); max-width: 560px; margin: 0 auto; }
+
+/* Mod prezentare (?prezentare) */
+.pres { min-height: 100%; display: flex; flex-direction: column; background: radial-gradient(1200px 600px at 20% 0%, #1d1146 0%, var(--bg) 60%); }
+.pres-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px 8px; }
+.pres-brand { font-family: var(--display); font-size: 26px; letter-spacing: 0.04em; }
+.pres-sub { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.pres-main { flex: 1; display: flex; gap: 28px; padding: 8px 28px 24px; align-items: flex-start; }
+.pres-phone { flex: none; position: relative; border-radius: 44px; padding: 12px; background: #000; box-shadow: 0 0 0 2px #2a2440, 0 30px 80px rgba(0, 0, 0, 0.6); overflow: hidden; }
+.pres-phone iframe { position: absolute; left: 12px; top: 12px; width: 390px; height: 844px; border: 0; border-radius: 32px; transform-origin: 0 0; background: var(--bg); }
+.pres-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-content: start; }
+.pres-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; min-height: 230px; display: flex; flex-direction: column; gap: 10px; }
+.pres-card[data-who="stand"] { --who: #ffb547; }
+.pres-card[data-who="sponsor"] { --who: var(--pink); }
+.pres-card[data-who="org"] { --who: var(--cyan); }
+.pres-feed { --who: var(--lime); }
+.pres-head { display: flex; gap: 10px; align-items: center; }
+.pres-head .kicker { color: var(--who); margin: 0; }
+.pres-head h3 { font-size: 20px; }
+.pres-dot { width: 10px; height: 10px; border-radius: 50%; background: #3a3355; flex: none; }
+.pres-dot.on { background: var(--who); animation: pres-ping 1.2s ease-out; }
+@keyframes pres-ping { 0% { box-shadow: 0 0 0 0 var(--who); } 100% { box-shadow: 0 0 0 14px transparent; } }
+.pres-stats { display: flex; gap: 18px; font-size: 13px; color: var(--muted); }
+.pres-stats b { color: var(--text); font-size: 22px; font-family: var(--display); font-weight: 400; margin-right: 4px; }
+.pres-orders { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pres-orders li { border: 1px solid var(--line); border-left: 3px solid var(--who); border-radius: 10px; padding: 8px 10px; animation: pres-in 0.5s ease-out; }
+.pres-orders small { color: var(--muted); }
+@keyframes pres-in { from { background: color-mix(in srgb, var(--who) 28%, transparent); transform: translateY(-4px); } to { background: transparent; transform: none; } }
+.pres-row { display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
+.pres-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pres-row em { font-style: normal; color: var(--who); font-weight: 700; font-size: 13px; }
+.pres-empty { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+.pres-funnel { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pres-funnel li { background: rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; }
+.pres-funnel b { font-family: var(--display); font-weight: 400; font-size: 24px; }
+.pres-funnel span { font-size: 11.5px; color: var(--muted); }
+.pres-h { margin: 4px 0 0; font-size: 13px; font-weight: 700; }
+.pres-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.pres-presets .chip { white-space: normal; text-align: left; font-size: 12px; }
+.pres-send { display: flex; gap: 8px; }
+.pres-send input { flex: 1; min-width: 0; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; min-height: 44px; }
+.pres-send .btn-go { padding: 0 16px; font-weight: 700; }
+.pres-send .btn-go:disabled { opacity: 0.4; }
+.pres-sent { margin: 0; font-size: 12.5px; color: var(--cyan); }
+.pres-feed ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow: hidden; }
+.pres-feed li { display: flex; gap: 8px; align-items: baseline; font-size: 13px; animation: pres-in 0.5s ease-out; border-radius: 6px; padding: 2px 4px; }
+.pres-feed li[data-who="stand"] { --who: #ffb547; }
+.pres-feed li[data-who="sponsor"] { --who: var(--pink); }
+.pres-feed li[data-who="org"] { --who: var(--cyan); }
+.pres-feed time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.pres-tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--who); min-width: 78px; }
+.pres-note { margin: auto 0 0; font-size: 12px; color: var(--muted); }
+.pres :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+@media (max-width: 1100px) { .pres-main { flex-direction: column; align-items: center; } .pres-grid { width: 100%; grid-template-columns: 1fr; } }

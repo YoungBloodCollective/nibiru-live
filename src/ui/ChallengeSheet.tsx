@@ -26,7 +26,7 @@ export function ChallengeSheet({ poiId }: { poiId: string }) {
         const total = useStore.getState().stamps.filter(x => x.challengeId === c.id).length
         if (added && total >= (c.requiredStamps ?? 3)) {
           st.addReward({ challengeId: c.id, poiId, label: c.reward, code: c.rewardCode, win: true, ts: Date.now() })
-          st.track('challenge_complete')
+          st.track('challenge_complete', { poiId, detail: c.rewardCode })
           st.showToast(`Ai câștigat ${c.reward}. Cod: ${c.rewardCode}.`)
         } else if (added) st.showToast(`Stampilă ${total} din ${c.requiredStamps ?? 3}.`)
         setPhase('done')
@@ -56,7 +56,7 @@ export function ChallengeSheet({ poiId }: { poiId: string }) {
       setResult({ label: seg.label, code, win: seg.isWin })
       if (seg.isWin) {
         st.addReward({ challengeId: c.id, poiId, label: seg.label, code, win: true, ts: Date.now() })
-        st.track('challenge_complete')
+        st.track('challenge_complete', { poiId, detail: code })
         st.showToast(`Ai câștigat ${seg.label}. Cod: ${code}.`)
       }
       setPhase('done')
