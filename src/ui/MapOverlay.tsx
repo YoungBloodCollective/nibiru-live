@@ -59,6 +59,27 @@ async function showRoute(to: XZ, label: string) {
 
 const GENERIC = new Set(['wc', 'medic', 'entry'])
 
+export async function sharePoi(id: string, text: string) {
+  const st = useStore.getState()
+  const url = `${location.origin}/#/poi/${id}`
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: POI_BY_ID[id]?.name, text, url })
+      st.track('share', { poiId: id })
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') st.showToast('Nu am putut deschide distribuirea.')
+    }
+    return
+  }
+  try {
+    await navigator.clipboard.writeText(`${text} ${url}`)
+    st.track('share', { poiId: id })
+    st.showToast('Link copiat. Îl poți trimite prietenilor.')
+  } catch {
+    st.showToast(url)
+  }
+}
+
 export function nearLabel(poi: Poi) {
   if (!GENERIC.has(poi.cat) || poi.num) return null
   const n = nearestPlace(poi.pos)
@@ -203,6 +224,7 @@ function PoiSheet({ id }: { id: string }) {
         {poi.cat === 'stage' && <StageActions stageId={poi.id} />}
         {challenge && (!won || challenge.type === 'stamp') && !(challenge.type === 'stamp' && (stamped || won)) && <button className="btn btn-go" onClick={start}>{challenge.type === 'stamp' ? 'Check-in la stand' : 'Începe provocarea'}</button>}
         {challenge && won && <button className="btn btn-dark" onClick={start}>Vezi codul</button>}
+        {challenge && <button className="btn btn-dark" onClick={() => void sharePoi(poi.id, `${challenge.title} la ${poi.name}: ${challenge.reward}. Pe harta Nibiru.`)}><Icon name="share" size={17} />Distribuie</button>}
         {food && <button className="btn btn-go" disabled={closed} onClick={() => open({ kind: 'order', poiId: id })}>{closed ? 'Standul este închis acum' : 'Precomandă'}</button>}
         {activity && <button className="btn btn-go" onClick={() => open({ kind: 'play', poiId: id })}>Joacă</button>}
         {activity && <button className="btn btn-dark" onClick={() => open({ kind: 'board', poiId: id })}>Clasament</button>}

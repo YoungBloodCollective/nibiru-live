@@ -2,7 +2,7 @@
 
 Harta care îți spune ce să faci acum. Prototip de hackathon peste harta publică Nibiru (Galaxia Festival 2027, date demo).
 
-- Spec: `docs/SPEC.md` (de adăugat), stare: `HANDOFF.md`, scriptul de demo: `DEMO.md`.
+- Spec: `docs/nibiru-live/SPEC-NIBIRU-LIVE.md` (v1.0, 8 decembrie 2026), stare: `HANDOFF.md`, scriptul de demo: `DEMO.md`.
 - Pornit din motorul BP Map (React 19 + React Three Fiber + Vite 8).
 
 ```bash

@@ -1,6 +1,6 @@
 # HANDOFF
 
-Stare la 11 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul (scene + sponsori), food, activități, About, Insights, layoutul de desktop, posterul, QR-ul, testele, DEMO.md și modul de prezentare.
+Stare la 11 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul (scene + sponsori), food, activități, About, Insights, layoutul de desktop, posterul, QR-ul, testele, DEMO.md, modul de prezentare, slide-ul cu circuitul datelor, distribuirea la sponsori și stratul de integrare (DataSource și EventSink). Spec-ul e în `docs/nibiru-live/SPEC-NIBIRU-LIVE.md`.
 
 - Link public: https://lively-sand-0e86efa0f.5.azurestaticapps.net
 - Repo: YoungBloodCollective/nibiru-live (privat). Push pe `main` = deploy (Azure Static Web Apps `nibiru-live`, resource group YBC, ~2 min).
@@ -50,6 +50,24 @@ Stare la 11 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul
   - „Resetează demo” din colț golește tot și readuce ceasul la 21:00.
   Fără backend: aplicația trimite evenimentele pe un `BroadcastChannel` (`src/state/bus.ts`), iar panoul citește și starea salvată în `localStorage`. Merge doar în același browser (iframe sau alt tab), nu de pe un telefon real către laptop; pentru asta ar trebui un server de relay, adică backend, deci decizia lui Vlad. Codul e în `src/present/Presentation.tsx`.
 
+- **Distribuie** pe cardul de sponsor (§4.2): share-ul nativ al telefonului, cu textul provocării și deep linkul `#/poi/<id>`; pe desktop, fără share nativ, copiază linkul. Fiecare distribuire e numărată (`share`) și apare la sponsor în modul de prezentare.
+- **Anunțurile organizatorului** rămân în ecranul Acum, sub „De la organizator”, cu ora, și după ce închizi banner-ul (ultimele 3).
+- **Slide-ul „Circuitul datelor”:** `public/pitch/circuit.png` (1920×1080, pentru Google Slides), regenerat cu `npm run slide` din pagina `/?slide`. Același slide se deschide în modul de prezentare, cu butonul „Circuitul datelor” (Escape îl închide). Scriptul și posterul folosesc același motor, `scripts/shot.mjs`.
+
+## Integrare (§10.8)
+
+`src/data/source.ts` are cele două interfețe pe care le leagă un pilot:
+
+- **`DataSource`**, datele care intră: `getEvent`, `getPois`, `getStageSlots`, `getChallenges`, `getFoodStands`, `getLeaderboard`. `DemoDataSource` le citește din `src/data`, cu 150–300 ms latență simulată. `NibiruDataSource` e stub: fiecare metodă refuză cu un mesaj care trimite aici.
+- **`EventSink`**, evenimentele care ies: fiecare `track()` din store trimite `{ name, poiId, detail, clock, ts }`. Implicit merg doar pe canalul local (modul de prezentare). Dacă setezi `VITE_EVENTS_URL` la build, merg și prin `navigator.sendBeacon` la acel URL, ca JSON. Fără date personale: doar numele evenimentului, locația și ora.
+
+Pașii pentru integrarea reală:
+
+1. Nibiru expune locațiile, programul și cozile; `NibiruDataSource` le mapează pe tipurile `Poi`, `SetSlot`, `FoodStand`.
+2. UI-ul citește acum datele sincron, din import. Pentru date live, store-ul le încarcă o dată la pornire din `DataSource` și le ține în memorie; ecranele rămân la fel.
+3. Un endpoint care primește evenimentele (`VITE_EVENTS_URL`) și le trimite mai departe către tableta standului, dashboard-ul sponsorului și insights-ul organizatorului. Modul de prezentare arată exact aceste trei ecrane.
+4. Anunțurile organizatorului vin pe același drum, invers (în demo: `BroadcastChannel`; la festival: polling sau server-sent events).
+
 ## Ce lipsește (următorii pași, din spec)
 
 1. Video de backup de 3 minute (§5.3), înregistrat cu o zi înainte, cu fluxul de pitch și vocea voastră.
@@ -60,7 +78,7 @@ Stare la 11 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul
 - **Stack:** React 19, React Three Fiber, three 0.187, Vite 8 și npm, în loc de React 18, Three.js 0.174 cu clasa `MapWorld`, Vite 6 și pnpm. Motorul vine din BP Map și e deja optimizat pe telefoane.
 - **Camera** e în perspectivă, nu ortografică.
 - **Categoriile:** 10 categorii de pini în stilul hărții Nibiru, în loc de cele 5 din §7.7.
-- **Datele** stau în `src/data`, ca import, nu în `public/data`.
+- **Datele** stau în `src/data`, ca import, nu în `public/data`. `DataSource` nu are `getZones` (zonele vin din snapshot-ul hărții, nu sunt date separate) și are în plus `getChallenges` și `getFoodStands`.
 - **§2.1 din spec se contrazice** (copiere de asset-uri și cod Nibiru). Am preluat doar date: geometrie, nume, descrieri. Nu am preluat cod, mesh-uri, texturi sau logouri.
 - **Sponsorii și premiile:** brandurile sunt cele de pe harta Nibiru (Takis, Lidl, Red Bull, eMAG, Oppo, BT, Sprite, Essence). Premiile, codurile, meniurile și prețurile de la standurile de food sunt inventate și trebuie confirmate de Vlad înainte să arătăm demo-ul unui sponsor.
 - **Iconițele aplicației** (`public/icons`) sunt încă cele din BP Map.
@@ -72,6 +90,7 @@ npm install
 npm run dev
 npm run build
 npm test            # verificarea datelor + teste unitare (Vitest, sub o secundă)
+npm run slide       # regenerează public/pitch/circuit.png
 npm run test:e2e    # build + fluxul de demo în Chrome, pe mobil (390×844) și desktop (1440×900), plus modul de prezentare
 ```
 

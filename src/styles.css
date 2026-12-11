@@ -633,3 +633,34 @@ code { font-family: ui-monospace, Menlo, monospace; }
 .pres-note { margin: auto 0 0; font-size: 12px; color: var(--muted); }
 .pres :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 @media (max-width: 1100px) { .pres-main { flex-direction: column; align-items: center; } .pres-grid { width: 100%; grid-template-columns: 1fr; } }
+
+/* Slide: circuitul datelor (?slide) */
+.circuit-fit { position: relative; width: 100%; height: 100%; overflow: hidden; display: grid; place-items: center; }
+.circuit-scale { transform-origin: center; flex: none; }
+.circuit { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: radial-gradient(1400px 700px at 15% 0%, #241256 0%, #08031f 62%); color: var(--text); font-family: var(--body); }
+.circuit-head { position: absolute; left: 96px; top: 64px; right: 96px; }
+.circuit-kicker { font-size: 20px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--neon); font-weight: 700; }
+.circuit-head h1 { font-size: 92px; margin-top: 6px; }
+.circuit-head p { margin: 12px 0 0; font-size: 28px; color: var(--muted); }
+.circuit-lines { position: absolute; inset: 0; }
+.circuit-node { position: absolute; border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); background: color-mix(in srgb, var(--c) 9%, #120d26); border-radius: 22px; padding: 20px 24px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 0 40px color-mix(in srgb, var(--c) 16%, transparent); }
+.circuit-nk { font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c); font-weight: 700; }
+.circuit-node h2 { font-size: 40px; }
+.circuit-node p { margin: 0; font-size: 20px; line-height: 1.35; color: #d9d2ee; }
+.circuit-data { border-style: dashed; padding: 16px 22px; }
+.circuit-data p { font-size: 20px; }
+.circuit-chips { display: flex; gap: 8px; margin-top: auto; }
+.circuit code, .circuit-chips code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 16px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; padding: 3px 8px; color: var(--text); }
+.circuit-label { position: absolute; transform: translate(-50%, -50%); background: #0d0822; border: 1.5px solid var(--c); color: var(--c); border-radius: 999px; padding: 5px 14px; font-size: 17px; font-weight: 700; white-space: nowrap; }
+.circuit-foot { position: absolute; left: 96px; right: 96px; bottom: 36px; display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 28px; }
+.circuit-foot > div { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid rgba(255, 255, 255, 0.14); padding-top: 12px; }
+.circuit-foot b { font-size: 18px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--neon); }
+.circuit-foot span { font-size: 19px; color: #d9d2ee; }
+.circuit-events { display: flex; flex-wrap: wrap; gap: 6px; }
+.circuit-events code { font-size: 14px; }
+.slide-page { position: fixed; inset: 0; background: #08031f; }
+.pres-actions { display: flex; gap: 10px; }
+.pres-slide { position: fixed; inset: 0; z-index: 100; background: #08031f; animation: up 0.2s ease-out; }
+.pres-slide-close { position: absolute; top: 14px; right: 18px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.5); font-size: 24px; line-height: 1; }
+.now-news { margin-bottom: 10px; }
+.now-announce { --c: var(--cyan); }

@@ -4,6 +4,7 @@ import { EVENT, fmtTime } from '../data/lineup'
 import { CATEGORY, POIS, type Category } from '../data/venue'
 import { useStore } from '../state/store'
 import { useNow } from './NowPanel'
+import { funnel as toFunnel, pct } from '../state/insights'
 
 function usePanelFocus() {
   const title = useRef<HTMLHeadingElement>(null)
@@ -67,13 +68,11 @@ export function AboutPanel() {
   )
 }
 
-const ACTIONS = ['reminder_set', 'challenge_start', 'order_created', 'activity_join']
-const COMPLETES = ['challenge_complete', 'order_created', 'activity_complete']
 
 const LABELS: Record<string, string> = {
   map_open: 'Hartă deschisă', poi_open: 'Carduri deschise', category_filter: 'Filtre schimbate', search: 'Căutări',
   reminder_set: 'Remindere setate', challenge_start: 'Provocări începute', challenge_complete: 'Provocări câștigate',
-  order_created: 'Precomenzi', activity_join: 'Jocuri pornite', activity_complete: 'Jocuri terminate', plan_open: 'Plan deschis',
+  order_created: 'Precomenzi', activity_join: 'Jocuri pornite', activity_complete: 'Jocuri terminate', share: 'Distribuiri', plan_open: 'Plan deschis',
 }
 
 export function InsightsPanel() {
@@ -82,15 +81,8 @@ export function InsightsPanel() {
   const setClock = useStore(s => s.setClock)
   const now = useNow()
   const n = (k: string) => ins[k] ?? 0
-  const sum = (ks: string[]) => ks.reduce((a, k) => a + n(k), 0)
-  const funnel = [
-    { label: 'Hartă deschisă', v: n('map_open') },
-    { label: 'Card deschis', v: n('poi_open') },
-    { label: 'Acțiune', v: sum(ACTIONS) },
-    { label: 'Finalizat', v: sum(COMPLETES) },
-  ]
+  const funnel = toFunnel(ins)
   const max = Math.max(1, ...funnel.map(f => f.v))
-  const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '–')
   const cats = (Object.keys(CATEGORY) as Category[]).map(c => ({ c, v: n(`cat:${c}`) })).filter(x => x.v).sort((a, b) => b.v - a.v).slice(0, 3)
   const clock = ((now.minutes % 1440) + 1440) % 1440
   const slider = clock < 12 * 60 ? clock + 1440 : clock

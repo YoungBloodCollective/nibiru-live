@@ -7,8 +7,11 @@ import './styles.css'
 import { App } from './App'
 
 const Presentation = lazy(() => import('./present/Presentation').then(m => ({ default: m.Presentation })))
-const PRES = new URLSearchParams(location.search).has('prezentare')
+const CircuitFit = lazy(() => import('./present/Circuit').then(m => ({ default: m.CircuitFit })))
+const Q = new URLSearchParams(location.search)
+const PRES = Q.has('prezentare')
+const SLIDE = Q.has('slide')
 
 createRoot(document.getElementById('root')!).render(
-  PRES ? <Suspense fallback={null}><Presentation /></Suspense> : <App />,
+  PRES ? <Suspense fallback={null}><Presentation /></Suspense> : SLIDE ? <Suspense fallback={null}><div className="slide-page"><CircuitFit /></div></Suspense> : <App />,
 )

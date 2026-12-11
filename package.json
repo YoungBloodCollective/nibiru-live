@@ -11,6 +11,7 @@
     "snapshot": "node scripts/nibiru-snapshot.mjs",
     "qr": "node scripts/make-qr.mjs",
     "poster": "node scripts/make-poster.mjs",
+    "slide": "node scripts/make-slide.mjs",
     "test": "vitest run src",
     "validate": "vitest run src/data/validate-data.test.ts",
     "test:e2e": "npm run build && playwright test"

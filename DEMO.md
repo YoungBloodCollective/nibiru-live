@@ -4,6 +4,7 @@ Scriptul pentru demo-ul de 3 minute (spec §5). Fiecare pas de mai jos e acoperi
 
 - Link: https://lively-sand-0e86efa0f.5.azurestaticapps.net
 - QR pentru slide: `/pitch/qr.svg` (sau `/pitch/qr.gif` pentru Google Slides)
+- Slide-ul „Circuitul datelor”: `/pitch/circuit.png` (1920×1080), sau butonul „Circuitul datelor” din modul de prezentare
 - Telefon: pe verticală, luminozitatea la maximum, fără mod economic, notificările oprite.
 
 ## Înainte de fiecare repetiție
@@ -77,13 +78,15 @@ Link: https://lively-sand-0e86efa0f.5.azurestaticapps.net/?prezentare, pe laptop
 Fluxul e același ca pe telefon, doar că, după fiecare pas, arăți spre dreapta:
 
 1. **Takis**, roata, NIBIRU-10. În dreapta: „Check-in la Takis”, apoi „Cod emis la Takis: NIBIRU-10”, iar dashboard-ul sponsorului arată 1 check-in și codul.
-   > „Asta vede Takis: nu impresii, ci check-in-uri și coduri emise, în timp real.”
+   Opțional, **Distribuie** pe cardul Takis: în dreapta apare „Distribuit: Takis”.
+   > „Asta vede Takis: nu impresii, ci check-in-uri, coduri emise și distribuiri, în timp real.”
 2. **August Rumenit**, precomandă. În dreapta, pe tableta standului, apare comanda, cu ora de ridicare și suma.
    > „Standul știe ce vine și când. Pregătește comanda înainte să se facă coadă.”
 3. La organizator, apasă **„Main Stage începe cu 15 minute mai târziu.”**. Anunțul apare imediat pe telefon, sus.
    > „Și invers: organizatorul vorbește cu toți vizitatorii, din același loc, fără SMS și fără app nouă.”
+   Anunțul rămâne și în **Acum**, la „De la organizator”, după ce îl închizi.
 
-Dacă juriul întreabă cum circulă datele: în demo, mesajele circulă local, în browser (nota din colțul fluxului live spune asta). La festival trec prin API-ul hărții Nibiru. Pe un telefon real, separat de laptop, panoul nu primește nimic: de aceea partea asta se arată pe proiector.
+Dacă juriul întreabă cum circulă datele: butonul **Circuitul datelor** din colț deschide slide-ul (Escape îl închide). În demo, mesajele circulă local, în browser (nota din colțul fluxului live spune asta). La festival trec prin API-ul hărții Nibiru: pilotul leagă două interfețe, DataSource și EventSink. Pe un telefon real, separat de laptop, panoul nu primește nimic: de aceea partea asta se arată pe proiector.
 
 ## Dacă ceva nu merge
 

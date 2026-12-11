@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { FOOD_BY_POI } from '../data/food'
+import { FOOD_BY_POI, pickupTime } from '../data/food'
 import { festivalNow, fmtTime } from '../data/lineup'
 import { POI_BY_ID } from '../data/venue'
 import { useCrowd } from '../state/crowd'
@@ -26,7 +26,7 @@ export function OrderSheet({ poiId }: { poiId: string }) {
   if (!stand || !poi) return null
   const now = festivalNow()
   const wait = crowd.get(poiId)?.wait ?? 5
-  const pickup = now.minutes + wait + stand.prepMinutes + 2
+  const pickup = pickupTime(now.minutes, wait, stand.prepMinutes)
   const items = stand.menu.filter(i => qty[i.id]).map(i => ({ id: i.id, name: i.name, qty: qty[i.id], price: i.price }))
   const total = items.reduce((a, i) => a + i.qty * i.price, 0)
   const step = (id: string, d: number) => setQty(q => ({ ...q, [id]: Math.max(0, Math.min(9, (q[id] ?? 0) + d)) }))

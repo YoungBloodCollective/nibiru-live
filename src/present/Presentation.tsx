@@ -5,6 +5,8 @@ import { FOOD_BY_POI } from '../data/food'
 import { fmtTime, LINEUP } from '../data/lineup'
 import { POI_BY_ID } from '../data/venue'
 import { listen, post, type BusEvent } from '../state/bus'
+import { CircuitFit } from './Circuit'
+import { funnel as toFunnel } from '../state/insights'
 import type { Order, Reward, Stamp } from '../state/store'
 
 const KEY = 'nibiru-live:v1'
@@ -13,8 +15,6 @@ type Who = 'stand' | 'sponsor' | 'org'
 
 const EMPTY: Saved = { orders: [], rewards: [], stamps: [], insights: {}, favSets: [] }
 const PRESETS = ['Main Stage începe cu 15 minute mai târziu.', 'Cozi mici acum la standurile food. Precomandă din hartă.', 'Artificii la 00:00, se văd cel mai bine de pe plajă.']
-const ACTIONS = ['reminder_set', 'challenge_start', 'order_created', 'activity_join']
-const COMPLETES = ['challenge_complete', 'order_created', 'activity_complete']
 
 function read(): Saved {
   try {
@@ -33,6 +33,7 @@ function describe(e: BusEvent): { who: Who; text: string } | null {
     case 'order_created': return { who: 'stand', text: `Comandă nouă la ${n}` }
     case 'challenge_start': return { who: 'sponsor', text: `Check-in la ${n}` }
     case 'challenge_complete': return { who: 'sponsor', text: `Cod emis la ${n}: ${e.detail}` }
+    case 'share': return { who: 'sponsor', text: `Distribuit: ${n}` }
     case 'poi_open': return { who: 'org', text: `Card deschis: ${n}` }
     case 'activity_join': return { who: 'org', text: `Joc pornit: ${ACTIVITY_BY_POI[e.poiId ?? '']?.title ?? n}` }
     case 'activity_complete': return { who: 'org', text: `Scor ${e.detail} la ${n}` }
@@ -54,12 +55,15 @@ export function Presentation() {
   const [pulse, setPulse] = useState<Record<Who, number>>({ stand: 0, sponsor: 0, org: 0 })
   const [sent, setSent] = useState<{ text: string; ts: number }[]>([])
   const [draft, setDraft] = useState('')
+  const [slide, setSlide] = useState(false)
   const [scale, setScale] = useState(1)
 
   useEffect(() => {
     document.title = 'Nibiru Live · prezentare'
     const onStorage = (e: StorageEvent) => { if (e.key === KEY || e.key === null) setSaved(read()) }
     window.addEventListener('storage', onStorage)
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSlide(false) }
+    window.addEventListener('keydown', onKey)
     const fit = () => setScale(Math.min(1, (window.innerHeight - 120) / 844))
     fit()
     window.addEventListener('resize', fit)
@@ -72,27 +76,22 @@ export function Presentation() {
       setPulse(p => ({ ...p, [d.who]: m.ts }))
       window.setTimeout(() => setSaved(read()), 50)
     })
-    return () => { off(); window.removeEventListener('storage', onStorage); window.removeEventListener('resize', fit) }
+    return () => { off(); window.removeEventListener('keydown', onKey); window.removeEventListener('storage', onStorage); window.removeEventListener('resize', fit) }
   }, [])
 
   const orders = useMemo(() => [...saved.orders].sort((a, b) => b.ts - a.ts), [saved.orders])
   const cashed = orders.reduce((a, o) => a + o.total, 0)
   const ins = saved.insights
   const n = (k: string) => ins[k] ?? 0
-  const sum = (ks: string[]) => ks.reduce((a, k) => a + n(k), 0)
   const sponsors = CHALLENGES.map(c => {
     const views = c.poiIds.reduce((a, id) => a + n(`poi_open@${id}`), 0)
     const checkins = c.poiIds.reduce((a, id) => a + n(`challenge_start@${id}`), 0)
+    const shares = c.poiIds.reduce((a, id) => a + n(`share@${id}`), 0)
     const codes = saved.rewards.filter(r => r.challengeId === c.id && r.win).map(r => r.code)
     const stamps = saved.stamps.filter(s => s.challengeId === c.id).length
-    return { c, views, checkins, codes, stamps, label: c.type === 'stamp' ? 'Lidl' : name(c.poiIds[0]) }
-  }).filter(s => s.views + s.checkins + s.codes.length + s.stamps > 0)
-  const funnel = [
-    { label: 'Hartă deschisă', v: n('map_open') },
-    { label: 'Card deschis', v: n('poi_open') },
-    { label: 'Acțiune', v: sum(ACTIONS) },
-    { label: 'Finalizat', v: sum(COMPLETES) },
-  ]
+    return { c, views, checkins, shares, codes, stamps, label: c.type === 'stamp' ? 'Lidl' : name(c.poiIds[0]) }
+  }).filter(s => s.views + s.checkins + s.shares + s.codes.length + s.stamps > 0)
+  const funnel = toFunnel(ins)
   const leads = saved.rewards.filter(r => r.win).length
 
   const send = (text: string) => {
@@ -118,7 +117,10 @@ export function Presentation() {
           <div className="pres-brand">NIBIRU LIVE</div>
           <p className="pres-sub">Stânga: telefonul vizitatorului. Dreapta: ce primesc standul, sponsorul și organizatorul, în timp real.</p>
         </div>
-        <button className="btn btn-dark" onClick={reset}>Resetează demo</button>
+        <div className="pres-actions">
+          <button className="btn btn-dark" onClick={() => setSlide(true)}>Circuitul datelor</button>
+          <button className="btn btn-dark" onClick={reset}>Resetează demo</button>
+        </div>
       </header>
       <main className="pres-main">
         <div className="pres-phone" style={{ width: 390 * scale + 24, height: 844 * scale + 24 }}>
@@ -147,7 +149,7 @@ export function Presentation() {
                 {sponsors.slice(0, 4).map(s => (
                   <li key={s.c.id}>
                     <div className="pres-row"><b>{s.label}</b><span>{s.c.title}</span></div>
-                    <small>{s.views} {pl(s.views, 'vizualizare', 'vizualizări')} · {s.checkins} check-in · {s.c.type === 'stamp' ? `${s.stamps} ${pl(s.stamps, 'stampilă', 'stampile')} · ` : ''}{s.codes.length ? `cod ${s.codes.join(', ')}` : 'niciun cod încă'}</small>
+                    <small>{s.views} {pl(s.views, 'vizualizare', 'vizualizări')} · {s.checkins} check-in · {s.shares ? `${s.shares} ${pl(s.shares, 'distribuire', 'distribuiri')} · ` : ''}{s.c.type === 'stamp' ? `${s.stamps} ${pl(s.stamps, 'stampilă', 'stampile')} · ` : ''}{s.codes.length ? `cod ${s.codes.join(', ')}` : 'niciun cod încă'}</small>
                   </li>
                 ))}
               </ul>
@@ -179,6 +181,12 @@ export function Presentation() {
           </section>
         </div>
       </main>
+      {slide && (
+        <div className="pres-slide" role="dialog" aria-label="Circuitul datelor" onClick={() => setSlide(false)}>
+          <CircuitFit />
+          <button className="pres-slide-close" onClick={() => setSlide(false)} aria-label="Închide slide-ul">×</button>
+        </div>
+      )}
     </div>
   )
 }

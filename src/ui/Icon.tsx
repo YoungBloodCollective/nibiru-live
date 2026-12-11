@@ -1,6 +1,6 @@
 import type { Category } from '../data/venue'
 
-const PATHS: Record<Category | 'locate' | 'search' | 'home' | 'compass', string> = {
+const PATHS: Record<Category | 'locate' | 'search' | 'home' | 'compass' | 'share', string> = {
   stage: 'M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0Z M20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0Z',
   food: 'M7 3v8 M4 3v5a3 3 0 0 0 6 0V3 M7 11v10 M17 21V3c-2.5 1-4 4-4 8h4',
   bar: 'M5 4h14l-7 8z M12 12v8 M8 20h8',
@@ -15,6 +15,7 @@ const PATHS: Record<Category | 'locate' | 'search' | 'home' | 'compass', string>
   search: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13Z M15.5 15.5L21 21',
   home: 'M3 11l9-7l9 7 M5 9.5V20h5v-6h4v6h5V9.5',
   compass: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18Z M15.5 8.5l-2 5l-5 2l2-5z',
+  share: 'M12 15V3 M8 7l4-4l4 4 M5 12v8h14v-8',
 }
 
 export type IconName = keyof typeof PATHS

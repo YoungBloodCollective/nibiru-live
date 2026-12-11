@@ -4,6 +4,7 @@ import type { XZ } from '../geo/geo'
 import type { Category } from '../data/venue'
 import { festivalNow, setDemoClock } from '../data/lineup'
 import { post } from './bus'
+import { sink } from '../data/source'
 
 export type Tab = 'map' | 'now' | 'plan' | 'program'
 
@@ -43,8 +44,10 @@ interface State {
   orders: Order[]
   scores: Record<string, number[]>
   stageFilter: string
-  announce: { text: string; ts: number } | null
-  setAnnounce(a: State['announce']): void
+  announcements: { text: string; ts: number; clock: number }[]
+  announceSeen: number
+  addAnnouncement(text: string, ts: number): void
+  dismissAnnouncement(): void
   showToast(text: string): void
   setTab(t: Tab): void
   select(s: State['selected']): void
@@ -99,8 +102,10 @@ export const useStore = create<State>()(
       orders: [],
       scores: {},
       stageFilter: 'all',
-      announce: null,
-      setAnnounce: announce => set({ announce }),
+      announcements: [],
+      announceSeen: 0,
+      addAnnouncement: (text, ts) => set({ announcements: [{ text, ts, clock: festivalNow().minutes }, ...get().announcements].slice(0, 5) }),
+      dismissAnnouncement: () => set({ announceSeen: get().announcements[0]?.ts ?? 0 }),
       showToast: text => set({ toast: { text, nonce: Math.random() } }),
       setTab: tab => set(tab === get().tab ? { tab, info: null } : { tab, overlay: null, info: null, ...(tab === 'map' ? {} : { selected: null }) }),
       select: selected => set(selected ? { selected, tab: 'map', info: null } : { selected }),
@@ -134,7 +139,7 @@ export const useStore = create<State>()(
         const ins = { ...get().insights, [e]: (get().insights[e] ?? 0) + 1 }
         if (meta?.poiId) ins[`${e}@${meta.poiId}`] = (ins[`${e}@${meta.poiId}`] ?? 0) + 1
         set({ insights: ins })
-        if (!e.startsWith('cat:')) post({ type: 'event', name: e, ...meta, clock: festivalNow().minutes, ts: Date.now() })
+        if (!e.startsWith('cat:')) sink.send({ type: 'event', name: e, ...meta, clock: festivalNow().minutes, ts: Date.now() })
       },
       openChallenge: poiId => set({ overlay: poiId ? { kind: 'challenge', poiId } : null }),
       openOverlay: overlay => set({ overlay }),
@@ -152,7 +157,7 @@ export const useStore = create<State>()(
       addScore: (poiId, score) => set({ scores: { ...get().scores, [poiId]: [...(get().scores[poiId] ?? []), score] } }),
       openProgram: stageFilter => set({ tab: 'program', stageFilter, selected: null }),
       resetDemo: silent => {
-        set({ favSets: [], rewards: [], stamps: [], spins: {}, insights: { map_open: 1 }, overlay: null, orders: [], scores: {}, announce: null })
+        set({ favSets: [], rewards: [], stamps: [], spins: {}, insights: { map_open: 1 }, overlay: null, orders: [], scores: {}, announcements: [], announceSeen: 0 })
         if (!silent) post({ type: 'reset' })
       },
     }),

@@ -51,6 +51,7 @@ export function NowTicker() {
 
 export function NowPanel() {
   const { now, list } = useSuggestions(6, true)
+  const news = useStore(s => s.announcements)
   return (
     <section className="panel">
       <header className="panel-head">
@@ -59,6 +60,16 @@ export function NowPanel() {
           <h2>Ce faci acum?</h2>
         </div>
       </header>
+      {news.length > 0 && (
+        <ul className="now-list now-news" aria-label="Anunțuri de la organizator">
+          {news.slice(0, 3).map(a => (
+            <li key={a.ts} className="now-card now-announce">
+              <span className="tick-label">De la organizator · {fmtTime(a.clock)}</span>
+              <b>{a.text}</b>
+            </li>
+          ))}
+        </ul>
+      )}
       <ul className="now-list">
         {list.map(s => (
           <li key={s.id}>

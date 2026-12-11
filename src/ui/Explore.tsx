@@ -5,8 +5,8 @@ import { useStore } from '../state/store'
 import { Icon } from './Icon'
 import { nearLabel } from './MapOverlay'
 import { useCrowd } from '../state/crowd'
+import { matches, norm, words as toWords } from '../data/search'
 
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 const DUP = POIS.reduce<Record<string, number>>((a, p) => ({ ...a, [p.name]: (a[p.name] ?? 0) + 1 }), {})
 
@@ -30,8 +30,8 @@ export function Explore({ onClose, embedded = false }: { onClose?: () => void; e
   }, [q])
   const cats = useMemo(() => MAP_CATS.filter(c => POIS.some(p => p.cat === c)), [])
   const rows = useMemo(() => {
-    const words = norm(q).split(/\s+/).filter(Boolean)
-    const list = POIS.filter(p => (!cat || p.cat === cat) && words.every(w => norm(`${title(p)} ${CATEGORY[p.cat].label}`).includes(w)))
+    const words = toWords(q)
+    const list = POIS.filter(p => (!cat || p.cat === cat) && matches(`${title(p)} ${CATEGORY[p.cat].label}`, words))
       .map(p => ({ p, d: me ? dist(me, p.pos) : null, c: crowd.get(p.id) }))
     const cost = (r: (typeof list)[number]) => (r.d !== null ? r.d / 75 : 0) + (cat && r.c?.wait != null ? r.c.wait : 0)
     const exact = (r: (typeof list)[number]) => (words.length && norm(r.p.name).startsWith(words.join(' ')) ? 0 : 1)

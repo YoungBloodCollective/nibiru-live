@@ -14,4 +14,6 @@ export const FOOD: FoodStand[] = [
   { poiId: 'nib-264', cuisine: 'BBQ', prepMinutes: 10, menu: m('bbq', [['Pulled pork sandwich', 45], ['Coaste afumate', 62], ['Coleslaw', 14]]), opensAt: 22 * 60 },
 ]
 
+export const pickupTime = (now: number, wait: number, prep: number) => now + wait + prep + 2
+
 export const FOOD_BY_POI: Record<string, FoodStand> = Object.fromEntries(FOOD.map(f => [f.poiId, f]))

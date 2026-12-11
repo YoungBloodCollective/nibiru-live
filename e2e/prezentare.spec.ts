@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { openPlace } from './helpers'
+import { nav, openPlace } from './helpers'
 
 test('modul de prezentare: telefonul trimite, standul, sponsorul și organizatorul primesc', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'modul de prezentare e pentru laptop')
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: async () => {}, configurable: true }) })
   await page.goto('/?prezentare')
   const phone = page.frameLocator('.pres-phone iframe')
   await expect(phone.locator('.bottomnav')).toBeVisible()
@@ -23,6 +24,9 @@ test('modul de prezentare: telefonul trimite, standul, sponsorul și organizator
   await expect(sponsor).toContainText('cod NIBIRU-10', { timeout: 15_000 })
   await expect(feed).toContainText('Cod emis la Takis: NIBIRU-10')
   await phone.locator('.sheet.challenge').getByRole('button', { name: 'Am înțeles' }).click()
+  await phone.locator('.sheet').first().getByRole('button', { name: 'Distribuie' }).click()
+  await expect(feed).toContainText('Distribuit: Takis')
+  await expect(sponsor).toContainText('1 distribuire')
 
   await openPlace(phone, 'august rumenit', 'August Rumenit')
   await phone.getByRole('button', { name: 'Precomandă' }).click()
@@ -41,10 +45,25 @@ test('modul de prezentare: telefonul trimite, standul, sponsorul și organizator
   await expect(phone.locator('.announce')).toContainText('Test anunț liber.')
   await phone.getByRole('button', { name: 'Închide anunțul' }).click()
   await expect(phone.locator('.announce')).toHaveCount(0)
+  await nav(phone, 'Acum')
+  await expect(phone.locator('.now-news')).toContainText('Test anunț liber.')
+  await expect(phone.locator('.now-news')).toContainText('Main Stage începe cu 15 minute mai târziu.')
+  await page.getByRole('button', { name: 'Circuitul datelor' }).click()
+  await expect(page.getByRole('dialog', { name: 'Circuitul datelor' })).toContainText('API-ul hărții')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.pres-slide')).toHaveCount(0)
   await page.screenshot({ path: 'test-results/prezentare.png' })
 
   await page.getByRole('button', { name: 'Resetează demo' }).click()
   await expect(stand).toContainText('Nicio comandă încă')
   await expect(feed).toContainText('Fiecare tap din telefon apare aici.')
   expect(errors).toEqual([])
+})
+
+test('slide-ul cu circuitul datelor se deschide singur', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'slide-ul e pentru laptop')
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.goto('/?slide')
+  await expect(page.locator('.circuit h1')).toHaveText('Circuitul datelor')
+  for (const t of ['Telefonul', 'Nibiru Live', 'API-ul hărții', 'Comenzi', 'Interacțiuni', 'Flux']) await expect(page.locator('.circuit-node h2').filter({ hasText: t })).toHaveCount(1)
 })
