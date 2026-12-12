@@ -1,0 +1,228 @@
+<!-- @dsCard group="Admin · tipare" height=821 width=1280 subtitle="Scheletul panoului de brand: bară laterală, bară de sus și zona de lucru cu carduri." -->
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nibiru kit · AdminShell</title>
+</head>
+<body data-theme="light">
+<script>document.body.setAttribute('data-theme', 'light');</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600;700;900&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<style type="text/tailwindcss">
+@custom-variant dark (&:where(:not(html)[data-theme=dark], :not(html)[data-theme=dark] *, :not([data-theme=light], [data-theme=light] *)));
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+  --font-mono: var(--font-mono);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sunken: var(--sunken);
+  --color-border-strong: var(--border-strong);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-tone-yellow: var(--tone-yellow);
+  --color-tone-sky: var(--tone-sky);
+  --color-tone-violet: var(--tone-violet);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background font-sans text-foreground antialiased; }
+}
+</style>
+<div data-theme="light" class="bg-background font-sans text-foreground antialiased"><div class="p-0">
+<div class="flex min-h-[820px] overflow-hidden rounded-xl border bg-background">
+<aside class="flex w-(--size-sidebar) shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
+  <div class="flex h-(--size-topbar) items-center gap-2 border-b border-sidebar-border px-5"><span class="admin-heading">Intranetul festivalului</span></div>
+  <div class="px-5 pt-5 pb-2"><p class="admin-caption text-muted-foreground">Activare</p><p class="admin-label">Standul de vară</p></div>
+  <nav aria-label="Panou" data-choose="aria-current:page" class="grid gap-1 px-3 py-2"><a href="#" data-item aria-current="page" class="admin-label flex h-9 items-center gap-2.5 rounded-md px-3 text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-sidebar-ring/50 aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/> <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/> <circle cx="12" cy="12" r="2"/> <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/> <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>Live</a><a href="#" data-item class="admin-label flex h-9 items-center gap-2.5 rounded-md px-3 text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-sidebar-ring/50 aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M2 9a3 3 0 1 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 1 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/> <path d="M9 9h.01"/> <path d="m15 9-6 6"/> <path d="M15 15h.01"/></svg>Oferte</a><a href="#" data-item class="admin-label flex h-9 items-center gap-2.5 rounded-md px-3 text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-sidebar-ring/50 aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/> <path d="M18 17V9"/> <path d="M13 17V5"/> <path d="M8 17v-3"/></svg>Rezultate</a><a href="#" data-item class="admin-label flex h-9 items-center gap-2.5 rounded-md px-3 text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-sidebar-ring/50 aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/> <path d="M15 5.764v15"/> <path d="M9 3.236v15"/></svg>Zone</a><a href="#" data-item class="admin-label flex h-9 items-center gap-2.5 rounded-md px-3 text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-sidebar-ring/50 aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/> <circle cx="12" cy="12" r="3"/></svg>Setări</a></nav>
+  <div class="mt-auto flex items-center gap-3 border-t border-sidebar-border px-5 py-4"><span data-slot="avatar" data-size="default" class="group/avatar relative flex size-8 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-10 data-[size=sm]:size-6"><span data-slot="avatar-fallback" class="flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs">AP</span></span><div><p class="admin-label">Ana Pop</p><p class="admin-caption text-muted-foreground">Brand manager</p></div></div>
+</aside>
+<div class="flex min-w-0 flex-1 flex-col">
+<header class="flex h-(--size-topbar) shrink-0 items-center justify-between border-b bg-background px-(--space-admin-pad)">
+  <nav aria-label="Ești aici" class="admin-body flex items-center gap-2 text-muted-foreground">Activări <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg> <span class="admin-label text-foreground">Standul de vară</span></nav>
+  <div class="flex items-center gap-3"><span data-slot="badge" data-variant="brand" class="inline-flex w-fit shrink-0 items-center justify-center overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3 bg-brand text-brand-foreground gap-1.5"><span class="size-1.5 rounded-full bg-brand-foreground"></span>Live</span><button type="button" data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/> <path d="M12 5v14"/></svg> Ofertă nouă</button></div>
+</header>
+<main class="flex-1 bg-sunken p-(--space-admin-pad)">
+  <div class="mb-(--space-admin-pad) flex items-end justify-between"><div><h1 class="admin-title">Standul de vară</h1><p class="admin-body text-muted-foreground">Promenadă · joi, 24 iunie · deschis până la 22:00</p></div><div data-slot="tabs" data-orientation="horizontal" class="group/tabs flex gap-2 data-[orientation=horizontal]:flex-col">
+  <div role="tablist" data-slot="tabs-list" data-variant="default" data-choose="data-state:active:inactive|aria-selected:true:false" class="group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none bg-muted"><button type="button" role="tab" data-slot="tabs-trigger" data-item aria-selected="true" data-state="active" class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 group-data-[variant=default]/tabs-list:data-[state=active]:shadow-sm group-data-[variant=line]/tabs-list:data-[state=active]:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent data-[state=active]:bg-background data-[state=active]:text-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100">Azi</button><button type="button" role="tab" data-slot="tabs-trigger" data-item aria-selected="false" data-state="inactive" class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 group-data-[variant=default]/tabs-list:data-[state=active]:shadow-sm group-data-[variant=line]/tabs-list:data-[state=active]:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent data-[state=active]:bg-background data-[state=active]:text-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100">Ieri</button><button type="button" role="tab" data-slot="tabs-trigger" data-item aria-selected="false" data-state="inactive" class="relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 group-data-[variant=default]/tabs-list:data-[state=active]:shadow-sm group-data-[variant=line]/tabs-list:data-[state=active]:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent data-[state=active]:bg-background data-[state=active]:text-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100">Tot festivalul</button></div>
+  <div role="tabpanel" data-slot="tabs-content" class="flex-1 outline-none"></div>
+</div></div>
+  <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-(--space-admin-gap)">
+<div data-slot="card" class="flex flex-col rounded-xl border py-6 shadow-sm gap-5 border-primary bg-primary text-primary-foreground">
+  <div data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6">
+    <div data-slot="card-description" class="text-sm text-primary-foreground/75">În zonă acum</div>
+    <div data-slot="card-title" class="admin-kpi-lg text-brand tabular-nums">128</div>
+    <div data-slot="card-action" class="col-start-2 row-span-2 row-start-1 self-start justify-self-end"><span data-slot="badge" data-variant="brand" class="inline-flex w-fit shrink-0 items-center justify-center overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3 bg-brand text-brand-foreground gap-1.5"><span class="size-1.5 rounded-full bg-brand-foreground"></span>Live</span></div>
+  </div>
+  <div data-slot="card-content" class="px-6"><div class="flex h-[124px] items-end gap-1" role="img" aria-label="Oameni în zonă în ultimele 70 de minute, din 5 în 5 minute: de la 44 la 128"><span class="w-full rounded-[2px] bg-brand" style="height:34%"></span><span class="w-full rounded-[2px] bg-brand" style="height:41%"></span><span class="w-full rounded-[2px] bg-brand" style="height:38%"></span><span class="w-full rounded-[2px] bg-brand" style="height:48%"></span><span class="w-full rounded-[2px] bg-brand" style="height:55%"></span><span class="w-full rounded-[2px] bg-brand" style="height:52%"></span><span class="w-full rounded-[2px] bg-brand" style="height:61%"></span><span class="w-full rounded-[2px] bg-brand" style="height:71%"></span><span class="w-full rounded-[2px] bg-brand" style="height:69%"></span><span class="w-full rounded-[2px] bg-brand" style="height:76%"></span><span class="w-full rounded-[2px] bg-brand" style="height:85%"></span><span class="w-full rounded-[2px] bg-brand" style="height:81%"></span><span class="w-full rounded-[2px] bg-brand" style="height:92%"></span><span class="w-full rounded-[2px] bg-brand" style="height:100%"></span></div></div>
+  <div data-slot="card-footer" class="flex items-center px-6 [.border-t]:pt-6 justify-between"><p class="admin-caption text-primary-foreground/75">+14 față de acum o oră</p><p class="admin-caption text-primary-foreground/75 tabular-nums">acum 5 s</p></div>
+</div>
+<div class="grid grid-cols-2 gap-(--space-admin-gap)">
+<div data-slot="card" class="flex flex-col rounded-xl border bg-card py-6 text-card-foreground shadow-sm gap-4">
+  <div data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6">
+    <div data-slot="card-description" class="text-sm text-muted-foreground">În zonă azi</div>
+    <div data-slot="card-title" class="admin-kpi tabular-nums">1.204</div>
+    <div data-slot="card-action" class="col-start-2 row-span-2 row-start-1 self-start justify-self-end"><span data-slot="badge" data-variant="outline" class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3 border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/> <polyline points="16 7 22 7 22 13"/></svg>+12%</span></div>
+  </div>
+  <div data-slot="card-footer" class="flex items-center px-6 [.border-t]:pt-6"><p class="admin-caption text-muted-foreground">cu 131 peste ieri la aceeași oră</p></div>
+</div>
+<div data-slot="card" class="flex flex-col rounded-xl border bg-card py-6 text-card-foreground shadow-sm gap-4">
+  <div data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6">
+    <div data-slot="card-description" class="text-sm text-muted-foreground">Vizite verificate</div>
+    <div data-slot="card-title" class="admin-kpi tabular-nums">386</div>
+    <div data-slot="card-action" class="col-start-2 row-span-2 row-start-1 self-start justify-self-end"><span data-slot="badge" data-variant="outline" class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3 border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/> <polyline points="16 7 22 7 22 13"/></svg>+8%</span></div>
+  </div>
+  <div data-slot="card-footer" class="flex items-center px-6 [.border-t]:pt-6"><p class="admin-caption text-muted-foreground">32% din cei care au intrat în zonă</p></div>
+</div>
+<div data-slot="card" class="flex flex-col rounded-xl border bg-card py-6 text-card-foreground shadow-sm gap-4">
+  <div data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6">
+    <div data-slot="card-description" class="text-sm text-muted-foreground">Timp mediu la stand</div>
+    <div data-slot="card-title" class="admin-kpi tabular-nums">6:40<span class="admin-label ml-1 text-muted-foreground">min</span></div>
+    <div data-slot="card-action" class="col-start-2 row-span-2 row-start-1 self-start justify-self-end"><span data-slot="badge" data-variant="outline" class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3 border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/> <polyline points="16 17 22 17 22 11"/></svg>−0:35</span></div>
+  </div>
+  <div data-slot="card-footer" class="flex items-center px-6 [.border-t]:pt-6"><p class="admin-caption text-muted-foreground">ieri la aceeași oră: 7:15</p></div>
+</div>
+<div data-slot="card" class="flex flex-col rounded-xl border bg-card py-6 text-card-foreground shadow-sm gap-4">
+  <div data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6">
+    <div data-slot="card-description" class="text-sm text-muted-foreground">Oferte folosite</div>
+    <div data-slot="card-title" class="admin-kpi tabular-nums">97</div>
+    <div data-slot="card-action" class="col-start-2 row-span-2 row-start-1 self-start justify-self-end"><span data-slot="badge" data-variant="outline" class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3 border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/> <polyline points="16 7 22 7 22 13"/></svg>+9</span></div>
+  </div>
+  <div data-slot="card-footer" class="flex items-center px-6 [.border-t]:pt-6"><p class="admin-caption text-muted-foreground">25% din vizitele verificate</p></div>
+</div>
+</div>
+  </div>
+  <div class="mt-(--space-admin-gap) grid grid-cols-2 gap-(--space-admin-gap)">
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm">
+  <div data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6"><div data-slot="card-title" class="leading-none font-semibold">De la trecător la cumpărător</div><div data-slot="card-description" class="text-sm text-muted-foreground">Azi, până la 21:05</div></div>
+  <div data-slot="card-content" class="px-6 grid gap-5">
+<div class="grid grid-cols-[176px_1fr_112px] items-center gap-4">
+  <div><p class="admin-label">În zonă</p><p class="admin-caption text-muted-foreground">au intrat azi în zonă</p></div>
+  <div class="h-7 rounded-sm bg-muted"><div class="h-full rounded-sm bg-primary" style="width:100%"></div></div>
+  <div class="text-right"><p class="admin-heading tabular-nums">1.204</p><span class="admin-caption block text-muted-foreground">toți</span></div>
+</div>
+<div class="grid grid-cols-[176px_1fr_112px] items-center gap-4">
+  <div><p class="admin-label">Vizite verificate</p><p class="admin-caption text-muted-foreground">au stat cel puțin 3 minute</p></div>
+  <div class="h-7 rounded-sm bg-muted"><div class="h-full rounded-sm bg-primary" style="width:32%"></div></div>
+  <div class="text-right"><p class="admin-heading tabular-nums">386</p><span class="admin-caption inline-flex items-center gap-1 whitespace-nowrap text-muted-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true"><path d="m7 7 10 10"/> <path d="M17 7v10H7"/></svg>32% din zonă</span></div>
+</div>
+<div class="grid grid-cols-[176px_1fr_112px] items-center gap-4">
+  <div><p class="admin-label">Cumpărări</p><p class="admin-caption text-muted-foreground">au plătit cu brățara</p></div>
+  <div class="h-7 rounded-sm bg-muted"><div class="h-full rounded-sm bg-brand outline outline-1 -outline-offset-1 outline-foreground" style="width:8%"></div></div>
+  <div class="text-right"><p class="admin-heading tabular-nums">97</p><span class="admin-caption inline-flex items-center gap-1 whitespace-nowrap text-muted-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true"><path d="m7 7 10 10"/> <path d="M17 7v10H7"/></svg>25% din vizite</span></div>
+</div>
+  </div>
+</div>
+<div data-slot="card" class="flex flex-col rounded-xl border bg-card py-6 text-card-foreground shadow-sm gap-4">
+  <div data-slot="card-header" class="@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6"><div data-slot="card-title" class="leading-none font-semibold">Vizite verificate pe oră</div><div data-slot="card-description" class="text-sm text-muted-foreground">Azi față de ieri</div></div>
+  <div data-slot="card-content" class="px-6 grid gap-3"><div class="flex flex-wrap items-center gap-4"><span class="admin-caption inline-flex items-center gap-1.5 text-muted-foreground"><span class="size-2.5 rounded-[2px] bg-chart-1"></span>Azi</span><span class="admin-caption inline-flex items-center gap-1.5 text-muted-foreground"><span class="size-2.5 rounded-[2px] bg-chart-3 outline outline-1 -outline-offset-1 outline-foreground"></span>Ora în curs</span><span class="admin-caption inline-flex items-center gap-1.5 text-muted-foreground"><span class="w-4 border-t-[1.5px] border-dashed border-chart-2"></span>Ieri</span></div>
+<svg viewBox="0 0 560 230" class="w-full" role="img" aria-label="Vizite verificate pe oră, azi față de ieri. Azi: de la 18 la ora 12 până la 70 la ora 19; ora 20, în curs, are 47.">
+<line x1="34" x2="552" y1="204.0" y2="204.0" class="stroke-border" stroke-width="1"/>
+<text x="26" y="208.0" text-anchor="end" class="admin-caption fill-muted-foreground tabular-nums">0</text>
+<line x1="34" x2="552" y1="156.0" y2="156.0" class="stroke-border" stroke-width="1"/>
+<text x="26" y="160.0" text-anchor="end" class="admin-caption fill-muted-foreground tabular-nums">20</text>
+<line x1="34" x2="552" y1="108.0" y2="108.0" class="stroke-border" stroke-width="1"/>
+<text x="26" y="112.0" text-anchor="end" class="admin-caption fill-muted-foreground tabular-nums">40</text>
+<line x1="34" x2="552" y1="60.0" y2="60.0" class="stroke-border" stroke-width="1"/>
+<text x="26" y="64.0" text-anchor="end" class="admin-caption fill-muted-foreground tabular-nums">60</text>
+<line x1="34" x2="552" y1="12.0" y2="12.0" class="stroke-border" stroke-width="1"/>
+<text x="26" y="16.0" text-anchor="end" class="admin-caption fill-muted-foreground tabular-nums">80</text>
+<rect x="44.6" y="160.8" width="22" height="43.2" rx="2" class="fill-chart-1"/>
+<text x="55.6" y="222" text-anchor="middle" class="admin-caption fill-muted-foreground tabular-nums">12</text>
+<rect x="87.7" y="141.6" width="22" height="62.4" rx="2" class="fill-chart-1"/>
+<text x="98.7" y="222" text-anchor="middle" class="admin-caption fill-muted-foreground tabular-nums">13</text>
+<rect x="130.9" y="129.6" width="22" height="74.4" rx="2" class="fill-chart-1"/>
+<text x="141.9" y="222" text-anchor="middle" class="admin-caption fill-muted-foreground tabular-nums">14</text>
+<rect x="174.1" y="115.2" width="22" height="88.8" rx="2" class="fill-chart-1"/>
+<text x="185.1" y="222" text-anchor="middle" class="admin-caption fill-muted-foreground tabular-nums">15</text>
+<rect x="217.2" y="98.4" width="22" height="105.6" rx="2" class="fill-chart-1"/>
+<text x="228.2" y="222" text-anchor="middle" class="admin-caption fill-muted-foreground tabular-nums">16</text>
+<rect x="260.4" y="79.2" width="22" height="124.8" rx="2" class="fill-chart-1"/>
+<text x="271.4" y="222" text-anchor="middle" class="admin-caption fill-muted-foreground tabular-nums">17</text>
+<rect x="303.6" y="57.6" width="22" height="146.4" rx="2" class="fill-chart-1"/>
+<text x="314.6" y="222" text-anchor="middle" class="admin-caption fill-muted-foreground tabular-nums">18</text>
+<rect x="346.7" y="36.0" width="22" height="168.0" rx="2" class="fill-chart-1"/>
+<text x="357.7" y="222" text-anchor="middle" class="admin-caption fill-muted-foreground tabular-nums">19</text>
+<rect x="389.9" y="91.2" width="22" height="112.8" rx="2" class="fill-chart-3 stroke-foreground" stroke-width="1"/>
+<text x="400.9" y="85.2" text-anchor="middle" class="admin-caption fill-foreground font-medium tabular-nums">47</text>
+<text x="400.9" y="222" text-anchor="middle" class="admin-caption fill-muted-foreground tabular-nums">20</text>
+<text x="444.1" y="222" text-anchor="middle" class="admin-caption fill-muted-foreground tabular-nums">21</text>
+<text x="487.2" y="222" text-anchor="middle" class="admin-caption fill-muted-foreground tabular-nums">22</text>
+<text x="530.4" y="222" text-anchor="middle" class="admin-caption fill-muted-foreground tabular-nums">23</text>
+<polyline points="55.6,170.4 98.7,151.2 141.9,134.4 185.1,120.0 228.2,108.0 271.4,91.2 314.6,72.0 357.7,45.6 400.9,33.6 444.1,64.8 487.2,110.4 530.4,153.6" fill="none" class="stroke-chart-2" stroke-width="1.5" stroke-dasharray="4 3" stroke-linejoin="round"/>
+</svg>
+  </div>
+</div>
+  </div>
+</main>
+</div>
+</div>
+</div></div>
+<script>
+document.addEventListener('click', function (e) {
+  var item = e.target.closest('[data-item]');
+  if (item) {
+    var group = item.closest('[data-choose]');
+    group.getAttribute('data-choose').split('|').forEach(function (part) {
+      var spec = part.split(':');
+      group.querySelectorAll('[data-item]').forEach(function (el) {
+        if (el === item) el.setAttribute(spec[0], spec[1]);
+        else if (spec[2]) el.setAttribute(spec[0], spec[2]);
+        else el.removeAttribute(spec[0]);
+      });
+    });
+    return;
+  }
+  var sw = e.target.closest('[role=switch]');
+  if (sw && !sw.disabled) {
+    var on = sw.getAttribute('aria-checked') !== 'true';
+    var state = on ? 'checked' : 'unchecked';
+    sw.setAttribute('aria-checked', String(on));
+    sw.setAttribute('data-state', state);
+    sw.firstElementChild.setAttribute('data-state', state);
+  }
+});
+</script>
+</body>
+</html>

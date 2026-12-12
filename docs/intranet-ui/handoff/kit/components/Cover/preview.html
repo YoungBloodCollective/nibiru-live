@@ -1,0 +1,59 @@
+<!-- @dsCard height=288 -->
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Nibiru kit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600;700;900&display=swap">
+<style>
+  body { margin: 0; background: var(--background); }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--background); }
+  .cover svg { position: absolute; inset: 0; }
+  .brand { fill: var(--brand); }
+  .ink { fill: var(--foreground); }
+  .sky { fill: var(--tone-sky); }
+  .yellow { fill: var(--tone-yellow); }
+  .violet { fill: var(--tone-violet); }
+  .cut { fill: var(--background); }
+  .xl { rx: calc(var(--radius) * 1.4); }
+  .lg { rx: var(--radius); }
+  .name { position: absolute; left: 40px; bottom: 62px; margin: 0; font-family: var(--font-heading); font-weight: 900; font-size: 72px; line-height: .95; letter-spacing: 0; color: var(--foreground); }
+  .tagline { position: absolute; left: 40px; bottom: 30px; margin: 0; max-width: 440px; font-family: var(--font-sans); font-weight: 400; font-size: 14px; line-height: 19px; color: var(--muted-foreground); }
+</style>
+</head>
+<body>
+<div class="cover">
+<svg viewBox="0 0 960 288" width="960" height="288" aria-hidden="true">
+  <!-- blocuri: brand 300x152 · foreground 160x152 (iese prin dreapta) · tone-sky 140x72 · tone-yellow 144x72 (pastilă) · tone-violet disc de 72
+       aranjament: grilă lipită pe două rânduri, cu un bloc mare de brand și sateliți; marginea 24, distanța 16
+       model: pastile și discuri decupate din blocul de brand, 3 rânduri x 6 — fila activă din bara de jos e forma după care recunoști aplicația, iar pastila se mută cu un loc pe fiecare rând
+       trepte și raze: 24 și 16 din scara de 4; radius x1,4 pe blocurile mari, radius pe tone-sky, jumătatea laturii scurte pe pastile și discuri -->
+  <rect class="brand xl" x="504" y="24" width="300" height="152"/>
+  <rect class="cut" x="524" y="44" width="64" height="24" rx="12"/>
+  <circle class="cut" cx="612" cy="56" r="12"/>
+  <circle class="cut" cx="648" cy="56" r="12"/>
+  <circle class="cut" cx="684" cy="56" r="12"/>
+  <circle class="cut" cx="720" cy="56" r="12"/>
+  <circle class="cut" cx="756" cy="56" r="12"/>
+  <circle class="cut" cx="536" cy="96" r="12"/>
+  <rect class="cut" x="560" y="84" width="64" height="24" rx="12"/>
+  <circle class="cut" cx="648" cy="96" r="12"/>
+  <circle class="cut" cx="684" cy="96" r="12"/>
+  <circle class="cut" cx="720" cy="96" r="12"/>
+  <circle class="cut" cx="756" cy="96" r="12"/>
+  <circle class="cut" cx="536" cy="136" r="12"/>
+  <circle class="cut" cx="572" cy="136" r="12"/>
+  <rect class="cut" x="596" y="124" width="64" height="24" rx="12"/>
+  <circle class="cut" cx="684" cy="136" r="12"/>
+  <circle class="cut" cx="720" cy="136" r="12"/>
+  <circle class="cut" cx="756" cy="136" r="12"/>
+  <rect class="ink xl" x="820" y="24" width="160" height="152"/>
+  <rect class="sky lg" x="504" y="192" width="140" height="72"/>
+  <rect class="yellow" x="660" y="192" width="144" height="72" rx="36"/>
+  <circle class="violet" cx="856" cy="228" r="36"/>
+</svg>
+<h1 class="name">Nibiru kit</h1>
+<p class="tagline">Două suprafețe, un singur sistem: user pe negru, admin pe alb.</p>
+</div>
+</body>
+</html>

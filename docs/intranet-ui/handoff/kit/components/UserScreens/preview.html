@@ -1,0 +1,313 @@
+<!-- @dsCard group="User · tipare" height=900 subtitle="Patru ecrane compuse din tiparele de mai sus, la lățimea de 393." -->
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nibiru kit · UserScreens</title>
+</head>
+<body data-theme="dark">
+<script>document.body.setAttribute('data-theme', 'dark');</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600;700;900&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<style type="text/tailwindcss">
+@custom-variant dark (&:where(:not(html)[data-theme=dark], :not(html)[data-theme=dark] *, :not([data-theme=light], [data-theme=light] *)));
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+  --font-mono: var(--font-mono);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sunken: var(--sunken);
+  --color-border-strong: var(--border-strong);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-tone-yellow: var(--tone-yellow);
+  --color-tone-sky: var(--tone-sky);
+  --color-tone-violet: var(--tone-violet);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background font-sans text-foreground antialiased; }
+}
+</style>
+<div data-theme="dark" class="bg-background font-sans text-foreground antialiased"><div class="py-6">
+<div class="flex gap-6 overflow-x-auto px-6">
+<div class="relative h-[852px] w-(--size-screen) shrink-0 overflow-hidden rounded-2xl border border-border bg-background">
+<div class="pt-[68.5px]">
+<header class="flex items-center gap-[10.5px] px-(--space-gutter)">
+  <span role="img" aria-label="Loc pentru sigla aplicației" class="h-[31px] w-[25.5px] shrink-0 rounded-sm border border-dashed border-border-strong"></span>
+  <span class="-mr-[5px]"></span>
+  <label class="relative block min-w-0 flex-1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute top-1/2 left-[11px] size-4 -translate-y-1/2 text-foreground" aria-hidden="true"><circle cx="11" cy="11" r="8"/> <path d="m21 21-4.3-4.3"/></svg><input type="search" data-slot="input" aria-label="Caută" placeholder="Caută un stand…" class="w-full min-w-0 border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 h-[35px] rounded-sm pr-2.5 pl-[34px] user-caption"></label>
+  <button type="button" data-slot="button" aria-label="Notificări" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-8"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-[18px]" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></button>
+  <button type="button" data-slot="button" aria-label="Puncte" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-8"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-[18px]" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/> <path d="M12 8v13"/> <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/> <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></button>
+  <button type="button" data-slot="button" aria-label="Profil" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-8"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-[18px]" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/> <circle cx="12" cy="7" r="4"/></svg></button>
+</header>
+<div class="h-[30px]"></div>
+<div class="px-(--space-gutter-feed)">
+<div role="status" class="flex min-h-[80px] items-center rounded-xl border border-primary bg-sunken py-[10.5px] pr-[9px] pl-[10px]">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-[19px] shrink-0 fill-primary text-primary [&>circle]:fill-sunken [&>circle]:stroke-sunken" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/> <circle cx="12" cy="10" r="3"/></svg>
+  <p class="user-caption ml-[9px] flex-1 text-muted-foreground">Ești în rețeaua festivalului. Pornește locația ca să te vadă gașca.</p>
+  <button type="button" class="user-btn-sm ml-2 inline-flex shrink-0 items-center gap-0.5 rounded-sm text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">Pornește <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></button>
+  <button type="button" aria-label="Închide" class="ml-1.5 shrink-0 rounded-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></svg></button>
+</div>
+</div>
+<div class="h-[16.5px]"></div>
+<div class="px-(--space-gutter-feed)">
+  <h2 class="user-section-lg"><span class="text-primary">Oferte</span> de azi</h2>
+  <p class="user-body-sm mt-[5.5px] text-muted-foreground">Vin de la standurile pe la care ai trecut. Le folosești cu brățara, până la ora scrisă pe ele.</p>
+</div>
+<div class="h-[12px]"></div>
+<div class="flex flex-col gap-(--space-stack) px-(--space-gutter-feed)">
+<article class="rounded-xl border border-border bg-card p-[14px]">
+  <div class="flex items-center gap-[15px]">
+    <div class="flex h-[118px] w-[84.5px] shrink-0 items-end rounded-sm bg-tone-sky p-2 text-brand-foreground"><span class="font-heading text-[15px] leading-[15px] font-black uppercase">Stand</span></div>
+    <div class="min-w-0">
+      <h3 class="user-card-title-lg">Standul de vară</h3>
+      <p class="user-body-sm mt-[7px] text-muted-foreground">Promenadă · până la 22:00</p>
+    </div>
+  </div>
+  <div class="mt-[15px] grid grid-cols-[169px_1fr] border-t border-border pt-[8px]">
+    <div class="pt-[19.5px]">
+      <p class="user-figure">25 RON</p>
+      <p class="user-label-sm mt-[4px] uppercase text-muted-foreground">Preț întreg</p>
+    </div>
+    <div>
+      <p class="user-body-sm leading-[19.5px]! text-muted-foreground">Cu oferta</p>
+      <p class="user-figure text-primary">15 RON acum</p>
+      <p class="user-meta mt-[4.5px] text-muted-foreground">pentru cine a trecut azi pe la stand</p>
+    </div>
+  </div>
+  <button type="button" data-slot="button" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-(--size-control) rounded-full px-5 user-btn-lg mt-[14px] w-full">Ia oferta</button>
+</article>
+<article class="rounded-xl border border-border bg-card p-[14px]">
+  <div class="flex items-center gap-[15px]">
+    <div class="flex h-[118px] w-[84.5px] shrink-0 items-end rounded-sm bg-tone-yellow p-2 text-brand-foreground"><span class="font-heading text-[15px] leading-[15px] font-black uppercase">Quiz</span></div>
+    <div class="min-w-0">
+      <h3 class="user-card-title-lg">Seara de quiz</h3>
+      <p class="user-body-sm mt-[7px] text-muted-foreground">Berărie · de la 21:00</p>
+    </div>
+  </div>
+  <div class="mt-[15px] grid grid-cols-[169px_1fr] border-t border-border pt-[8px]">
+    <div class="pt-[19.5px]">
+      <p class="user-figure">40 RON</p>
+      <p class="user-label-sm mt-[4px] uppercase text-muted-foreground">Preț întreg</p>
+    </div>
+    <div>
+      <p class="user-body-sm leading-[19.5px]! text-muted-foreground">Cu oferta</p>
+      <p class="user-figure text-primary">20 RON acum</p>
+      <p class="user-meta mt-[4.5px] text-muted-foreground">pentru primele 50 de echipe</p>
+    </div>
+  </div>
+  <button type="button" data-slot="button" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-(--size-control) rounded-full px-5 user-btn-lg mt-[14px] w-full">Ia oferta</button>
+</article>
+</div>
+</div>
+<div class="absolute inset-x-0 bottom-0"><nav aria-label="Principal" data-choose="aria-current:page" class="flex h-(--size-tabbar) items-start justify-between border-t border-border bg-background px-(--space-gutter-feed) pt-3">
+  <button type="button" data-item aria-label="Acasă" aria-current="page" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Acasă</span></button>
+  <button type="button" data-item aria-label="Gașcă" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <circle cx="9" cy="7" r="4"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Gașcă</span></button>
+  <button type="button" data-item aria-label="Hartă" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/> <circle cx="12" cy="10" r="3"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Hartă</span></button>
+  <button type="button" data-item aria-label="Oferte" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/> <path d="M13 5v2"/> <path d="M13 17v2"/> <path d="M13 11v2"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Oferte</span></button>
+  <button type="button" data-item aria-label="Profil" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/> <circle cx="12" cy="7" r="4"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Profil</span></button>
+</nav></div>
+</div>
+<div class="relative h-[852px] w-(--size-screen) shrink-0 overflow-hidden rounded-2xl border border-border bg-background">
+<div class="pt-[68.5px]">
+<header class="flex items-center gap-[10.5px] px-(--space-gutter)">
+  <span role="img" aria-label="Loc pentru sigla aplicației" class="h-[31px] w-[25.5px] shrink-0 rounded-sm border border-dashed border-border-strong"></span>
+  <span class="-mr-[5px]"></span>
+  <label class="relative block min-w-0 flex-1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute top-1/2 left-[11px] size-4 -translate-y-1/2 text-foreground" aria-hidden="true"><circle cx="11" cy="11" r="8"/> <path d="m21 21-4.3-4.3"/></svg><input type="search" data-slot="input" aria-label="Caută" placeholder="Caută un stand…" class="w-full min-w-0 border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 h-[35px] rounded-sm pr-2.5 pl-[34px] user-caption"></label>
+  <button type="button" data-slot="button" aria-label="Notificări" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-8"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-[18px]" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></button>
+  <button type="button" data-slot="button" aria-label="Puncte" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-8"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-[18px]" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/> <path d="M12 8v13"/> <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/> <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></button>
+  <button type="button" data-slot="button" aria-label="Profil" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-8"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-[18px]" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/> <circle cx="12" cy="7" r="4"/></svg></button>
+</header>
+<div class="h-[9px]"></div>
+<div class="flex flex-col gap-[14.5px] px-(--space-gutter)">
+<article class="rounded-lg border border-tone-yellow bg-background px-[18.5px] pt-[17.5px] pb-[17px]">
+  <div class="flex items-start justify-between gap-4">
+    <h3 class="user-card-title">Puncte pe loc</h3>
+    <span class="-mr-[1.5px] flex size-[39px] shrink-0 items-center justify-center rounded-sm border border-tone-yellow text-tone-yellow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span>
+  </div>
+  <p class="user-body-card mt-[10.5px] text-subtle-foreground">Treci pe la un stand și stai câteva minute. Vizita se confirmă singură.</p>
+  <button type="button" data-slot="button" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 h-[34.5px] rounded-full px-5 user-btn-sm mt-[10px] w-full bg-tone-yellow text-brand-foreground hover:bg-tone-yellow/90">Vezi activările <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></button>
+</article>
+<article class="rounded-lg border border-tone-sky bg-background px-[18.5px] pt-[17.5px] pb-[17px]">
+  <div class="flex items-start justify-between gap-4">
+    <h3 class="user-card-title">Găsește-ți gașca, oriunde ar fi</h3>
+    <span class="-mr-[1.5px] flex size-[39px] shrink-0 items-center justify-center rounded-sm border border-tone-sky text-tone-sky"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <circle cx="9" cy="7" r="4"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+  </div>
+  <p class="user-body-card mt-[10.5px] text-subtle-foreground">Vezi în ce zonă sunt prietenii tăi și scrie-le, chiar și când nu ai semnal.</p>
+  <button type="button" data-slot="button" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 h-[34.5px] rounded-full px-5 user-btn-sm mt-[10px] w-full bg-tone-sky text-brand-foreground hover:bg-tone-sky/90">Deschide gașca <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></button>
+</article>
+<article class="rounded-lg border border-primary bg-background px-[18.5px] pt-[17.5px] pb-[17px]">
+  <div class="flex items-start justify-between gap-4">
+    <h3 class="user-card-title">Oferte doar pentru tine, de la standuri</h3>
+    <span class="-mr-[1.5px] flex size-[39px] shrink-0 items-center justify-center rounded-sm border border-primary text-primary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/> <path d="M13 5v2"/> <path d="M13 17v2"/> <path d="M13 11v2"/></svg></span>
+  </div>
+  <p class="user-body-card mt-[10.5px] text-subtle-foreground">Standurile pe la care ai trecut îți pot trimite oferte.</p>
+  <button type="button" data-slot="button" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 h-[34.5px] rounded-full px-5 user-btn-sm mt-[10px] w-full bg-primary text-brand-foreground hover:bg-primary/90">Vezi ofertele <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></button>
+</article>
+<article class="rounded-lg border border-tone-violet bg-background px-[18.5px] pt-[17.5px] pb-[17px]">
+  <div class="flex items-start justify-between gap-4">
+    <h3 class="user-card-title">Harta festivalului</h3>
+    <span class="-mr-[1.5px] flex size-[39px] shrink-0 items-center justify-center rounded-sm border border-tone-violet text-tone-violet"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/> <circle cx="12" cy="10" r="3"/></svg></span>
+  </div>
+  <p class="user-body-card mt-[10.5px] text-subtle-foreground">Zone, standuri și scene, cu numărul de oameni de acum.</p>
+  <button type="button" data-slot="button" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 h-[34.5px] rounded-full px-5 user-btn-sm mt-[10px] w-full bg-tone-violet text-brand-foreground hover:bg-tone-violet/90">Deschide harta <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></button>
+</article>
+</div>
+</div>
+<div class="absolute inset-x-0 bottom-0"><nav aria-label="Principal" data-choose="aria-current:page" class="flex h-(--size-tabbar) items-start justify-between border-t border-border bg-background px-(--space-gutter-feed) pt-3">
+  <button type="button" data-item aria-label="Acasă" aria-current="page" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Acasă</span></button>
+  <button type="button" data-item aria-label="Gașcă" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <circle cx="9" cy="7" r="4"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Gașcă</span></button>
+  <button type="button" data-item aria-label="Hartă" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/> <circle cx="12" cy="10" r="3"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Hartă</span></button>
+  <button type="button" data-item aria-label="Oferte" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/> <path d="M13 5v2"/> <path d="M13 17v2"/> <path d="M13 11v2"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Oferte</span></button>
+  <button type="button" data-item aria-label="Profil" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/> <circle cx="12" cy="7" r="4"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Profil</span></button>
+</nav></div>
+</div>
+<div class="relative h-[852px] w-(--size-screen) shrink-0 overflow-hidden rounded-2xl border border-border bg-background">
+<div class="pt-[68.5px]">
+<header>
+  <h1 class="user-page-title px-(--space-gutter)">Activări</h1>
+  <p class="user-section-lg mt-[27.5px] px-(--space-gutter-feed)">Azi</p>
+  <p class="user-lead mt-[10.5px] px-(--space-gutter-feed)">Toate standurile și activările din festival</p>
+</header>
+<div class="h-[25.5px]"></div>
+<div role="radiogroup" aria-label="Zonă" data-choose="aria-checked:true:false" class="flex gap-(--space-chip) overflow-x-auto px-(--space-gutter) py-1 [scrollbar-width:none]">
+  <button type="button" role="radio" data-item aria-checked="true" class="flex h-(--size-chip) w-[139.5px] shrink-0 flex-col items-center justify-center rounded-sm border border-border-strong text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-checked:border-transparent aria-checked:bg-primary aria-checked:text-primary-foreground"><span class="user-chip">Promenadă</span><span class="user-meta uppercase">128 acum</span></button>
+  <button type="button" role="radio" data-item aria-checked="false" class="flex h-(--size-chip) w-[139.5px] shrink-0 flex-col items-center justify-center rounded-sm border border-border-strong text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-checked:border-transparent aria-checked:bg-primary aria-checked:text-primary-foreground"><span class="user-chip">Arenă</span><span class="user-meta uppercase">2.340 acum</span></button>
+  <button type="button" role="radio" data-item aria-checked="false" class="flex h-(--size-chip) w-[139.5px] shrink-0 flex-col items-center justify-center rounded-sm border border-border-strong text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-checked:border-transparent aria-checked:bg-primary aria-checked:text-primary-foreground"><span class="user-chip">Berărie</span><span class="user-meta uppercase">410 acum</span></button>
+</div>
+<div class="h-[28.5px]"></div>
+<div class="flex items-center justify-between gap-4 px-(--space-gutter-feed)">
+  <h2 class="user-section-sm"><span class="text-primary">Promenadă</span> (12 standuri)</h2>
+  
+</div>
+<div class="h-[5px]"></div>
+<div role="radiogroup" aria-label="Zi" data-choose="aria-checked:true:false" class="grid grid-cols-2 gap-(--space-grid) px-(--space-gutter)">
+  <button type="button" role="radio" data-item aria-checked="false" class="flex h-(--size-chip) flex-col items-center justify-center rounded-sm border border-border-strong text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-checked:border-transparent aria-checked:bg-primary aria-checked:text-primary-foreground"><span class="user-chip uppercase">Joi</span><span class="text-[16px] leading-5">24 iunie</span></button>
+  <button type="button" role="radio" data-item aria-checked="false" class="flex h-(--size-chip) flex-col items-center justify-center rounded-sm border border-border-strong text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-checked:border-transparent aria-checked:bg-primary aria-checked:text-primary-foreground"><span class="user-chip uppercase">Vineri</span><span class="text-[16px] leading-5">25 iunie</span></button>
+</div>
+<div class="h-[11px]"></div>
+<div class="grid grid-cols-2 gap-(--space-grid) px-(--space-gutter)">
+<article class="overflow-hidden rounded-sm border border-border bg-card">
+  <div class="flex aspect-[337/500] flex-col justify-end gap-1 bg-tone-violet p-3 text-brand-foreground "><span class="user-label uppercase">Promenadă</span><span class="font-heading text-[24px] leading-[27px] font-black uppercase">Standul<br>de vară</span></div>
+  <div class="px-[9px] pt-[10.5px] pb-3">
+    <h3 class="user-poster-title line-clamp-2">Standul de vară: limonadă și roata cu premii</h3>
+    <p class="user-meta -mt-[1.5px] text-muted-foreground">24 iunie 2027</p>
+    <p class="mt-[10.5px]"><span data-slot="badge" class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden border border-transparent text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3 bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90 h-[23.5px] rounded-[4px] px-2 py-0 user-caption">Promenadă</span></p>
+  </div>
+</article>
+<article class="overflow-hidden rounded-sm border border-border bg-card">
+  <div class="flex aspect-[337/500] flex-col justify-end gap-1 bg-tone-yellow p-3 text-brand-foreground "><span class="user-label uppercase">Promenadă</span><span class="font-heading text-[24px] leading-[27px] font-black uppercase">Colțul<br>foto</span></div>
+  <div class="px-[9px] pt-[10.5px] pb-3">
+    <h3 class="user-poster-title line-clamp-2">Colțul foto de pe Promenadă</h3>
+    <p class="user-meta -mt-[1.5px] text-muted-foreground">25 iunie 2027</p>
+    <p class="mt-[10.5px]"><span data-slot="badge" class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden border border-transparent text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3 bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90 h-[23.5px] rounded-[4px] px-2 py-0 user-caption">Promenadă</span></p>
+  </div>
+</article>
+</div>
+</div>
+<div class="absolute inset-x-0 bottom-0"><nav aria-label="Principal" data-choose="aria-current:page" class="flex h-(--size-tabbar) items-start justify-between border-t border-border bg-background px-(--space-gutter-feed) pt-3">
+  <button type="button" data-item aria-label="Acasă" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Acasă</span></button>
+  <button type="button" data-item aria-label="Gașcă" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <circle cx="9" cy="7" r="4"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Gașcă</span></button>
+  <button type="button" data-item aria-label="Hartă" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/> <circle cx="12" cy="10" r="3"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Hartă</span></button>
+  <button type="button" data-item aria-label="Oferte" aria-current="page" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/> <path d="M13 5v2"/> <path d="M13 17v2"/> <path d="M13 11v2"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Oferte</span></button>
+  <button type="button" data-item aria-label="Profil" class="group flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/> <circle cx="12" cy="7" r="4"/></svg><span class="user-nav hidden uppercase group-aria-[current=page]:inline">Profil</span></button>
+</nav></div>
+</div>
+<div class="relative h-[852px] w-(--size-screen) shrink-0 overflow-hidden rounded-2xl border border-border bg-background">
+<div class="pt-[70.5px]">
+<div class="flex justify-end px-(--space-gutter)"><button type="button" data-slot="button" aria-label="Închide" class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border shadow-xs hover:bg-accent hover:text-accent-foreground dark:hover:bg-input/50 size-[31px] rounded-full border-border bg-card dark:border-border dark:bg-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-[18px]" aria-hidden="true"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></svg></button></div>
+<div class="h-[79px]"></div>
+<div class="px-(--space-gutter) text-center">
+  <h1 class="user-hero uppercase">Unde e<br>gașca ta?</h1>
+  <p class="user-body mx-auto mt-[10.5px] max-w-[320px] text-muted-foreground">Alege zona ta și cine te poate vedea. Poți schimba oricând.</p>
+</div>
+<div class="h-[27px]"></div>
+<div class="flex flex-col gap-[10.5px] px-(--space-gutter)">
+<button type="button" class="flex h-[75px] w-full items-center gap-[14.5px] rounded-[18.5px] border border-border bg-card pr-4 pl-[17.5px] text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+  <span class="flex size-[35px] shrink-0 items-center justify-center rounded-sm border border-border bg-muted text-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/> <circle cx="12" cy="10" r="3"/></svg></span>
+  <span class="min-w-0"><span class="user-label block uppercase text-muted-foreground">Zonă</span><span class="user-field-value -mt-px block truncate">Promenadă</span></span>
+</button>
+<button type="button" class="flex h-[75px] w-full items-center gap-[14.5px] rounded-[18.5px] border border-border bg-card pr-4 pl-[17.5px] text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+  <span class="flex size-[35px] shrink-0 items-center justify-center rounded-sm border border-border bg-muted text-foreground"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <circle cx="9" cy="7" r="4"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+  <span class="min-w-0"><span class="user-label block uppercase text-muted-foreground">Cine te vede</span><span class="user-field-value -mt-px block truncate">Doar gașca ta</span></span>
+</button>
+</div>
+<div class="h-[14.5px]"></div>
+<div class="px-(--space-gutter)">
+  <button type="button" data-slot="button" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 h-(--size-cta) w-full gap-0.5 rounded-lg px-6 user-btn-lg [&_svg:not([class*='size-'])]:size-[22px]">Arată-mă pe hartă <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></svg></button>
+  <p class="user-body-sm mt-[14px] text-center text-muted-foreground">Te văd doar cei din gașca ta</p>
+</div>
+</div>
+
+</div>
+</div>
+</div></div>
+<script>
+document.addEventListener('click', function (e) {
+  var item = e.target.closest('[data-item]');
+  if (item) {
+    var group = item.closest('[data-choose]');
+    group.getAttribute('data-choose').split('|').forEach(function (part) {
+      var spec = part.split(':');
+      group.querySelectorAll('[data-item]').forEach(function (el) {
+        if (el === item) el.setAttribute(spec[0], spec[1]);
+        else if (spec[2]) el.setAttribute(spec[0], spec[2]);
+        else el.removeAttribute(spec[0]);
+      });
+    });
+    return;
+  }
+  var sw = e.target.closest('[role=switch]');
+  if (sw && !sw.disabled) {
+    var on = sw.getAttribute('aria-checked') !== 'true';
+    var state = on ? 'checked' : 'unchecked';
+    sw.setAttribute('aria-checked', String(on));
+    sw.setAttribute('data-state', state);
+    sw.firstElementChild.setAttribute('data-state', state);
+  }
+});
+</script>
+</body>
+</html>

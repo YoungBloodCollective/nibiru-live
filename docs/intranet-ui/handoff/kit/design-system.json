@@ -1,0 +1,25 @@
+{
+  "v": 3,
+  "assetGroups": {},
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-12-12T15:34:58Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [],
+  "lastChange": {
+    "at": "2026-12-12T16:55:53Z",
+    "by": "Octavian",
+    "note": "Refăcut pe shadcn/ui: două teme (user dark, admin light), 13 componente stock, 12 tipare user după auditul aplicației, 7 tipare admin, theme/globals.css.",
+    "via": "Claude"
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "NibiruKit",
+  "sections": {},
+  "title": "Nibiru kit"
+}

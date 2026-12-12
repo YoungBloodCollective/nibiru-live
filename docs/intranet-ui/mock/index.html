@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nibiru demo · mock UI</title>
+<meta name="claude:search" content="Mock UI for a festival app demo: nine screens, six phone screens on a dark theme (consent, crew, crew by zone, chat, offer, stars) and three dashboard screens on a light theme (live activation, new offer, offer results). Pick a screen, a state and Romanian or English from the left rail, or view all states side by side. A clickable design handoff, also called a prototype gallery or screen inventory.">
+<style>
+  /* Pagina asta e doar rama de prezentare. Nu face parte din interfață și nu folosește kitul. */
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template-columns: 280px 1fr; font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c1c1c; background: #ececec; }
+  aside { overflow-y: auto; border-right: 1px solid #d4d4d4; background: #fafafa; padding: 20px 16px 32px; }
+  h1 { margin: 0 0 2px; font-size: 15px; font-weight: 650; }
+  .sub { margin: 0 0 18px; color: #666; font-size: 12.5px; }
+  h2 { margin: 18px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #666; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .list { display: grid; gap: 2px; }
+  .list button { display: flex; gap: 8px; width: 100%; border: 0; border-radius: 6px; background: none; padding: 6px 8px; text-align: left; }
+  .list button:hover { background: #ededed; }
+  .list button[aria-current="true"] { background: #1c1c1c; color: #fff; }
+  .list .id { flex: none; width: 22px; font-variant-numeric: tabular-nums; opacity: .65; }
+  .seg { display: inline-flex; border: 1px solid #c9c9c9; border-radius: 7px; overflow: hidden; background: #fff; }
+  .seg button { border: 0; background: none; padding: 5px 11px; }
+  .seg button[aria-pressed="true"] { background: #1c1c1c; color: #fff; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .info { margin: 0; padding: 0; list-style: none; color: #444; font-size: 12.5px; }
+  .info li { margin-top: 6px; }
+  .info code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  button:focus-visible { outline: 2px solid #1c1c1c; outline-offset: 2px; }
+  main { overflow: auto; padding: 28px; }
+  .stage { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  figure { margin: 0; }
+  figcaption { margin-bottom: 8px; font-size: 12.5px; color: #444; }
+  figcaption b { font-weight: 600; color: #1c1c1c; }
+  .frame { overflow: hidden; background: #000; box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 8px 24px rgb(0 0 0 / .10); }
+  .frame.user { border-radius: 28px; }
+  .frame.admin { border-radius: 10px; background: #fff; }
+  iframe { display: block; border: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Nibiru demo · mock UI</h1>
+  <p class="sub">Nouă ecrane, după brieful din 12 dec 2026. Kit v2.</p>
+  <div class="row">
+    <div class="seg" role="group" aria-label="Limbă"><button data-lang="ro">Română</button><button data-lang="en">English</button></div>
+    <div class="seg" role="group" aria-label="Vedere"><button data-view="one">O stare</button><button data-view="all">Toate</button></div>
+  </div>
+  <h2>User · telefon, întunecat</h2><div class="list" id="nav-user"></div>
+  <h2>Admin · laptop, luminos</h2><div class="list" id="nav-admin"></div>
+  <h2>Stări</h2><div class="list" id="nav-states"></div>
+  <h2>Din kit</h2><ul class="info" id="kit"></ul>
+  <h2>Note</h2><ul class="info" id="notes"></ul>
+</aside>
+<main><div class="stage" id="stage"></div></main>
+<script src="screens.js"></script>
+<script>
+  const S = { screen: 'u1', state: null, lang: 'ro', view: 'one' };
+  const [h1, h2, h3, h4] = location.hash.slice(1).split('-');
+  if (SCREENS.some((x) => x.id === h1)) S.screen = h1;
+  if (h2) S.state = h2;
+  if (h3 === 'en') S.lang = 'en';
+  if (h4 === 'all') S.view = 'all';
+  const $ = (id) => document.getElementById(id);
+  const def = () => SCREENS.find((x) => x.id === S.screen);
+
+  function frame(d, st, scale) {
+    const w = d.surface === 'user' ? 393 : 1280;
+    const h = d.surface === 'user' ? 852 : 900;
+    const label = d.states.find((x) => x[0] === st)[1];
+    return `<figure><figcaption><b>${d.id.toUpperCase()}</b> · ${d.name} · ${label}</figcaption><div class="frame ${d.surface}" style="width:${w * scale}px;height:${h * scale}px"><iframe title="${d.id.toUpperCase()} · ${label}" src="screen.html#${d.id}-${st}-${S.lang}" width="${w}" height="${h}" style="transform:scale(${scale})"></iframe></div></figure>`;
+  }
+
+  function render() {
+    const d = def();
+    if (!d.states.some((x) => x[0] === S.state)) S.state = d.states[0][0];
+    for (const surface of ['user', 'admin']) {
+      $('nav-' + surface).innerHTML = SCREENS.filter((x) => x.surface === surface)
+        .map((x) => `<button data-screen="${x.id}" aria-current="${x.id === S.screen}"><span class="id">${x.id.toUpperCase()}</span>${x.name}</button>`).join('');
+    }
+    $('nav-states').innerHTML = d.states.map(([id, label]) => `<button data-state="${id}" aria-current="${S.view === 'one' && id === S.state}">${label}</button>`).join('');
+    $('kit').innerHTML = d.kit.split(', ').map((k) => `<li><code>${k}</code></li>`).join('');
+    $('notes').innerHTML = d.notes.map((n) => `<li>${n}</li>`).join('');
+    document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === S.lang));
+    document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === S.view));
+    const avail = document.querySelector('main').clientWidth - 56;
+    const adminScale = Math.min(1, avail / 1280);
+    if (S.view === 'one') {
+      $('stage').innerHTML = frame(d, S.state, d.surface === 'user' ? 1 : adminScale);
+    } else {
+      $('stage').innerHTML = d.states.map(([id]) => frame(d, id, d.surface === 'user' ? 0.8 : Math.min(adminScale, 0.62))).join('');
+    }
+    try { history.replaceState(null, '', `#${S.screen}-${S.state}-${S.lang}-${S.view}`); } catch (e) {}
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.screen) { S.screen = b.dataset.screen; S.state = null; }
+    else if (b.dataset.state) { S.state = b.dataset.state; S.view = 'one'; }
+    else if (b.dataset.lang) S.lang = b.dataset.lang;
+    else if (b.dataset.view) S.view = b.dataset.view;
+    else return;
+    render();
+  });
+  window.addEventListener('resize', render);
+  render();
+</script>
+</body>
+</html>
