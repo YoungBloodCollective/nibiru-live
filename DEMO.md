@@ -88,6 +88,48 @@ Fluxul e același ca pe telefon, doar că, după fiecare pas, arăți spre dreap
 
 Dacă juriul întreabă cum circulă datele: butonul **Circuitul datelor** din colț deschide slide-ul (Escape îl închide). În demo, mesajele circulă local, în browser (nota din colțul fluxului live spune asta). La festival trec prin API-ul hărții Nibiru: pilotul leagă două interfețe, DataSource și EventSink. Pe un telefon real, separat de laptop, panoul nu primește nimic: de aceea partea asta se arată pe proiector.
 
+## Gașca fără internet: 3 iPhone-uri
+
+Aplicația iOS (TestFlight „Nibiru Live”, vezi HANDOFF.md) leagă telefoanele pe două căi, în paralel:
+- **Prin WiFi (calea principală):** toate telefoanele pe aceeași rețea WiFi, chiar și **fără internet**. Se găsesc și se leagă prin router, oriunde e semnal. La festival: WiFi-ul organizatorului, fără ieșire la internet.
+- **Direct (rezerva):** când nu e nicio rețea, telefoanele se leagă între ele prin Bluetooth și WiFi direct, pe zeci de metri, iar mesajele sar din telefon în telefon.
+
+Rândul de sus din Gașca arată calea: „2 telefoane conectate prin WiFi”, „direct” sau amestecat („1 prin WiFi, 1 direct”).
+
+**Locația e live:** aplicația urmărește GPS-ul continuu și îl curăță cu un filtru Kalman (ține poziția și viteza, ignoră salturile izolate). Fiecare poziție pleacă împreună cu viteza, iar telefonul prietenului mută pinul singur între două mesaje. Un mesaj nou pleacă doar când pinul de la prieten ar greși cu peste 2,5 m sau când schimbi direcția, cel mult o dată pe secundă, plus un semn la 15 secunde când stai pe loc. În afara festivalului (ca la demo), aplicația te pune la intrare, sau unde apeși „Sunt la …”, și de acolo îți mută pinul exact cât te miști în realitate. La prima pornire iOS cere voie pentru locație: **Permite cât folosești aplicația**.
+
+**Înainte (o singură dată):**
+- Pe toate 3: ultima versiune din TestFlight, deschisă o dată. La „Nibiru Live vrea să găsească dispozitive din rețeaua locală” alegeți **Permite**.
+- Pe toate 3: comutatorul de silențios **oprit** și volumul sus. La primul „Vorbește” alegeți **Permite** pentru microfon.
+- Pe toate 3: **modul avion** pornit, apoi WiFi pornit și conectat la **aceeași rețea**. Dacă rețeaua are internet (de exemplu cea a concursului), tăiați-l doar pe telefoane: Configurări, Wi-Fi, (i) lângă rețea, Configurare DNS, Manual, ștergeți serverele, adăugați `127.0.0.1`, Salvează. Înapoi: Configurare DNS, Automat. Nu folosiți rețele de oaspeți (blochează legătura între dispozitive).
+- Telefonul A face gașca (Gașca, numele, „Fă o gașcă nouă”). B și C intră cu codul („Am un cod”).
+- Fiecare apasă alt „Sunt la …” (A: Main Stage, B: Dome Stage, C: Krust), ca să apară în locuri diferite pe hartă.
+- Pe A, în Safari, un tab deschis cu google.ro (ca să arătați că nu se încarcă).
+- Faceți cel puțin 2 repetiții în sala reală și filmați una reușită, ca video de rezervă.
+
+**Proiecția:** telefonul A, legat cu **cablul** la Mac. QuickTime, Fișier, Înregistrare film nouă, apoi alegeți iPhone-ul din săgeata de lângă butonul roșu. Nu AirPlay. B și C îi țin doi colegi, **în colțuri opuse ale sălii** (prin WiFi distanța nu contează, cât timp e semnal).
+
+**Pe scenă (60–90 de secunde):**
+1. Pe A, pe proiector, deschideți tabul din Safari: pagina nu se încarcă.
+   > „Suntem la festival, 50.000 de oameni, rețeaua mobilă a căzut. Internet nu e.”
+2. Pe A, în Gașca, sus scrie „2 telefoane conectate prin WiFi”. B, din capătul sălii, scrie „Unde sunteți?”. Mesajul apare pe A și C în 1–2 secunde.
+   > „Telefoanele se găsesc prin WiFi-ul festivalului, fără internet. Nimic nu iese din sală.”
+3. C apasă „Sunt la Main Stage”, apoi „Trimite unde sunt”. Pe A, pinul lui C se mută pe hartă; „Lângă Main Stage” din mesaj duce acolo.
+   > „Criptat cu codul gășcii: doar gașca poate citi, nici routerul, nici organizatorul.”
+   C pornește spre colțul celălalt al sălii: pe A, pe proiector, pinul lui C se mișcă pe hartă odată cu el.
+4. Pe B, cu câmpul de mesaj gol, **ține apăsat „Vorbește”**, spune „Ne vedem la Main Stage în 5 minute” și dă drumul. Vocea se aude singură pe A și C (ca la stație).
+   > „Walkie-talkie, fără semnal.”
+5. (Rezerva) B și C vin lângă A și opresc WiFi-ul (Control Center), Bluetooth pornit. Rândul de sus trece pe „direct”. A scrie „Suntem la Krust”: mesajul ajunge tot.
+   > „Și dacă pică și WiFi-ul, telefoanele vorbesc direct între ele.”
+6. Pe A, „Mai mult”, apoi „Mod organizator”: un anunț. Apare ca banner pe B și C.
+   > „Și organizatorul ajunge la toată lumea, chiar și fără semnal.”
+
+**Laptopul ca releu (opțional).** Pe laptop, conectat la aceeași rețea: `npm run relay`. Laptopul intră în rețea ca un nod în plus, ține mesajele pentru cine lipsește și le trimite mai departe fără să le poată citi. În terminal se vede fiecare telefon conectat (prin WiFi sau direct) și fiecare mesaj trimis mai departe, bun de pus pe proiector.
+
+**Închidere:** „Internetul când e, gașca când nu e. Festivalul are deja WiFi; noi îl facem să meargă și fără internet.”
+
+**Ce spunem cinstit, dacă întreabă juriul:** merge cât aplicația e deschisă (iOS o oprește în buzunar); prin WiFi merge oriunde ajunge rețeaua festivalului, fără internet; fără WiFi, legătura directă are zeci de metri și mesajele sar din telefon în telefon.
+
 ## Dacă ceva nu merge
 
 | Problemă | Ce faci |
@@ -97,6 +139,9 @@ Dacă juriul întreabă cum circulă datele: butonul **Circuitul datelor** din c
 | Roata a fost deja învârtită | Resetează demo-ul din „i”. Doar primul spin e câștigător garantat. |
 | Ora nu mai e 21:xx (demo-ul a stat deschis mult) | Reîncarcă pagina. Sau Insights, **Înapoi la 21:00**. |
 | Apare „Versiune nouă a hărții.” | „Mai târziu”. Nu actualiza în timpul demo-ului. |
+| Gașca: „Caut telefoane în apropiere” rămâne pe un iPhone | Verificați că e pe **aceeași rețea WiFi** ca ceilalți și că Bluetooth e pornit. Setări, Nibiru Live, „Rețea locală” activat. Închideți și redeschideți aplicația pe telefonul respectiv. |
+| Gașca: aproape merge, la distanță nu | Rețeaua blochează legătura între dispozitive (rețea de oaspeți sau de firmă). Folosiți alt router sau stați la câțiva metri: merge direct. |
+| Gașca: telefoanele nu se văd deloc pe scenă | „Mai mult”, apoi „Prieteni simulați”: apar 3 prieteni falși care se mișcă și răspund. Fluxul se arată la fel, pe un singur telefon. |
 | Telefonul principal moare | Telefonul de rezervă, cu hotspot, are linkul deja deschis și demo-ul resetat. |
 
 ## Ce e simulat (de spus dacă întreabă juriul)

@@ -54,6 +54,52 @@ Stare la 11 decembrie 2026, după faza 1 (fundația + harta utilă) hero flow-ul
 - **Anunțurile organizatorului** rămân în ecranul Acum, sub „De la organizator”, cu ora, și după ce închizi banner-ul (ultimele 3).
 - **Slide-ul „Circuitul datelor”:** `public/pitch/circuit.png` (1920×1080, pentru Google Slides), regenerat cu `npm run slide` din pagina `/?slide`. Același slide se deschide în modul de prezentare, cu butonul „Circuitul datelor” (Escape îl închide). Scriptul și posterul folosesc același motor, `scripts/shot.mjs`.
 
+## Gașca și aplicația iOS
+
+**Ce face:** tab-ul Gașca leagă telefoanele direct, fără internet. Faci o gașcă și primești un cod de 8 caractere, pe care prietenii îl scriu la „Am un cod”. Membrii se văd pe hartă, își scriu și pot trimite „unde sunt”. Din „Mai mult” se trimite și un anunț de organizator către toate telefoanele din jur, care apare ca banner și rămâne în Acum.
+
+**Mesaje vocale:** cu câmpul de mesaj gol, ții apăsat „Vorbește”, cel mult 10 s (`src/state/voice.ts`). Clipul e înregistrat la 24 kbit/s, deci ~30 KB la 10 s. Pleacă tot criptat, în același mesaj de chat, dar cu cel mult 3 salturi, ca să nu încarce rețeaua. La primire se redă singur dacă e mai nou de un minut; se poate opri din „Mai mult”. Clipurile nu se salvează în `localStorage`: după redeschidere apar ca „expirat”. Pe iOS, pluginul pune sesiunea audio pe difuzor.
+
+**Cum funcționează:**
+- `src/mesh/` e mesh-ul din BP Map, de tip flooding: fiecare mesaj are un id și un număr maxim de salturi, iar fiecare telefon îl retransmite o singură dată. Telefoanele păstrează ultimele mesaje și le dau mai departe la conectare.
+- Mesajele găștii sunt criptate AES-256-GCM, cu o cheie derivată din cod. Anunțurile sunt publice.
+- Starea găștii stă în `src/state/squad.ts` (cheie `localStorage` `nibiru-live:gasca`), iar legătura cu harta în `src/state/mesh.ts`.
+
+**Canale prin care circulă mesajele:**
+
+| Canal | Unde merge | Ce e |
+| --- | --- | --- |
+| `multipeer` | aplicația iOS | Plugin Capacitor local, Swift (`native/multipeer-mesh`), cu două căi pentru aceiași vecini. **Prin WiFi (principală):** `LanLink.swift`, Network.framework, Bonjour `_nibiru-lan._tcp`, TCP; merge pe orice rețea comună, și fără internet. **Direct (rezervă):** Multipeer Connectivity, Bluetooth și WiFi peer-to-peer, zeci de metri. Mesajele pleacă prin WiFi când există, altfel direct; dublurile se elimină după id. Rândul de sus din Gașca arată calea. |
+| `tab` | orice browser | `BroadcastChannel` între tab-uri. Pentru dezvoltare: `/?profil=ana` și `/?profil=bogdan` în două tab-uri. |
+| `sim` | oriunde | 3 prieteni simulați, pornit din „Mai mult”. |
+
+Un site deschis în browser nu poate vorbi direct cu alt telefon, de aceea pentru partea fără internet e nevoie de aplicație. iPhone ↔ Android ar cere Wi-Fi Aware (iOS 26+), încă nesigur între mărci.
+
+**Baterie:**
+- Harta se redesenează doar la nevoie: 30 de cadre pe secundă în aplicație, 4 când un panou o acoperă.
+- Pluginul ține ecranul aprins cât mesh-ul e pornit.
+- Locația pleacă doar la o mutare de cel puțin 5 m sau o dată la 45 de secunde.
+
+**Aplicația iOS: build și instalare (prin cablu, fără TestFlight):**
+1. Instalează Xcode din App Store (Xcode 27 cere macOS Tahoe 26.6 sau mai nou), deschide-l o dată și instalează componentele iOS.
+2. Rulează `npm run ios`: face build, copiază aplicația în `ios/` și deschide Xcode.
+3. În Xcode: target **App**, apoi **Signing & Capabilities**. La **Team** alegi Apple ID-ul tău (merge și unul gratuit, „Personal Team”). Dacă ID-ul `ro.ybctech.nibirulive` e luat, îi adaugi un sufix.
+4. Conectezi iPhone-ul prin cablu și alegi „Trust”. Pornești Developer Mode din Setări, Confidențialitate și securitate, Developer Mode (cere restart). Alegi telefonul sus în Xcode și apeși Run.
+5. Doar cu Apple ID gratuit: pe telefon, Setări, General, VPN și gestionarea dispozitivelor, apoi Trust pentru dezvoltator. Build-ul ține 7 zile.
+
+**Instalare rapidă prin cablu:** `npm run ios:install` face build, sincronizează și instalează pe toate iPhone-urile conectate (echipa e cea aleasă în Xcode).
+
+**TestFlight** (contul de developer al lui Vlad, aplicația „Nibiru Live”, bundle `ro.ybctech.nibirulive.beta`, grupul intern „Echipa demo” primește automat fiecare build):
+1. Cheia API App Store Connect (`AuthKey_<KEY_ID>.p8`, de la Vlad) stă în `~/.appstoreconnect/private_keys/`, niciodată în repo.
+2. `ASC_KEY_ID=… ASC_ISSUER_ID=… TEAM_ID=… npm run ios:testflight`. Arhivează nesemnat, semnează în cloud cu cheia și urcă; numărul build-ului e data și ora. Apare în TestFlight în 10–30 de minute.
+3. Dacă arhivarea dă „Interface Builder can’t determine the type of LaunchScreen.storyboard”, oprește procesele blocate: `pkill -f ibtoold`.
+
+**Releul de pe laptop:** `npm run relay` pornește un nod în plus pe Mac (aceleași două căi), care ține mesajele și le trimite mai departe fără să le poată citi. `NIBIRU_DEBUG=1` arată fiecare invitație și legătură; `NIBIRU_LAN_ONLY=1` folosește doar WiFi-ul.
+
+**Rapoarte de crash:** cu telefonul pe cablu, `xcrun devicectl device copy from --device <UDID> --domain-type systemCrashLogs --source / --destination <dir>`; ale aplicației sunt `Retired/App-*.ips`. Lecția de pe 12 decembrie: nu opri și reporni `MCNearbyServiceBrowser` des, pentru că Multipeer cade în `_BrowserCancel`.
+
+**Permisiuni declarate** (`ios/App/App/Info.plist`): microfon, rețea locală, serviciile Bonjour `_nibiru-mesh._tcp`/`_udp` și `_nibiru-lan._tcp`, Bluetooth și locație. Service worker-ul PWA nu pornește în aplicația nativă.
+
 ## Integrare (§10.8)
 
 `src/data/source.ts` are cele două interfețe pe care le leagă un pilot:
@@ -81,6 +127,7 @@ Pașii pentru integrarea reală:
 - **Datele** stau în `src/data`, ca import, nu în `public/data`. `DataSource` nu are `getZones` (zonele vin din snapshot-ul hărții, nu sunt date separate) și are în plus `getChallenges` și `getFoodStands`.
 - **§2.1 din spec se contrazice** (copiere de asset-uri și cod Nibiru). Am preluat doar date: geometrie, nume, descrieri. Nu am preluat cod, mesh-uri, texturi sau logouri.
 - **Sponsorii și premiile:** brandurile sunt cele de pe harta Nibiru (Takis, Lidl, Red Bull, eMAG, Oppo, BT, Sprite, Essence). Premiile, codurile, meniurile și prețurile de la standurile de food sunt inventate și trebuie confirmate de Vlad înainte să arătăm demo-ul unui sponsor.
+- **Aplicație nativă iOS și a doua cheie `localStorage`** (`nibiru-live:gasca`): spec-ul cere doar web, fără backend. Gașca rămâne fără backend, dar partea fără internet merge doar din aplicația iOS.
 - **Iconițele aplicației** (`public/icons`) sunt încă cele din BP Map.
 
 ## Cum rulezi
@@ -91,6 +138,10 @@ npm run dev
 npm run build
 npm test            # verificarea datelor + teste unitare (Vitest, sub o secundă)
 npm run slide       # regenerează public/pitch/circuit.png
+npm run ios         # build + sincronizare în ios/ + deschide Xcode (cere Xcode instalat)
+npm run ios:install # instalează pe iPhone-urile legate prin cablu
+npm run relay       # releul de pe laptop (Multipeer + WiFi)
+npm run screens     # exportă toate ecranele în exports/ (PNG, PDF, zip) pentru designer
 npm run test:e2e    # build + fluxul de demo în Chrome, pe mobil (390×844) și desktop (1440×900), plus modul de prezentare
 ```
 
