@@ -124,7 +124,7 @@ export function Presentation() {
       </header>
       <main className="pres-main">
         <div className="pres-phone" style={{ width: 390 * scale + 24, height: 844 * scale + 24 }}>
-          <iframe title="Nibiru Live pe telefonul vizitatorului" src={`/${location.hash}`} style={{ transform: `scale(${scale})` }} />
+          <iframe title="Nibiru Live pe telefonul vizitatorului" src={`/?clasic${location.hash}`} style={{ transform: `scale(${scale})` }} />
         </div>
         <div className="pres-grid">
           <section className="pres-card" data-who="stand" aria-labelledby="pc-stand">

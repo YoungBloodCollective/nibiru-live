@@ -10,7 +10,7 @@ function watchErrors(page: Page) {
 
 test('fluxul de demo: scenă, sponsor, food, activitate, plan', async ({ page }) => {
   const errors = watchErrors(page)
-  await page.goto('/')
+  await page.goto('/?clasic')
   await expect(page.locator('.stage canvas')).toBeVisible()
 
   await openPlace(page, 'main stage', 'Main Stage')
@@ -62,15 +62,15 @@ test('fluxul de demo: scenă, sponsor, food, activitate, plan', async ({ page })
 })
 
 test('deep link deschide cardul scenei', async ({ page }) => {
-  await page.goto('/#/poi/nib-155')
+  await page.goto('/?clasic#/poi/nib-155')
   await expect(page.locator('.sheet .sheet-title').first()).toHaveText('Main Stage')
-  await page.goto('/#/poi/nu-exista')
+  await page.goto('/?clasic#/poi/nu-exista')
   await expect(page.locator('.snack')).toHaveText('Locul nu există pe hartă.')
 })
 
 test('fallback fără WebGL: poster și listă', async ({ page }) => {
   const errors = watchErrors(page)
-  await page.goto('/?nogl')
+  await page.goto('/?clasic&nogl')
   await expect(page.locator('.fallback-poster figcaption')).toHaveText('Hartă 2D')
   await expect(page.locator('.fallback-poster img')).toHaveJSProperty('complete', true)
   expect(await page.locator('.fallback-poster img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1200)
@@ -81,7 +81,7 @@ test('fallback fără WebGL: poster și listă', async ({ page }) => {
 })
 
 test('layoutul se potrivește ecranului', async ({ page }, info) => {
-  await page.goto('/')
+  await page.goto('/?clasic')
   await expect(page.locator('.stage canvas')).toBeVisible()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
   expect(overflow).toBe(false)

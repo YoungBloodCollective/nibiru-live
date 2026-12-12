@@ -1,5 +1,6 @@
 import Foundation
 import MultipeerConnectivity
+import Network
 
 setvbuf(stdout, nil, _IOLBF, 0)
 
@@ -21,6 +22,9 @@ final class Relay: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDelegat
     var seen: [String: Double] = [:]
     var store: [[String: Any]] = []
     var relayed = 0
+    var ws: [String: NWConnection] = [:]
+    var wsCount = 0
+    var wsListener: NWListener?
 
     init(nick: String) {
         self.nick = nick
@@ -50,6 +54,7 @@ final class Relay: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDelegat
             Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.tick() }
         }
         lan.start()
+        startWs()
         log("Releul a pornit (\(myId))\(lanOnly ? ", doar prin WiFi" : ""). Telefoanele cu Nibiru Live deschis se conectează singure.")
     }
 
@@ -61,7 +66,70 @@ final class Relay: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDelegat
         print("\(f.string(from: Date()))  \(s)")
     }
 
-    func isUp(_ id: String) -> Bool { mc.values.contains { $0.id == id } || lan.conns[id] != nil }
+    func isUp(_ id: String) -> Bool { mc.values.contains { $0.id == id } || lan.conns[id] != nil || ws[id] != nil }
+
+    func startWs() {
+        let port = UInt16(env["NIBIRU_WS_PORT"] ?? "") ?? 7790
+        let opts = NWProtocolWebSocket.Options()
+        opts.autoReplyPing = true
+        let params = NWParameters(tls: nil)
+        params.defaultProtocolStack.applicationProtocols.insert(opts, at: 0)
+        guard let nwPort = NWEndpoint.Port(rawValue: port), let l = try? NWListener(using: params, on: nwPort) else {
+            log("WebSocket: nu pot asculta pe portul \(port)")
+            return
+        }
+        l.newConnectionHandler = { [weak self] c in self?.wsAccept(c) }
+        l.stateUpdateHandler = { [weak self] s in
+            switch s {
+            case .ready: self?.log("Pagina de admin se conectează la ws://localhost:\(port)")
+            case .failed(let e): self?.log("WebSocket: portul \(port) nu merge (\(e))")
+            default: break
+            }
+        }
+        l.start(queue: .main)
+        wsListener = l
+    }
+
+    func wsAccept(_ c: NWConnection) {
+        wsCount += 1
+        let id = "ws-\(wsCount)"
+        c.stateUpdateHandler = { [weak self, weak c] s in
+            guard let self = self, let c = c else { return }
+            switch s {
+            case .ready:
+                self.ws[id] = c
+                self.up(id, "Admin", via: "web")
+                self.wsReceive(c, id: id)
+            case .failed, .cancelled:
+                guard self.ws.removeValue(forKey: id) != nil else { return }
+                self.names.removeValue(forKey: id)
+                self.log("- Admin s-a deconectat. Acum: \(self.list())")
+            default:
+                break
+            }
+        }
+        c.start(queue: .main)
+    }
+
+    func wsReceive(_ c: NWConnection, id: String) {
+        c.receiveMessage { [weak self, weak c] data, context, _, err in
+            guard let self = self, let c = c else { return }
+            guard err == nil else { c.cancel(); return }
+            let meta = context?.protocolMetadata(definition: NWProtocolWebSocket.definition) as? NWProtocolWebSocket.Metadata
+            if meta?.opcode == .close { c.cancel(); return }
+            if meta?.opcode == .text, let data = data { self.handle(data, from: id) }
+            self.wsReceive(c, id: id)
+        }
+    }
+
+    func wsSend(_ data: Data, to id: String) {
+        guard let c = ws[id] else { return }
+        let meta = NWProtocolWebSocket.Metadata(opcode: .text)
+        let context = NWConnection.ContentContext(identifier: "text", metadata: [meta])
+        c.send(content: data, contentContext: context, isComplete: true, completion: .contentProcessed { [weak c] err in
+            if err != nil { c?.cancel() }
+        })
+    }
 
     func list() -> String {
         names.isEmpty ? "niciun telefon" : names.values.sorted().joined(separator: ", ")
@@ -113,7 +181,7 @@ final class Relay: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDelegat
         guard !ids.isEmpty, let data = try? JSONSerialization.data(withJSONObject: env), let text = String(data: data, encoding: .utf8) else { return }
         var viaDirect = Set<String>()
         for id in ids {
-            if lan.conns[id] != nil { lan.send(text, to: id) } else { viaDirect.insert(id) }
+            if ws[id] != nil { wsSend(data, to: id) } else if lan.conns[id] != nil { lan.send(text, to: id) } else { viaDirect.insert(id) }
         }
         let peers = mc.filter { viaDirect.contains($0.value.id) }.map { $0.key }
         if !peers.isEmpty { try? session.send(data, toPeers: peers, with: .reliable) }
@@ -126,26 +194,28 @@ final class Relay: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDelegat
               seen[id] == nil, now() - ts <= storeAge else { return }
         env["hops"] = ((env["hops"] as? Int) ?? 0) + 1
         remember(env, id: id, ts: ts)
-        guard ttl > 1 else { return }
+        guard ttl > 0 else { return }
         var out = env
         out["ttl"] = ttl - 1
-        let targets = names.keys.filter { $0 != peerId }
+        let targets = names.keys.filter { $0 != peerId && (ttl > 1 || ws[$0] != nil) }
         send(out, to: Array(targets))
         let kind = ["chat": "mesaj", "loc": "poziție", "ann": "anunț"][env["k"] as? String ?? ""] ?? "pachet"
         let via = names[peerId] ?? "?"
         let author = (env["nick"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "anonim"
         let from = author == via ? author : "\(author), adus de \(via)"
+        let phones = targets.filter { ws[$0] == nil }.count
+        let admin = phones == targets.count ? "" : phones == 0 ? "doar la admin" : " și la admin"
         if targets.isEmpty {
-            log("\(kind) de la \(from) → păstrat pentru cine se conectează")
+            if ttl > 1 { log("\(kind) de la \(from) → păstrat pentru cine se conectează") }
         } else {
             relayed += 1
-            log("\(kind) de la \(from) → trimis mai departe la \(targets.count) \(targets.count == 1 ? "telefon" : "telefoane") (total \(relayed))")
+            log("\(kind) de la \(from) → trimis mai departe \(phones == 0 ? admin : "la \(phones) \(phones == 1 ? "telefon" : "telefoane")\(admin)") (total \(relayed))")
         }
     }
 
     func flush(to id: String) {
         let pending = store.compactMap { env -> [String: Any]? in
-            guard let ttl = env["ttl"] as? Int, ttl > 1 else { return nil }
+            guard let ttl = env["ttl"] as? Int, ttl > (ws[id] != nil ? 0 : 1) else { return nil }
             var out = env
             out["ttl"] = ttl - 1
             return out

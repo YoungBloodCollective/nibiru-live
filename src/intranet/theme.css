@@ -1,0 +1,227 @@
+@layer legacy, theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../intranet";
+@source "../admin";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+  --font-mono: var(--font-mono);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sunken: var(--sunken);
+  --color-border-strong: var(--border-strong);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-tone-yellow: var(--tone-yellow);
+  --color-tone-sky: var(--tone-sky);
+  --color-tone-violet: var(--tone-violet);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+
+[data-theme] {
+  --brand: #ffa0d1;
+  --brand-foreground: #000000;
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #111111;
+  --card-foreground: #ffffff;
+  --popover: #111111;
+  --popover-foreground: #ffffff;
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --secondary: #3c3a3b;
+  --secondary-foreground: #ffffff;
+  --muted: #1a1a1a;
+  --muted-foreground: #b4b4b4;
+  --accent: #262626;
+  --accent-foreground: #ffffff;
+  --destructive: #ff6467;
+  --border: #2c2c2c;
+  --input: #2e2e2e;
+  --ring: #ffffff;
+  --chart-1: var(--brand);
+  --chart-2: #ffffff;
+  --chart-3: #ade2ff;
+  --chart-4: #fdd269;
+  --chart-5: #a88bdf;
+  --sidebar: #0a0a0a;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--brand-foreground);
+  --sidebar-accent: #1a1a1a;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #2c2c2c;
+  --sidebar-ring: #ffffff;
+  --sunken: #0a0a0a;
+  --border-strong: #a2a2a2;
+  --subtle-foreground: #9c9c9c;
+  --tone-yellow: #fdd269;
+  --tone-sky: #ade2ff;
+  --tone-violet: #a88bdf;
+  --success: #5eead4;
+  --warning: var(--tone-yellow);
+}
+
+[data-theme="light"] {
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #000000;
+  --primary-foreground: #fafafa;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #171717;
+  --muted: #f5f5f5;
+  --muted-foreground: #6f6f6f;
+  --accent: #f5f5f5;
+  --accent-foreground: #171717;
+  --destructive: #e7000b;
+  --border: #e5e5e5;
+  --input: #8c8c8c;
+  --ring: #000000;
+  --chart-1: #000000;
+  --chart-2: #737373;
+  --chart-3: var(--brand);
+  --chart-4: #ade2ff;
+  --chart-5: #fdd269;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #000000;
+  --sidebar-primary: #171717;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #f5f5f5;
+  --sidebar-accent-foreground: #171717;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #000000;
+  --sunken: #fafafa;
+  --border-strong: #8c8c8c;
+  --subtle-foreground: #6f6f6f;
+  --success: #0f766e;
+  --warning: #b45309;
+}
+
+[data-theme] {
+  --radius: 0.75rem;
+  --space-gutter: 20px;
+  --space-gutter-feed: 17.5px;
+  --space-stack: 14px;
+  --space-grid: 12px;
+  --space-chip: 10px;
+  --space-admin-gap: 16px;
+  --space-admin-pad: 24px;
+  --size-screen: 393px;
+  --size-tabbar: 89px;
+  --size-control: 41.5px;
+  --size-cta: 47px;
+  --size-chip: 50.5px;
+  --size-sidebar: 256px;
+  --size-topbar: 56px;
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+
+@layer base {
+  [data-theme], [data-theme] *, [data-theme] ::before, [data-theme] ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; border-color: var(--border); }
+  [data-theme] { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; text-transform: none; letter-spacing: normal; }
+  [data-theme] :where(h1, h2, h3, h4, h5, h6) { font: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; text-transform: none; line-height: inherit; margin: 0; }
+  [data-theme] :where(p) { margin: 0; }
+  [data-theme] :where(ol, ul, menu) { list-style: none; }
+  [data-theme] :where(button, input, select, textarea) { font: inherit; font-feature-settings: inherit; letter-spacing: inherit; color: inherit; background-color: transparent; border-radius: 0; opacity: 1; }
+  [data-theme] :where(button, [role=button]) { cursor: pointer; appearance: none; }
+  [data-theme] :where(button:disabled) { cursor: default; }
+  [data-theme] :where(img, svg, video, canvas) { display: block; vertical-align: middle; }
+  [data-theme] :where(img, video) { max-width: 100%; height: auto; }
+  [data-theme] :where(a) { color: inherit; text-decoration: inherit; }
+  [data-theme] :where(table) { border-collapse: collapse; text-indent: 0; }
+  [data-theme] :where(input::placeholder) { color: var(--color-muted-foreground); opacity: 1; }
+  [data-theme] :where([hidden]:not([hidden=until-found])) { display: none !important; }
+  [data-theme] :where(*) { outline-color: color-mix(in oklab, var(--ring) 50%, transparent); }
+}
+
+/* Stiluri de tip. Stau în afara straturilor Tailwind, ca să câștige în fața claselor
+   text-sm și font-medium din șirurile stock ale componentelor. */
+/* User · titluri */
+.user-hero { font-family: var(--font-heading); font-size: 35px; line-height: 36px; font-weight: 900; }
+.user-page-title { font-family: var(--font-heading); font-size: 34px; line-height: 36px; font-weight: 900; }
+.user-title { font-family: var(--font-heading); font-size: 30.5px; line-height: 34px; font-weight: 900; }
+.user-section-lg { font-family: var(--font-heading); font-size: 28px; line-height: 31px; font-weight: 900; }
+.user-section { font-family: var(--font-heading); font-size: 26px; line-height: 29px; font-weight: 900; }
+.user-section-sm { font-family: var(--font-heading); font-size: 22px; line-height: 26px; font-weight: 700; }
+.user-card-title-lg { font-family: var(--font-heading); font-size: 22px; line-height: 26px; font-weight: 700; }
+.user-card-title { font-family: var(--font-heading); font-size: 20px; line-height: 24px; font-weight: 900; }
+.user-field-value { font-family: var(--font-heading); font-size: 19px; line-height: 23px; font-weight: 900; }
+.user-lead { font-family: var(--font-heading); font-size: 18px; line-height: 22.5px; font-weight: 700; }
+.user-poster-title { font-family: var(--font-heading); font-size: 16px; line-height: 21px; font-weight: 900; }
+.user-poster-title-sm { font-family: var(--font-heading); font-size: 15px; line-height: 16.5px; font-weight: 900; }
+.user-figure { font-family: var(--font-heading); font-size: 27px; line-height: 31px; font-weight: 700; }
+/* User · text */
+.user-body { font-family: var(--font-sans); font-size: 15px; line-height: 24px; font-weight: 400; }
+.user-body-sm { font-family: var(--font-sans); font-size: 14.5px; line-height: 17.5px; font-weight: 400; }
+.user-caption { font-family: var(--font-sans); font-size: 14px; line-height: 19px; font-weight: 400; }
+.user-body-card { font-family: var(--font-sans); font-size: 13.5px; line-height: 19.5px; font-weight: 400; }
+.user-meta { font-family: var(--font-sans); font-size: 13px; line-height: 17.5px; font-weight: 400; }
+.user-label { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.09em; }
+.user-label-sm { font-family: var(--font-sans); font-size: 11.5px; line-height: 14px; font-weight: 500; letter-spacing: 0.075em; }
+/* User · controale */
+.user-btn-lg { font-family: var(--font-sans); font-size: 17.5px; line-height: 22px; font-weight: 700; }
+.user-btn { font-family: var(--font-sans); font-size: 16px; line-height: 20px; font-weight: 700; }
+.user-btn-sm { font-family: var(--font-sans); font-size: 14.5px; line-height: 18px; font-weight: 700; }
+.user-nav { font-family: var(--font-sans); font-size: 15px; line-height: 18px; font-weight: 700; }
+.user-chip { font-family: var(--font-sans); font-size: 16px; line-height: 20px; font-weight: 700; }
+/* Admin */
+.admin-kpi-lg { font-family: var(--font-sans); font-size: 48px; line-height: 48px; font-weight: 700; letter-spacing: -0.02em; }
+.admin-kpi { font-family: var(--font-sans); font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em; }
+.admin-title { font-family: var(--font-sans); font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.015em; }
+.admin-heading { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 600; }
+.admin-body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
+.admin-label { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 500; }
+.admin-caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 400; }
+/* Admin · cod */
+.admin-code { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; }
+
+.app.intranet { --nav-h: var(--size-tabbar, 89px); }

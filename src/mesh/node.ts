@@ -4,7 +4,7 @@ import { PUBLIC_CH, type Delivered, type Envelope, type Kind, type Transport, ty
 const STORE_MAX = 400
 const STORE_AGE_MS = 3 * 60 * 60 * 1000
 const SEEN_MAX = 6000
-const DEFAULT_TTL: Record<Kind, number> = { chat: 8, loc: 6, ann: 12 }
+const DEFAULT_TTL: Record<Kind, number> = { chat: 8, loc: 6, ann: 12, offer: 12, evt: 8 }
 
 export interface MeshCallbacks {
   onDeliver(d: Delivered): void
@@ -64,7 +64,7 @@ export class MeshNode implements TransportEvents {
   }
 
   async publish(k: Kind, body: unknown, opts: { public?: boolean; anonId?: string; ttl?: number } = {}) {
-    const isPublic = opts.public || k === 'ann'
+    const isPublic = opts.public || k === 'ann' || k === 'offer' || k === 'evt'
     if (!isPublic && !this.squad) return null
     const base = { v: 1 as const, id: uid(), k, from: opts.anonId ?? this.me.id, nick: opts.anonId ? '' : this.me.nick, ts: Date.now(), ttl: opts.ttl ?? DEFAULT_TTL[k], ch: isPublic ? PUBLIC_CH : this.squad!.ch, hops: 0 }
     const env: Envelope = isPublic ? { ...base, body } : { ...base, ...(await seal(this.squad!.key, body, aad(base))) }

@@ -1,0 +1,92 @@
+import { useState } from 'react'
+import { ArrowRight, ChevronRight, Settings } from 'lucide-react'
+import { useStore } from '../state/store'
+import { useSquad } from '../state/squad'
+import { renameMe } from '../state/mesh'
+import { num, ro, useLang, useT } from './i18n'
+import { Avatar, Banner, CardButton, cx, FOCUS, Gap, IconBtn, INPUT, NetAlert, Phone, SettingRow, StatusBadge, Switch, initials } from './kit'
+import { useIntranet, type Visit } from './state'
+import { setIncognito, setOffersOn, useOnline } from './engine'
+import { zoneName } from './zones'
+
+function when(ts: number, t: (ro: string, en: string) => string) {
+  const d = new Date(ts)
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  const today = new Date().toDateString() === d.toDateString()
+  return today ? t(`azi, ${hm}`, `today, ${hm}`) : t(`ieri, ${hm}`, `yesterday, ${hm}`)
+}
+
+function VisitRow({ v }: { v: Visit }) {
+  const t = useT()
+  const lang = useLang(s => s.lang)
+  return (
+    <li className="flex items-center gap-3 border-t border-border py-3 first:border-t-0">
+      <div className="min-w-0 flex-1"><p className="user-btn truncate">{v.title} · {v.brand}</p><p className="user-meta text-muted-foreground">{zoneName(v.zone, lang)} · {when(v.at, t)} · {v.minutes} min</p></div>
+      {v.pending && <StatusBadge dot="bg-warning">{t('În așteptare', 'Pending')}</StatusBadge>}
+      <p className={cx('user-card-title tabular-nums', v.pending && 'text-muted-foreground')}>+{v.stars}</p>
+    </li>
+  )
+}
+
+export function ProfileScreen() {
+  const t = useT()
+  const lang = useLang(s => s.lang)
+  const profile = useSquad(s => s.profile)
+  const squad = useSquad(s => s.squad)
+  const members = useSquad(s => Object.keys(s.friends).length) + 1
+  const online = useOnline()
+  const stars = useIntranet(s => s.stars)
+  const visits = useIntranet(s => s.visits)
+  const offersOn = useIntranet(s => s.offersOn)
+  const incognito = useIntranet(s => s.incognito)
+  const closed = useIntranet(s => s.bannerClosed)
+  const [editing, setEditing] = useState(false)
+  const [nick, setNick] = useState(profile?.nick ?? '')
+  const pending = visits.filter(v => v.pending)
+  const latest = visits[0]
+  const bannerKey = latest ? `visit:${latest.offerId}` : ''
+  const showBanner = latest && !latest.pending && !closed[bannerKey] && Date.now() - latest.at < 30 * 60_000
+  const name = profile?.nick || t('Fără nume', 'No name')
+  const save = () => { if (nick.trim()) renameMe(nick); setEditing(false) }
+  return (
+    <Phone>
+      <header className="flex items-center gap-[10.5px] px-(--space-gutter)"><h1 className="user-page-title flex-1">{t('Profil', 'Profile')}</h1><IconBtn icon={<Settings className="size-[18px]" />} label={t('Setări', 'Settings')} onClick={() => document.getElementById('set-oferte')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} /></header>
+      <Gap h={22} />
+      <div className="flex items-center gap-4 px-(--space-gutter)">
+        <Avatar text={initials(profile?.nick || '?')} size="size-16 text-xl" />
+        <div className="min-w-0 flex-1">
+          {editing ? (
+            <form onSubmit={e => { e.preventDefault(); save() }}><input autoFocus value={nick} maxLength={24} onChange={e => setNick(e.target.value)} onBlur={save} aria-label={t('Numele tău', 'Your name')} className={cx(INPUT, 'user-card-title-lg h-10!')} /></form>
+          ) : (
+            <button type="button" onClick={() => setEditing(true)} className={cx('user-card-title-lg block max-w-full truncate rounded-sm text-left', FOCUS)}>{name}</button>
+          )}
+          <p className="user-body-sm mt-[3px] text-muted-foreground">{squad ? `${t('Gașca', 'Crew')} ${squad.name || squad.code} · ${t(`${members} oameni`, `${members} people`)}` : t('Încă nu ești într-o gașcă', 'Not in a crew yet')}</p>
+        </div>
+      </div>
+      <Gap h={22} />
+      {!online && !pending.length && <><NetAlert kind="offline" text={t('Soldul e cel salvat pe telefon.', 'This is the balance saved on your phone.')} /><Gap h={16} /></>}
+      {pending.length > 0 && <><NetAlert kind="queued" text={t(`+${ro(pending.reduce((a, v) => a + v.stars, 0), 'stea', 'stele')} de la ${pending[0].brand} ajung pe brățară când revii în rețea.`, `+${pending.reduce((a, v) => a + v.stars, 0)} stars from ${pending[0].brand} reach your wristband once you’re back online.`)} /><Gap h={16} /></>}
+      {showBanner && <><Banner text={visits.length === 1 ? t(`Prima ta recompensă: +${ro(latest.stars, 'stea', 'stele')} de la ${latest.brand}, pentru ${latest.title.toLowerCase()}.`, `Your first reward: +${latest.stars} stars from ${latest.brand}, for ${latest.title.toLowerCase()}.`) : t(`+${ro(latest.stars, 'stea', 'stele')} de la ${latest.brand}, pentru ${latest.title.toLowerCase()}.`, `+${latest.stars} stars from ${latest.brand}, for ${latest.title.toLowerCase()}.`)} action={t('Vezi', 'See')} onAction={() => document.getElementById('vizite')?.scrollIntoView({ behavior: 'smooth' })} onClose={() => useIntranet.getState().closeBanner(bannerKey)} /><Gap h={16} /></>}
+      <div className="px-(--space-gutter-feed)"><div className="rounded-xl border border-border bg-card p-[14px]">
+        <p className="user-label uppercase text-muted-foreground">{t('Stelele tale', 'Your stars')}</p>
+        <p className="user-page-title mt-1 tabular-nums"><span className="text-primary">{num(stars, lang)}</span></p>
+        <p className="user-body-sm mt-[3px] text-muted-foreground">{stars === 0 ? t('Mergi la o ofertă și stelele vin singure pe brățară.', 'Go to an offer and the stars reach your wristband on their own.') : t('Sunt pe brățară.', 'They’re on your wristband.')}</p>
+        <CardButton onClick={() => useStore.getState().setTab('map')}>{t('Unde le cheltui', 'Where to spend them')} <ArrowRight className="size-5" /></CardButton>
+      </div></div>
+      <Gap h={24} />
+      <div id="vizite" className="px-(--space-gutter-feed)">
+        <h2 className="user-section-sm">{lang === 'ro' ? <><span className="text-primary">Vizite</span> verificate</> : <>Verified <span className="text-primary">visits</span></>}</h2>
+        {visits.length === 0 ? <p className="user-body-sm mt-[7px] text-muted-foreground">{t('Încă nu ai nicio vizită verificată.', 'No verified visits yet.')}</p> : <ul className="mt-2 rounded-xl border border-border bg-card px-[14px]">{visits.map(v => <VisitRow key={v.offerId} v={v} />)}</ul>}
+      </div>
+      <Gap h={24} />
+      <div className="px-(--space-gutter-feed)">
+        <h2 className="user-section-sm">{t('Setări', 'Settings')}</h2>
+        <div className="mt-2 rounded-xl border border-border bg-card px-[14px]">
+          <SettingRow title={<label htmlFor="set-oferte">{t('Oferte de la branduri', 'Offers from brands')}</label>} help={t('Notificări când ești aproape de un stand.', 'Notifications when you’re near a booth.')} control={<Switch id="set-oferte" on={offersOn} label={t('Oferte de la branduri', 'Offers from brands')} onChange={v => void setOffersOn(v)} />} />
+          <SettingRow title={<label htmlFor="set-incognito">{t('Mod incognito', 'Incognito mode')}</label>} help={t('Gașca nu te vede pe zone.', 'Your crew can’t see your zone.')} control={<Switch id="set-incognito" on={incognito} label={t('Mod incognito', 'Incognito mode')} onChange={v => void setIncognito(v)} />} />
+          <SettingRow title={t('Limbă', 'Language')} control={<button type="button" onClick={() => useLang.getState().setLang(lang === 'ro' ? 'en' : 'ro')} className={cx('user-meta inline-flex items-center gap-1 rounded-sm text-muted-foreground', FOCUS)}>{t('Română', 'English')}<ChevronRight className="size-4" /></button>} />
+        </div>
+      </div>
+    </Phone>
+  )
+}

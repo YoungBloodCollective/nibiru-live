@@ -30,6 +30,8 @@
 		<string>_nibiru-mesh._udp</string>
 		<string>_nibiru-lan._tcp</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Nibiru Live folosește camera doar ca să citească codul QR al găștii.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Nibiru Live se conectează direct la telefoanele gășcii din apropiere, fără internet.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

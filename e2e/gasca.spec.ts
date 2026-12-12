@@ -15,14 +15,14 @@ test('gașca: doi prieteni se văd, își scriu și primesc anunțul organizator
     p.on('pageerror', e => errors.push(e.message))
     p.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
   }
-  await ana.goto('/?profil=ana')
+  await ana.goto('/?clasic&profil=ana')
   await nav(ana, 'Gașca')
   await ana.getByPlaceholder('ex. Andrei').fill('Ana')
   await ana.getByRole('button', { name: 'Fă o gașcă nouă' }).click()
   const code = (await ana.locator('.code').getAttribute('aria-label'))!.split(': ')[1]
   expect(code).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/)
 
-  await bogdan.goto('/?profil=bogdan')
+  await bogdan.goto('/?clasic&profil=bogdan')
   await nav(bogdan, 'Gașca')
   await bogdan.getByPlaceholder('ex. Andrei').fill('Bogdan')
   await bogdan.getByRole('button', { name: 'Am un cod' }).click()
@@ -86,12 +86,12 @@ test('locația merge live: pasul lui Ana se vede la Bogdan', async ({ browser },
   const context = await browser.newContext({ ...info.project.use, permissions: ['geolocation'], geolocation: start })
   const ana = await context.newPage()
   const bogdan = await context.newPage()
-  await ana.goto('/?profil=ana2')
+  await ana.goto('/?clasic&profil=ana2')
   await nav(ana, 'Gașca')
   await ana.getByPlaceholder('ex. Andrei').fill('Ana')
   await ana.getByRole('button', { name: 'Fă o gașcă nouă' }).click()
   const code = (await ana.locator('.code').getAttribute('aria-label'))!.split(': ')[1]
-  await bogdan.goto('/?profil=bogdan2')
+  await bogdan.goto('/?clasic&profil=bogdan2')
   await nav(bogdan, 'Gașca')
   await bogdan.getByPlaceholder('ex. Andrei').fill('Bogdan')
   await bogdan.getByRole('button', { name: 'Am un cod' }).click()
