@@ -240,6 +240,13 @@ html, body { margin: 0; }
     ? `<div class="relative mx-auto h-[852px] w-(--size-screen) overflow-hidden bg-background">${html}</div>`
     : html;
   lucide.createIcons();
+  // Legături între stări, pentru prototip: un element cu data-go="stare" deschide acea stare a ecranului.
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-go]');
+    if (!el) return;
+    location.hash = `${def.id}-${el.dataset.go}-${LANG}`;
+    location.reload();
+  });
 </script>
 </body>
 </html>

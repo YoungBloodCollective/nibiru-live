@@ -297,7 +297,7 @@ const qrMock = () => {
 
 // Popup de jos, peste ecran.
 const sheet = (inner) =>
-  `<div class="absolute inset-0 bg-background/70"></div><div role="dialog" aria-modal="true" class="absolute inset-x-0 bottom-0 rounded-t-[18.5px] border-t border-border bg-card px-(--space-gutter) pt-3 pb-9"><div class="mx-auto mb-5 h-1 w-9 rounded-full bg-border-strong/60"></div>${inner}</div>`;
+  `<div data-go="start" class="absolute inset-0 bg-background/70"></div><div role="dialog" aria-modal="true" class="absolute inset-x-0 bottom-0 rounded-t-[18.5px] border-t border-border bg-card px-(--space-gutter) pt-3 pb-9"><div class="mx-auto mb-5 h-1 w-9 rounded-full bg-border-strong/60"></div>${inner}</div>`;
 
 // Harta festivalului: neutră, în griurile kitului. Datele vin din map-data.js.
 // focus = cheia unui loc din MAP.at (harta se strânge în jurul lui); highlight = terenul de padel, singurul colorat.

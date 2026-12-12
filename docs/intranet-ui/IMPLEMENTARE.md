@@ -60,6 +60,7 @@ Ce se schimbă față de ce e acum:
 - **Numele găștii e nou.** Acum gașca are doar cod. De hotărât cum circulă numele: cel mai simplu, QR-ul poartă și codul, și numele, iar numele se retrimite în mesajele de profil.
 - **Intrarea după nume, fără QR**, nu are cum să meargă doar prin mesh dacă gașca nu e în raza telefonului. Pentru prototip, propun ca numele scris să fie de fapt codul, sau ca intrarea după nume să meargă doar când un membru e aproape. E o decizie de luat împreună.
 - **Codul QR**: `qrcode-generator` e deja în `devDependencies` (folosit de `scripts/make-qr.mjs`); mută-l în `dependencies`. Pentru citire trebuie o bibliotecă de scanare sau un plugin Capacitor.
+- **Pagina găștii** (stările „doar tu” și „cu oameni”): lista vine din `useSquad`. „Nou” e un om intrat în ultimele minute. „În așteptare” e un om adăugat după bilet care n-a deschis încă aplicația; depinde de serviciul de bilete, deci în prototip e simulat.
 - **Adăugarea după codul sau poza biletului** cere un serviciu care știe biletele. În prototip rămâne simulată: un cod bun cunoscut și starea „Cod greșit” pentru restul.
 
 ### U3 · Gașca pe zone
