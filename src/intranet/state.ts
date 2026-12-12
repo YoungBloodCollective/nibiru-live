@@ -22,6 +22,7 @@ interface IntranetState {
   offerOpen: string | null
   crewView: CrewView
   chatWith: string | null
+  returnTo: string | null
   setConsent(c: 'yes' | 'no'): void
   setOffersOn(v: boolean): void
   setIncognito(v: boolean): void
@@ -34,6 +35,7 @@ interface IntranetState {
   closeBanner(key: string): void
   openOffer(id: string | null): void
   setCrewView(v: CrewView, chatWith?: string | null): void
+  setReturnTo(id: string | null): void
 }
 
 const Q = new URLSearchParams(location.search)
@@ -56,6 +58,7 @@ export const useIntranet = create<IntranetState>()(
       offerOpen: null,
       crewView: 'zones',
       chatWith: null,
+      returnTo: null,
       setConsent: consent => set({ consent }),
       setOffersOn: offersOn => set({ offersOn }),
       setIncognito: incognito => set({ incognito }),
@@ -77,6 +80,7 @@ export const useIntranet = create<IntranetState>()(
       closeBanner: key => set({ bannerClosed: { ...get().bannerClosed, [key]: true } }),
       openOffer: offerOpen => set({ offerOpen }),
       setCrewView: (crewView, chatWith = null) => set({ crewView, chatWith }),
+      setReturnTo: returnTo => set({ returnTo }),
     }),
     {
       name: `nibiru-live:intranet${PROFIL ? `:${PROFIL}` : ''}`,

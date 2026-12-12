@@ -36,7 +36,7 @@ export function Consent() {
 
   if (consent === 'no') {
     return (
-      <Phone top="pt-[70.5px]">
+      <Phone top={70.5}>
         <CloseBtn onClick={close} />
         <Gap h={79} />
         <div className="px-(--space-gutter) text-center">
@@ -60,7 +60,7 @@ export function Consent() {
 
   const accepted = consent === 'yes'
   return (
-    <Phone tab={accepted} top="pt-[70.5px]">
+    <Phone tab={accepted} top={70.5}>
       <CloseBtn onClick={close} />
       <Gap h={8} />
       <div className="px-(--space-gutter)"><Helmets /></div>

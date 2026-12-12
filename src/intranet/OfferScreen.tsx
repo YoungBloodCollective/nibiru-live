@@ -36,6 +36,7 @@ export function OfferScreen({ id }: { id: string }) {
     const st2 = useStore.getState()
     if (place && !st2.me.real) moveMeTo(place.center)
     else if (place) st2.fly(place.center, 260)
+    useIntranet.getState().setReturnTo(o.id)
     back()
     st2.setTab('map')
   }

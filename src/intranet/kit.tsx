@@ -73,11 +73,11 @@ export function TabBar({ active, onTab, badge }: { active: UserTab; onTab(t: Use
   )
 }
 
-export function Phone({ children, tab = true, bottom, top = 'pt-[68.5px]' }: { children: ReactNode; tab?: boolean; bottom?: ReactNode; top?: string }) {
+export function Phone({ children, tab = true, bottom, top = 68.5 }: { children: ReactNode; tab?: boolean; bottom?: ReactNode; top?: number }) {
   return (
-    <div data-theme="dark" className="absolute inset-0 z-30 bg-background">
-      <div className="h-full overflow-y-auto [scrollbar-width:none]" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
-        <div className={cx('relative mx-auto max-w-[480px]', top, tab ? 'pb-[113px]' : 'pb-6')}>{children}</div>
+    <div data-theme="dark" className="absolute inset-0 z-30 bg-background" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+      <div className="h-full overflow-y-auto overscroll-contain [scrollbar-width:none]">
+        <div className={cx('relative mx-auto max-w-[480px] [&>header]:sticky [&>header]:top-0 [&>header]:z-20 [&>header]:-my-2.5 [&>header]:bg-background [&>header]:py-2.5', tab ? 'pb-[113px]' : 'pb-6')} style={{ paddingTop: `max(14px, calc(${top}px - env(safe-area-inset-top, 0px)))` }}>{children}</div>
       </div>
       {bottom && <div className="pointer-events-none absolute inset-0 mx-auto max-w-[480px] [&>*]:pointer-events-auto">{bottom}</div>}
     </div>
@@ -86,7 +86,7 @@ export function Phone({ children, tab = true, bottom, top = 'pt-[68.5px]' }: { c
 
 export function CloseBtn({ onClick }: { onClick(): void }) {
   const t = useT()
-  return <div className="flex justify-end px-(--space-gutter)"><button type="button" data-slot="button" onClick={onClick} aria-label={t('Închide', 'Close')} className={cx(BTN_BASE, 'border shadow-xs hover:bg-accent hover:text-accent-foreground size-[31px] rounded-full border-border bg-card dark:border-border dark:bg-card')}><X className="size-[18px]" /></button></div>
+  return <header className="flex justify-end px-(--space-gutter)"><button type="button" data-slot="button" onClick={onClick} aria-label={t('Închide', 'Close')} className={cx(BTN_BASE, 'border shadow-xs hover:bg-accent hover:text-accent-foreground size-[31px] rounded-full border-border bg-card dark:border-border dark:bg-card')}><X className="size-[18px]" /></button></header>
 }
 
 export function IconBtn({ icon, label, onClick }: { icon: ReactNode; label: string; onClick?: () => void }) {
