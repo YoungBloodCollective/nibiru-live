@@ -14,12 +14,18 @@ const Lost = ({ ok, children }: { ok: boolean; children: ReactNode }) => (
   </li>
 )
 
+export function useBrandNote() {
+  const t = useT()
+  return t('Brandurile primesc doar totaluri anonime, fără nume: zona, distanța față de stand, sexul, grupa de vârstă și cât ai cheltuit azi, pe intervale. Le oprești din Profil.', 'Brands only get anonymous totals, with no name: your zone, distance to their booth, sex, age group and how much you spent today, in ranges. Turn it off in Profile.')
+}
+
 export function Consent() {
   const t = useT()
   const consent = useIntranet(s => s.consent)
   const hasSquad = useSquad(s => !!s.squad)
   const { setConsent, setCrewView } = useIntranet.getState()
   const privacy = t('Gașca vede doar zona în care ești, nu locul exact.', 'Your crew sees only your zone, not your exact spot.')
+  const brands = useBrandNote()
   const accept = () => {
     startTracking()
     setConsent('yes')
@@ -81,6 +87,7 @@ export function Consent() {
           ? <PageButton onClick={() => setCrewView(hasSquad ? 'zones' : 'setup')}>{hasSquad ? t('Vezi gașca', 'See your crew') : t('Fă-ți gașca', 'Set up your crew')}</PageButton>
           : <PageButton arrow={false} onClick={accept}>{t('Pornește locația', 'Turn on location')}</PageButton>}
         <p className="user-body-sm mt-[14px] text-center text-muted-foreground">{privacy}</p>
+        {!accepted && <p className="user-body-sm mt-[8px] text-center text-muted-foreground">{brands}</p>}
         {!accepted && <PageLink onClick={refuse}>{t('Nu acum', 'Not now')}</PageLink>}
       </div>
     </Phone>

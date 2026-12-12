@@ -6,9 +6,9 @@ import { useFestivalNow } from './ProgramPanel'
 import { useStore } from '../state/store'
 import { HOME } from '../scene/home'
 import { Icon } from './Icon'
-import { Explore } from './Explore'
+import { Explore, useExplore } from './Explore'
 import { fasterAlternative, fmtPeople, LEVEL_LABEL, STAGE_LEVEL_LABEL, useCrowd } from '../state/crowd'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { CHALLENGE_BY_POI } from '../data/challenges'
 import { FOOD_BY_POI } from '../data/food'
 import { ACTIVITY_BY_POI } from '../data/activities'
@@ -242,7 +242,8 @@ export function MapOverlay() {
   const route = useStore(s => s.route)
   const routeDist = route && me.pos ? dist(me.pos, route.to) : null
   const setRoute = useStore(s => s.setRoute)
-  const [explore, setExplore] = useState(false)
+  const explore = useExplore(s => s.open)
+  const setExplore = (v: boolean) => useExplore.getState().set(v)
   return (
     <>
       <PinBar />

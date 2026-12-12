@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { create } from 'zustand'
 import { CATEGORY, MAP_CATS, nearestPlace, POIS, type Category, type Poi } from '../data/venue'
 import { dist, fmtDist, walkMinutes } from '../geo/geo'
 import { useStore } from '../state/store'
@@ -16,7 +17,10 @@ function title(p: Poi) {
   return near ? `${p.name} ${near}` : p.name
 }
 
+export const useExplore = create<{ open: boolean; focus: boolean; set(open: boolean, focus?: boolean): void }>()(set => ({ open: false, focus: false, set: (open, focus = false) => set({ open, focus }) }))
+
 export function Explore({ onClose, embedded = false }: { onClose?: () => void; embedded?: boolean }) {
+  const focus = useExplore(s => s.focus)
   const [q, setQ] = useState('')
   const [cat, setCat] = useState<Category | null>(null)
   const me = useStore(s => s.me.pos)
@@ -50,7 +54,7 @@ export function Explore({ onClose, embedded = false }: { onClose?: () => void; e
       </div>
       <label className="explore-search">
         <Icon name="search" size={16} />
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Caută o scenă, un stand, toalete…" enterKeyHint="search" autoFocus={false} />
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Caută o scenă, un stand, toalete…" enterKeyHint="search" autoFocus={focus && !embedded} />
       </label>
       <div className="explore-cats" role="toolbar" aria-label="Categorii">
         {cats.map(c => (

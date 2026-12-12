@@ -92,7 +92,7 @@ export function Zones() {
   )
   const help = queued
     ? (incognito ? t('Pornește când revii în rețea.', 'Turns on when you’re back online.') : t('Se oprește când revii în rețea.', 'Turns off when you’re back online.'))
-    : incognito ? t('Gașca nu te vede pe zone.', 'Your crew can’t see your zone.') : t('Acum ești vizibil pentru gașca ta.', 'Right now your crew can see you.')
+    : incognito ? t('Nici gașca, nici brandurile nu te văd pe zone.', 'Neither your crew nor brands can see your zone.') : t('Acum ești vizibil pentru gașca ta.', 'Right now your crew can see you.')
   const incognitoCard = (
     <div className="px-(--space-gutter-feed)">
       <div className="rounded-xl border border-border bg-card px-[14px]">

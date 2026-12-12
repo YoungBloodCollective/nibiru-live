@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Bell, MapPin, Search, Star, User, Users } from 'lucide-react'
+import { ArrowRight, MapPin, Search, Star, User, Users } from 'lucide-react'
 import { useStore } from '../state/store'
+import { startTracking } from '../state/location'
+import { useExplore } from '../ui/Explore'
+import { useBrandNote } from './crew/Consent'
 import { useLang, useT } from './i18n'
-import { Btn, CardButton, cx, FOCUS, Gap, IconBtn, INPUT, OfferCard, PageButton, Phone, StatusBadge, SecondaryBadge } from './kit'
+import { Btn, CardButton, cx, FOCUS, Gap, IconBtn, OfferCard, PageButton, Phone, StatusBadge, SecondaryBadge } from './kit'
 import { useIntranet } from './state'
 import { eligible, offerState, setOffersOn, type OfferState } from './engine'
 import type { Offer } from './protocol'
@@ -51,6 +54,7 @@ function HomeOffer({ o }: { o: Offer }) {
       title={o.title}
       badge={<OfferBadge st={st} />}
       sub={`${o.brand} · ${zoneName(o.zone, lang)} · ${leftText}`}
+      desc={o.desc}
       {...(generic ? { body: t(`${o.brand} te așteaptă la ${o.place.ro}. Treci când vrei.`, `${o.brand} is waiting for you at the ${o.place.en}. Drop by anytime.`) } : {
         leftFig: `${o.minutes} min`,
         leftLabel: t('Cât stai', 'Time to stay'),
@@ -64,12 +68,12 @@ function HomeOffer({ o }: { o: Offer }) {
   )
 }
 
-function Poster({ tone, zone, big, title, date }: { tone: string; zone: string; big: [string, string]; title: string; date: string }) {
+function Poster({ tone, zone, big, title, date, onOpen }: { tone: string; zone: string; big: [string, string]; title: string; date: string; onOpen(): void }) {
   return (
-    <article className="w-[224px] shrink-0 overflow-hidden rounded-[18.5px] border border-foreground bg-card">
+    <button type="button" onClick={onOpen} className={cx('w-[224px] shrink-0 overflow-hidden rounded-[18.5px] border border-foreground bg-card text-left', FOCUS)}>
       <div className={cx('flex aspect-[224/317] flex-col justify-end gap-1 border-b border-foreground p-4 text-brand-foreground', tone)}><span className="user-label uppercase">{zone}</span><span className="font-heading text-[24px] leading-[27px] font-black uppercase">{big[0]}<br />{big[1]}</span></div>
       <div className="px-[15px] pt-[12px] pb-[15px]"><h3 className="user-poster-title-sm line-clamp-2 min-h-[33px]">{title}</h3><p className="user-caption mt-[5px] text-muted-foreground">{date}</p><p className="mt-[9px]"><span data-slot="badge" className="user-caption inline-flex h-[23.5px] w-fit items-center rounded-[4px] bg-primary px-2 whitespace-nowrap text-primary-foreground">{zone}</span></p></div>
-    </article>
+    </button>
   )
 }
 
@@ -93,16 +97,15 @@ export function HomeScreen() {
   useTick()
   const offers = useOffers()
   const offersOn = useIntranet(s => s.offersOn)
+  const consent = useIntranet(s => s.consent)
   const setTab = useStore(s => s.setTab)
+  const select = useStore(s => s.select)
+  const brandNote = useBrandNote()
+  const turnOn = () => { startTracking(); useIntranet.getState().setConsent('yes') }
   return (
     <Phone>
       <header className="flex items-center gap-[10.5px] px-(--space-gutter)">
-        <span role="img" aria-label={t('Loc pentru sigla aplicației', 'App logo placeholder')} className="h-[31px] w-[25.5px] shrink-0 rounded-sm border border-dashed border-border-strong" /><span className="-mr-[5px]" />
-        <label className="relative block min-w-0 flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-[11px] size-4 -translate-y-1/2 text-foreground" />
-          <input type="search" data-slot="input" aria-label={t('Caută', 'Search')} placeholder={t('Caută un stand…', 'Search for a booth…')} onFocus={e => { e.currentTarget.blur(); setTab('map') }} className={cx(INPUT, 'user-caption h-[35px]! rounded-sm! pr-2.5 pl-[34px]!')} />
-        </label>
-        <IconBtn icon={<Bell className="size-[18px]" />} label={t('Notificări', 'Notifications')} />
+        <button type="button" onClick={() => { useExplore.getState().set(true, true); setTab('map') }} className={cx('user-caption flex h-[35px] min-w-0 flex-1 items-center gap-2 rounded-sm border border-input bg-transparent px-[11px] text-left text-muted-foreground', FOCUS)}><Search className="size-4 shrink-0 text-foreground" />{t('Caută un stand…', 'Search for a booth…')}</button>
         <IconBtn icon={<User className="size-[18px]" />} label={t('Profil', 'Profile')} onClick={() => setTab('profile')} />
       </header>
       <Gap h={30} />
@@ -113,6 +116,13 @@ export function HomeScreen() {
       <Gap h={12} />
       {!offersOn ? (
         <div className="px-(--space-gutter)"><Gap h={8} /><PageButton arrow={false} onClick={() => void setOffersOn(true)}>{t('Pornește ofertele', 'Turn on offers')}</PageButton></div>
+      ) : consent !== 'yes' ? (
+        <div className="px-(--space-gutter-feed)"><div className="rounded-xl border border-dashed border-border-strong/60 px-[14px] py-[18px]">
+          <p className="user-body-sm">{t('Pornește locația ca să primești activări de la standurile din jur. Punctele vin doar când telefonul confirmă că ai stat la stand.', 'Turn on location to get activations from the booths around you. Points only come when your phone confirms you stayed at the booth.')}</p>
+          <Gap h={12} />
+          <PageButton arrow={false} onClick={turnOn}>{t('Pornește locația', 'Turn on location')}</PageButton>
+          <p className="user-caption mt-[10px] text-muted-foreground">{brandNote}</p>
+        </div></div>
       ) : offers.length ? (
         <div className="flex flex-col gap-(--space-stack) px-(--space-gutter-feed)">{offers.slice(0, 3).map(o => <HomeOffer key={o.id} o={o} />)}</div>
       ) : (
@@ -125,8 +135,8 @@ export function HomeScreen() {
       </div>
       <Gap h={16} />
       <div className="flex gap-(--space-grid) overflow-x-auto pl-(--space-gutter-feed) [scrollbar-width:none]">
-        <Poster tone="bg-tone-violet" zone={t('Promenadă', 'Promenade')} big={[t('Padel', 'Padel'), t('cu BT', 'with BT')]} title={t('Terenul de padel BT: meciuri toată ziua', 'BT padel court: matches all day')} date={t('24 iunie', '24 June')} />
-        <Poster tone="bg-tone-sky" zone={t('Arenă', 'Arena')} big={[t('Colțul', 'Photo'), t('foto', 'corner')]} title={t('Colțul foto de la intrarea în Arenă', 'The photo corner at the Arena entrance')} date={t('24 iunie', '24 June')} />
+        <Poster tone="bg-tone-violet" zone={t('Promenadă', 'Promenade')} big={[t('Padel', 'Padel'), t('cu BT', 'with BT')]} title={t('Terenul de padel BT: meciuri toată ziua', 'BT padel court: matches all day')} date={t('24 iunie', '24 June')} onOpen={() => select({ type: 'poi', id: 'nib-146' })} />
+        <Poster tone="bg-tone-sky" zone={t('Arenă', 'Arena')} big={[t('Colțul', 'Photo'), t('foto', 'corner')]} title={t('Colțul foto de la intrarea în Arenă', 'The photo corner at the Arena entrance')} date={t('24 iunie', '24 June')} onOpen={() => select({ type: 'poi', id: 'nib-155' })} />
       </div>
       <Gap h={36} />
       <div className="flex flex-col gap-[14.5px] px-(--space-gutter)">

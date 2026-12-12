@@ -145,7 +145,7 @@ export function Segmented({ label, options, chosen, onChoose }: { label: string;
   )
 }
 
-export interface OfferCardProps { thumb: string; tone?: string; title: string; sub: string; badge?: ReactNode; leftFig?: string; leftLabel?: string; rightTop?: string; rightFig?: string; rightNote?: string; rightMuted?: boolean; body?: string; button?: ReactNode }
+export interface OfferCardProps { thumb: string; tone?: string; title: string; sub: string; badge?: ReactNode; leftFig?: string; leftLabel?: string; rightTop?: string; rightFig?: string; rightNote?: string; rightMuted?: boolean; body?: string; desc?: string; button?: ReactNode }
 export function OfferCard(o: OfferCardProps) {
   return (
     <article className="rounded-xl border border-border bg-card p-[14px]">
@@ -157,6 +157,7 @@ export function OfferCard(o: OfferCardProps) {
           <p className="user-body-sm mt-[7px] text-muted-foreground">{o.sub}</p>
         </div>
       </div>
+      {o.desc && <p className="user-body-card mt-[12px] line-clamp-3 text-subtle-foreground">{o.desc}</p>}
       {o.rightFig ? (
         <div className="mt-[15px] grid grid-cols-[1fr_1fr] border-t border-border pt-[8px]">
           <div className="pt-[19.5px]"><p className="user-figure">{o.leftFig}</p><p className="user-label-sm mt-[4px] uppercase text-muted-foreground">{o.leftLabel}</p></div>

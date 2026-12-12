@@ -64,6 +64,7 @@ async function evt(e: Evt, once?: string) {
 function onOffer(o: Offer) {
   if (!o || typeof o.id !== 'string' || typeof o.stars !== 'number') return
   if (o.status === 'deleted') return useIntranet.getState().removeOffer(o.id)
+  o = { ...o, desc: typeof o.desc === 'string' && o.desc.trim() ? o.desc.trim().slice(0, 140) : undefined }
   if (offerExpired(o) && !useIntranet.getState().offers[o.id]) return
   const fresh = useIntranet.getState().upsertOffer(o)
   if (!fresh || !eligible(o) || !useIntranet.getState().offersOn) return
@@ -126,7 +127,7 @@ async function drainNative() {
   if (!HAS_NATIVE) return
   const { events, open } = await Native.drain().catch(() => ({ events: [], open: undefined }))
   const st = useIntranet.getState()
-  if (st.consent === 'yes') {
+  if (st.consent === 'yes' && st.offersOn && !st.incognito) {
     for (const e of events) {
       if (e.kind !== 'enter' || !ZONES.some(z => z.id === e.zone)) continue
       st.seeZone(e.zone as ZoneId)
@@ -155,7 +156,7 @@ export async function setBgZones(on: boolean): Promise<ZoneAuth | null> {
 
 function presence() {
   const st = useIntranet.getState()
-  if (st.consent !== 'yes') return
+  if (st.consent !== 'yes' || !st.offersOn || st.incognito) return
   void publishPublic('evt', { t: 'here', sid: SID, ...myProfile() } satisfies Evt)
 }
 

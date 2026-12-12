@@ -51,7 +51,7 @@ export function OfferScreen({ id }: { id: string }) {
       <div className="flex items-center gap-2 px-(--space-gutter)"><OfferBadge st={st} /><Tag>{o.brand}</Tag></div>
       <Gap h={12} />
       {!online && <><NetAlert kind="offline" text={t('Oferta e cea primită ultima dată. Poate s-a schimbat între timp.', 'This is the offer as last received. It may have changed since.')} /><Gap h={14} /></>}
-      <p className="user-lead px-(--space-gutter-feed)">{generic ? t(`${o.brand} te așteaptă la ${o.place.ro}. Treci când vrei.`, `${o.brand} is waiting for you at the ${o.place.en}. Drop by anytime.`) : t(`${o.title}: vii la ${o.place.ro} și primești ${ro(o.stars, 'punct', 'puncte')}.`, `${o.title}: come to the ${o.place.en} and get ${o.stars} points.`)}</p>
+      <p className="user-lead px-(--space-gutter-feed)">{o.desc ? o.desc : generic ? t(`${o.brand} te așteaptă la ${o.place.ro}. Treci când vrei.`, `${o.brand} is waiting for you at the ${o.place.en}. Drop by anytime.`) : t(`${o.title}: vii la ${o.place.ro} și primești ${ro(o.stars, 'punct', 'puncte')}.`, `${o.title}: come to the ${o.place.en} and get ${o.stars} points.`)}</p>
       <Gap h={16} />
       {!generic && (
         <>
