@@ -1,8 +1,9 @@
-import { CirclePause, CornerDownRight, Plus, Sparkles } from 'lucide-react'
-import { AlertBox, Btn, cx, StatusBadge } from '../intranet/kit'
+import { CornerDownRight, Plus, Sparkles } from 'lucide-react'
+import { Btn, cx, StatusBadge } from '../intranet/kit'
 import { useAdmin, type AdminOffer } from './store'
 import { funnel, gate, isLive, offerEnd, offerPhase, type Phase } from './engine'
 import { Breakdown, whoText } from './audience'
+import { Notes } from './notes'
 import { AdminShell, BarChart, CARD, CARD_HEADER, CardHeader, FunnelRow, hhmm, Legend, useFmt, type View } from './ui'
 
 const MIN = 60_000
@@ -13,7 +14,6 @@ const TD = 'p-2 align-middle whitespace-nowrap'
 
 function PhaseBadge({ phase }: { phase: Phase }) {
   const { t } = useFmt()
-  if (phase === 'budget') return <StatusBadge dot="bg-warning">{t('Oprită la buget', 'Stopped at budget')}</StatusBadge>
   if (phase === 'stopped') return <StatusBadge dot="bg-muted-foreground">{t('Încheiată de tine', 'Ended by you')}</StatusBadge>
   if (phase === 'live') return <StatusBadge dot="bg-success">Live</StatusBadge>
   return <StatusBadge dot="bg-muted-foreground">{t('Încheiată', 'Ended')}</StatusBadge>
@@ -89,15 +89,13 @@ export function A3Result({ now, onNav }: { now: number; onNav(v: View): void }) 
   )
 
   const hideSpent = gate(f.came) == null
-  const bp = hideSpent ? 0 : pct(f.spent, a.budget)
-  const budgetCard = (
-    <div data-slot="card" className={cx(CARD, 'gap-4 py-5')}>
+  const pointsCard = (
+    <div data-slot="card" className={cx(CARD, 'gap-2 py-5')}>
       <div data-slot="card-header" className={CARD_HEADER}>
-        <div data-slot="card-description" className="text-sm text-muted-foreground">{t('Puncte acordate din buget', 'Points given from budget')}</div>
-        <div data-slot="card-title" className="admin-kpi tabular-nums">{hideSpent ? DASH : n(f.spent)}<span className="admin-label ml-1 text-muted-foreground">{t('din', 'of')} {n(a.budget)}</span></div>
+        <div data-slot="card-description" className="text-sm text-muted-foreground">{t('Puncte acordate', 'Points given')}</div>
+        <div data-slot="card-title" className="admin-kpi tabular-nums">{hideSpent ? DASH : n(f.spent)}</div>
       </div>
-      <div data-slot="card-content" className="px-6"><div data-slot="progress" role="progressbar" aria-valuenow={bp} aria-valuemin={0} aria-valuemax={100} aria-label={t('Buget folosit', 'Budget used')} className="relative h-2 w-full overflow-hidden rounded-full bg-primary/20"><div className="h-full bg-primary" style={{ width: `${bp}%` }} /></div></div>
-      <div data-slot="card-footer" className="flex items-center px-6"><p className="admin-caption text-muted-foreground">{phase === 'budget' ? t('bugetul s-a terminat; activarea s-a oprit singură', 'the budget ran out; the activation stopped on its own') : hideSpent ? below : t(`${f.came}${de(f.came)} vizite × ${o.stars}${de(o.stars)} puncte`, `${f.came} visits × ${o.stars} points`)}</p></div>
+      <div data-slot="card-footer" className="flex items-center px-6"><p className="admin-caption text-muted-foreground">{hideSpent ? below : t(`${f.came}${de(f.came)} vizite × ${o.stars}${de(o.stars)} puncte`, `${f.came} visits × ${o.stars} points`)}</p></div>
     </div>
   )
 
@@ -126,10 +124,9 @@ export function A3Result({ now, onNav }: { now: number; onNav(v: View): void }) 
 
   return (
     <AdminShell {...head} context={<>{t(`${closed.length} ${closed.length === 1 ? 'activare încheiată' : 'activări încheiate'} azi · standul BT, Promenadă`, `${closed.length} ${closed.length === 1 ? 'activation' : 'activations'} ended today · BT booth, Promenade`)}</>}>
-      {phase === 'budget' && <AlertBox icon={<CirclePause />} className="mb-(--space-admin-gap)" title={t('Activarea s-a oprit la buget', 'The activation stopped at its budget')} text={t(`Bugetul de ${n(a.budget)}${de(a.budget)} puncte s-a terminat la ${hhmm(end)}.`, `The ${n(a.budget)}-point budget ran out at ${hhmm(end)}.`)} />}
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,340px)] items-start gap-(--space-admin-gap)">
         <div className="grid min-w-0 gap-(--space-admin-gap)"><Table rows={closed} now={now} selectedId={a.offer.id} />{funnelCard}{chartCard}</div>
-        <div className="grid min-w-0 gap-(--space-admin-gap)">{budgetCard}{seenCard}</div>
+        <div className="grid min-w-0 gap-(--space-admin-gap)">{pointsCard}<Notes a={a} />{seenCard}</div>
       </div>
     </AdminShell>
   )

@@ -1,7 +1,7 @@
 import { AGE_BANDS, SPEND_BANDS, TIME_BANDS, type Audience, type Other, type Sex } from '../intranet/protocol'
 import type { Lang } from '../intranet/i18n'
 import { gate } from './engine'
-import { MeterRow, PairRow, Split, useFmt } from './ui'
+import { MeterRow, PAIR_GRID, PairRow, Split, useFmt } from './ui'
 
 const LOW = [14, 18, 25, 35, 45]
 const HIGH = [17, 24, 34, 44, 0]
@@ -40,11 +40,11 @@ export function Breakdown({ people, show = ['sex', 'age', 'spend', 'time'] }: { 
   const fem = count(p => p.sx === 'f')
   const male = count(p => p.sx === 'm')
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-3">
       {show.includes('sex') && <Split of={total} aria={t('Femei și bărbați', 'Women and men')} items={[{ label: t('Femei', 'Women'), value: fem, tone: 'bg-chart-3' }, { label: t('Bărbați', 'Men'), value: male, tone: 'bg-chart-1' }]} />}
       {show.includes('age') && (
         <div className="grid gap-2">
-          <p className="admin-caption flex justify-between text-muted-foreground"><span>{t('Vârstă', 'Age')}</span><span>{t('femei · bărbați', 'women · men')}</span></p>
+          <p className={`${PAIR_GRID} admin-caption text-muted-foreground`}><span>{t('Vârstă', 'Age')}</span><span /><span className="flex items-center justify-end gap-1"><span className="size-2 rounded-[2px] bg-chart-3" aria-hidden />{t('femei', 'women')}</span><span className="flex items-center justify-end gap-1"><span className="size-2 rounded-[2px] bg-chart-1" aria-hidden />{t('bărbați', 'men')}</span></p>
           {AGE_BANDS.map((b, i) => <PairRow key={b} label={b} f={count(p => p.ab === i && p.sx === 'f')} m={count(p => p.ab === i && p.sx === 'm')} of={Math.max(1, ...AGE_BANDS.map((_, k) => people.filter(p => p.ab === k).length))} />)}
         </div>
       )}

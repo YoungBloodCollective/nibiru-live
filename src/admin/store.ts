@@ -3,7 +3,6 @@ import { persist } from 'zustand/middleware'
 import type { Offer, Profile } from '../intranet/protocol'
 import type { ZoneId } from '../intranet/zones'
 
-export const ACTIVATION_BUDGET = 10_000
 export const NOTIF_LIMIT = 5
 export const HOME_ZONE: ZoneId = 'promenade'
 
@@ -14,11 +13,13 @@ export interface Seen { sx?: 'f' | 'm'; ab?: number; sb?: number; tb?: number }
 export interface AdminOffer {
   offer: Offer
   reach: number
-  budget: number
   endedAt?: number
+  notes?: Note[]
   real: RealCounts
   seen: Record<string, Seen>
 }
+
+export interface Note { id: string; at: number; text: string }
 
 export interface Stay { from: number; to: number }
 

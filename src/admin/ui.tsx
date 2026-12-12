@@ -204,18 +204,30 @@ export function Split({ items, aria, of }: { items: { label: string; value: numb
   return (
     <div className="grid gap-3">
       <div className="flex h-3 overflow-hidden rounded-full bg-muted" role="img" aria-label={aria}>{total > 0 && items.map(x => x.value ? <span key={x.label} className={x.tone} style={{ width: `${(x.value / total) * 100}%` }} /> : null)}</div>
-      <div className="flex flex-wrap gap-x-6 gap-y-1">{items.map(x => <span key={x.label} className="admin-caption inline-flex items-center gap-1.5"><span className={cx('size-2.5 rounded-[2px]', x.tone)} />{x.label}<span className="admin-label tabular-nums">{x.value == null ? '—' : total ? `${Math.round((x.value / total) * 100)}%` : '0%'}</span><span className="text-muted-foreground tabular-nums">{x.value == null ? '' : `(${x.value})`}</span></span>)}</div>
+      <dl className="grid grid-cols-[10px_1fr_48px_40px] items-center gap-x-2 gap-y-1.5">
+        {items.map(x => (
+          <div key={x.label} className="contents">
+            <span className={cx('size-2.5 rounded-[2px]', x.tone)} aria-hidden />
+            <dt className="admin-caption">{x.label}</dt>
+            <dd className="admin-label text-right tabular-nums">{x.value == null ? '—' : total ? `${Math.round((x.value / total) * 100)}%` : '0%'}</dd>
+            <dd className="admin-caption text-right text-muted-foreground tabular-nums">{x.value == null ? '' : x.value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   )
 }
 
+export const PAIR_GRID = 'grid grid-cols-[48px_1fr_56px_56px] items-center gap-x-2'
+
 export function PairRow({ label, f, m, of }: { label: string; f: number | null; m: number | null; of: number }) {
   const w = (v: number | null) => `${v == null || !of ? 0 : Math.round((v / of) * 100)}%`
   return (
-    <div className="grid grid-cols-[64px_1fr_64px] items-center gap-3">
+    <div className={PAIR_GRID}>
       <span className="admin-caption text-muted-foreground">{label}</span>
       <span className="grid gap-1"><span className="h-2 rounded-full bg-muted"><span className="block h-full rounded-full bg-chart-3" style={{ width: w(f) }} /></span><span className="h-2 rounded-full bg-muted"><span className="block h-full rounded-full bg-chart-1" style={{ width: w(m) }} /></span></span>
-      <span className="admin-caption text-right tabular-nums">{f ?? '—'} · {m ?? '—'}</span>
+      <span className="admin-caption text-right tabular-nums">{f ?? '—'}</span>
+      <span className="admin-caption text-right tabular-nums">{m ?? '—'}</span>
     </div>
   )
 }

@@ -5,8 +5,9 @@ import { AlertBox, Btn, BrandBadge, cx, INPUT, LABEL } from '../intranet/kit'
 import { tNow } from '../intranet/i18n'
 import { AGE_BANDS, AROUND_M, PRIVACY_MIN, RADII, SPEND_BANDS, TIME_BANDS, type Audience, type Other, type Sex } from '../intranet/protocol'
 import { NOTIF_LIMIT, useAdmin, useLive, type AdminOffer } from './store'
-import { aroundStand, budgetLeft, deleteActivation, endActivation, funnel, gate, liveActivation, reachOf, sendActivation, targetOf, untilOf, type Duration } from './engine'
+import { aroundStand, deleteActivation, endActivation, funnel, gate, liveActivation, reachOf, sendActivation, targetOf, untilOf, type Duration } from './engine'
 import { Breakdown, whoText } from './audience'
+import { Notes } from './notes'
 import { AdminShell, BarChart, CARD, CardHeader, Field, hhmm, Legend, MultiToggle, StatCard, TextArea, ToggleGroup, useFmt, type View } from './ui'
 
 const AUD: Audience[] = ['mine', 'radius', 'all']
@@ -77,9 +78,7 @@ function CreateForm({ now, onNav }: { now: number; onNav(v: View): void }) {
   const durOk = d.dur === 0 ? /^\d+$/.test(d.durMin) && durMinN >= 5 && durMinN <= 720 : d.dur === 1 ? Number.isFinite(atTs) && atTs > now + 5 * MIN : true
   const cost = pointsOk ? reach * pointsN : 0
   const left = Math.max(0, NOTIF_LIMIT - notifUsed)
-  const remaining = Math.max(0, budgetLeft(now))
-  const budgetErr = pointsOk && !r.below && cost > remaining
-  const blocked = r.below || left === 0 || budgetErr || !pointsOk || !minOk || !durOk || !d.title.trim()
+  const blocked = r.below || left === 0 || !pointsOk || !minOk || !durOk || !d.title.trim()
 
   const toggle = (k: 'ages' | 'spend' | 'time', i: number) => d.set({ [k]: d[k].includes(i) ? d[k].filter(x => x !== i) : [...d[k], i].sort((a, b) => a - b), confirm: false })
   const send = async () => {
@@ -158,7 +157,6 @@ function CreateForm({ now, onNav }: { now: number; onNav(v: View): void }) {
           <div><p className="admin-caption text-muted-foreground">{t('Cost maxim', 'Maximum cost')}</p><p className="admin-heading tabular-nums">{r.below || !pointsOk ? DASH : t(`${n(cost)} puncte`, `${n(cost)} points`)}</p></div>
           <div><p className="admin-caption text-muted-foreground">{t('Notificări rămase azi', 'Notifications left today')}</p><p className="admin-heading tabular-nums">{left} {t(`din ${NOTIF_LIMIT}`, `of ${NOTIF_LIMIT}`)}</p></div>
         </div>
-        {budgetErr && <p className="text-sm text-destructive">{t(`Buget insuficient: mai sunt ${n(remaining)}${de(remaining)} puncte azi.`, `Not enough budget: ${n(remaining)} points left today.`)}</p>}
         {left === 0 && <AlertBox icon={<BellOff />} destructive title={t('Limită de notificări atinsă', 'Notification limit reached')} text={t('Poți trimite din nou mâine.', 'You can send again tomorrow.')} />}
         {footer}
       </div>
@@ -217,10 +215,10 @@ function LiveActivation({ a, now, onNav }: { a: AdminOffer; now: number; onNav(v
 
   const kpis = (
     <div className="grid grid-cols-4 gap-(--space-admin-gap)">
-      <StatCard name={t(`În jurul activării (${AROUND_M} m)`, `Around the activation (${AROUND_M} m)`)} value={near && near < PRIVACY_MIN ? DASH : n(near)} foot={t('acum, după GPS-ul telefoanelor', 'now, from phone GPS')} />
-      <StatCard name={t('Au primit notificarea', 'Got the notification')} value={val(f.received)} foot={t(`${n(a.reach)} în public la lansare; crește când intră oameni noi`, `${n(a.reach)} in the audience at launch; grows as new people enter`)} />
-      <StatCard name={t('Au venit', 'Came')} value={val(f.came)} foot={t(`au stat ${o.minutes}${de(o.minutes)} minute, verificat de telefon`, `stayed ${o.minutes} minutes, verified by the phone`)} />
-      <StatCard name={t('Puncte acordate', 'Points given')} value={gate(f.came) == null ? DASH : n(f.spent)} unit={t(`din ${n(a.budget)}`, `of ${n(a.budget)}`)} foot={t('se oprește singură la buget', 'stops on its own at the budget')} />
+      <StatCard name={t(`În jurul activării (${AROUND_M} m)`, `Around the activation (${AROUND_M} m)`)} value={near && near < PRIVACY_MIN ? DASH : n(near)} foot={t('acum, după GPS', 'now, from GPS')} />
+      <StatCard name={t('Au primit notificarea', 'Got the notification')} value={val(f.received)} foot={t(`${n(a.reach)} în public la lansare`, `${n(a.reach)} in the audience at launch`)} />
+      <StatCard name={t('Au venit', 'Came')} value={val(f.came)} foot={t(`au stat ${o.minutes}${de(o.minutes)} minute la stand`, `stayed ${o.minutes} minutes at the booth`)} />
+      <StatCard name={t('Puncte acordate', 'Points given')} value={gate(f.came) == null ? DASH : n(f.spent)} foot={t(`${o.stars}${de(o.stars)} puncte de vizită`, `${o.stars} points per visit`)} />
     </div>
   )
 
@@ -229,13 +227,13 @@ function LiveActivation({ a, now, onNav }: { a: AdminOffer; now: number; onNav(v
       <CardHeader title={t('Cum performează', 'How it performs')} desc={t(`Din 5 în 5 minute, de la lansare: oameni în jur de ${AROUND_M} m și câți au venit`, `Every 5 minutes since launch: people within ${AROUND_M} m and how many came`)} />
       <div data-slot="card-content" className="grid gap-3 px-6">
         <Legend items={[['bar', t(`În jur de ${AROUND_M} m`, `Within ${AROUND_M} m`)], ['hl', t('Acum', 'Now')], ['line', t('Au venit, cumulat', 'Came, cumulative')]]} />
-        <BarChart values={values} compare={came} labels={slots.map((s, k) => (k % 2 ? '' : hhmm(s)))} highlight={hl} h={150} max={Math.ceil((peak * 1.2) / 4) * 4} aria={t('Oameni în jurul activării și vizite, din 5 în 5 minute.', 'People around the activation and visits, every 5 minutes.')} />
+        <BarChart values={values} compare={came} labels={slots.map((s, k) => (k % 2 ? '' : hhmm(s)))} highlight={hl} h={124} max={Math.ceil((peak * 1.2) / 4) * 4} aria={t('Oameni în jurul activării și vizite, din 5 în 5 minute.', 'People around the activation and visits, every 5 minutes.')} />
       </div>
     </div>
   )
 
   const whoCard = (
-    <div data-slot="card" className={cx(CARD, 'gap-4')}>
+    <div data-slot="card" className={cx(CARD, 'gap-3 py-4')}>
       <CardHeader title={t('Cine e în jur acum', 'Who is around now')} desc={t(`La cel mult ${AROUND_M} m de stand`, `Within ${AROUND_M} m of the booth`)} />
       <div data-slot="card-content" className="px-6">{near === 0 ? <p className="text-sm text-muted-foreground">{t('Încă nimeni în jur.', 'No one around yet.')}</p> : near < PRIVACY_MIN ? <p className="text-sm text-muted-foreground">{t('Sub pragul de afișare.', 'Below the display threshold.')}</p> : <Breakdown people={nearPeople} show={['sex', 'age']} />}</div>
     </div>
@@ -245,7 +243,7 @@ function LiveActivation({ a, now, onNav }: { a: AdminOffer; now: number; onNav(v
     <AdminShell active="a2" onNav={onNav} crumb={t('Activare', 'Activation')} right={<BrandBadge>Live</BrandBadge>} title={t('Activare live', 'Live activation')} tools={tools}
       context={<>{t('Standul BT · Promenadă · o singură activare poate rula la un moment dat', 'BT booth · Promenade · only one activation can run at a time')}</>}>
       <div className="grid gap-(--space-admin-gap)">
-        {summary}
+        <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-(--space-admin-gap)">{summary}<Notes a={a} compact /></div>
         {kpis}
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-(--space-admin-gap)">{chart}{whoCard}</div>
       </div>

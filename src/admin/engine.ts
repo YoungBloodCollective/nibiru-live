@@ -3,7 +3,7 @@ import { useSquad } from '../state/squad'
 import { WsTransport } from '../mesh/transports/ws'
 import { AROUND_M, DEMO_SPEED, inPool, matchesTarget, NEAR_M, PRIVACY_MIN, type Audience, type Evt, type Offer, type Other, type Sex, type Target } from '../intranet/protocol'
 import { STAND } from '../intranet/zones'
-import { ACTIVATION_BUDGET, HOME_ZONE, peopleAt, useAdmin, useLive, type AdminOffer, type Ping, type Stay } from './store'
+import { HOME_ZONE, peopleAt, useAdmin, useLive, type AdminOffer, type Note, type Ping, type Stay } from './store'
 import { RELAY_URL } from './host'
 
 const MIN = 60_000
@@ -100,13 +100,12 @@ export function gate(n: number) {
 
 export function funnel(a: AdminOffer, at: number) {
   const came = a.real.visitAt.filter(x => x <= at).length
-  return { received: a.real.received, came, spent: Math.min(came * a.offer.stars, a.budget) }
+  return { received: a.real.received, came, spent: came * a.offer.stars }
 }
 
-export type Phase = 'live' | 'ended' | 'stopped' | 'budget'
+export type Phase = 'live' | 'ended' | 'stopped'
 export function offerPhase(a: AdminOffer, now: number): Phase {
-  if (a.offer.status === 'budget') return 'budget'
-  if (a.offer.status === 'stopped') return 'stopped'
+  if (a.offer.status === 'stopped' || a.offer.status === 'budget') return 'stopped'
   if (a.offer.until > 0 && now > a.offer.until) return 'ended'
   return 'live'
 }
@@ -119,23 +118,19 @@ export function liveActivation(offers: AdminOffer[], now: number) {
   return offers.find(a => isLive(a, now))
 }
 
-export function budgetLeft(now = Date.now()) {
-  return ACTIVATION_BUDGET - useAdmin.getState().offers.reduce((s, a) => s + funnel(a, now).spent, 0)
+function tick() {
+  useAdmin.getState().rollDay()
 }
 
-function tick() {
-  const now = Date.now()
-  const ad = useAdmin.getState()
-  ad.rollDay()
-  const out = budgetLeft(now) <= 0
-  for (const a of ad.offers) {
-    if (!isLive(a, now)) continue
-    const f = funnel(a, now)
-    if (!out && f.came * a.offer.stars < a.budget) continue
-    const offer: Offer = { ...a.offer, status: 'budget', rev: a.offer.rev + 1 }
-    ad.patchOffer(a.offer.id, x => ({ ...x, offer, endedAt: now, budget: out ? f.spent : x.budget }))
-    void publishPublic('offer', offer)
-  }
+export function addNote(id: string, text: string) {
+  const clean = text.trim().slice(0, 500)
+  if (!clean) return
+  const note: Note = { id: Math.random().toString(36).slice(2, 10), at: Date.now(), text: clean }
+  useAdmin.getState().patchOffer(id, x => ({ ...x, notes: [note, ...(x.notes ?? [])] }))
+}
+
+export function removeNote(id: string, noteId: string) {
+  useAdmin.getState().patchOffer(id, x => ({ ...x, notes: (x.notes ?? []).filter(n => n.id !== noteId) }))
 }
 
 export async function endActivation(id: string) {
@@ -234,7 +229,7 @@ export async function sendActivation(d: Draft) {
     speed: DEMO_SPEED,
     rev: 1,
   }
-  useAdmin.getState().addOffer({ offer, reach: r.total, budget: r.total * d.points, real: { received: 0, receivedAt: [], visitAt: [] }, seen: {} })
+  useAdmin.getState().addOffer({ offer, reach: r.total, real: { received: 0, receivedAt: [], visitAt: [] }, seen: {} })
   await publishPublic('offer', offer)
   return offer
 }
