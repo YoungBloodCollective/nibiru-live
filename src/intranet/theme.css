@@ -227,3 +227,9 @@
 .app.intranet { --nav-h: var(--size-tabbar, 89px); }
 .app.intranet { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .app.intranet :is(input, textarea, [contenteditable], [data-selectable]) { -webkit-user-select: text; user-select: text; }
+.app.intranet { --text: #ffffff; --muted: #b4b4b4; --panel: rgba(17, 17, 17, 0.94); --panel-solid: #111111; --line: #262626; --neon: #ffa0d1; --pink: #ffa0d1; --cyan: #ffa0d1; --go: #ffa0d1; --alt: #262626; }
+.app.intranet .btn-go { color: #000; }
+.app.intranet .hint, .app.intranet .sheet, .app.intranet .explore { font-family: var(--font-sans); }
+.app.intranet .explore-name small { color: #ffa0d1; }
+.app.intranet :is(.explore-count, .explore-d small, .explore-search) { color: #b4b4b4; }
+.app.intranet .sheet-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }

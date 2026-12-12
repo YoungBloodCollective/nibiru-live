@@ -34,7 +34,7 @@ export function useOffers() {
 
 export function OfferBadge({ st }: { st: OfferState }) {
   const t = useT()
-  if (st === 'generic') return <SecondaryBadge>{t('Ofertă generică', 'Generic offer')}</SecondaryBadge>
+  if (st === 'generic') return <SecondaryBadge>{t('Activare generică', 'Generic activation')}</SecondaryBadge>
   if (st === 'expired') return <StatusBadge dot="bg-muted-foreground">{t('Expirată', 'Expired')}</StatusBadge>
   if (st === 'budget') return <StatusBadge dot="bg-warning">{t('Puncte terminate', 'Out of points')}</StatusBadge>
   if (st === 'used') return <StatusBadge dot="bg-success">{t('Folosită', 'Used')}</StatusBadge>
@@ -63,7 +63,7 @@ function HomeOffer({ o }: { o: Offer }) {
         rightNote: t('pe brățară, după vizită', 'on your wristband, after the visit'),
         rightMuted: st === 'expired' || st === 'budget',
       })}
-      button={<CardButton onClick={() => useIntranet.getState().openOffer(o.id)}>{t('Vezi oferta', 'See the offer')} <ArrowRight className="size-5" /></CardButton>}
+      button={<CardButton onClick={() => useIntranet.getState().openOffer(o.id)}>{t('Vezi activarea', 'See the activation')} <ArrowRight className="size-5" /></CardButton>}
     />
   )
 }
@@ -110,12 +110,12 @@ export function HomeScreen() {
       </header>
       <Gap h={30} />
       <div className="px-(--space-gutter-feed)">
-        <h2 className="user-section-lg"><span className="text-primary">{t('Oferte', 'Offers')}</span> {t('pentru tine', 'for you')}</h2>
-        <p className="user-body-sm mt-[5.5px] text-muted-foreground">{!offersOn ? t('Ofertele sunt oprite. Nu mai primești notificări de la branduri. Gașca și chatul rămân.', 'Offers are off. You no longer get notifications from brands. Your crew and chat stay.') : t('Vin de la brandurile din festival. Punctele ajung pe brățară.', 'From the brands at the festival. Points go on your wristband.')}</p>
+        <h2 className="user-section-lg"><span className="text-primary">{t('Activări', 'Activations')}</span> {t('pentru tine', 'for you')}</h2>
+        <p className="user-body-sm mt-[5.5px] text-muted-foreground">{!offersOn ? t('Activările sunt oprite. Nu mai primești notificări de la branduri. Gașca și chatul rămân.', 'Activations are off. You no longer get notifications from brands. Your crew and chat stay.') : t('Vin de la brandurile din festival. Punctele ajung pe brățară.', 'From the brands at the festival. Points go on your wristband.')}</p>
       </div>
       <Gap h={12} />
       {!offersOn ? (
-        <div className="px-(--space-gutter)"><Gap h={8} /><PageButton arrow={false} onClick={() => void setOffersOn(true)}>{t('Pornește ofertele', 'Turn on offers')}</PageButton></div>
+        <div className="px-(--space-gutter)"><Gap h={8} /><PageButton arrow={false} onClick={() => void setOffersOn(true)}>{t('Pornește activările', 'Turn on activations')}</PageButton></div>
       ) : consent !== 'yes' ? (
         <div className="px-(--space-gutter-feed)"><div className="rounded-xl border border-dashed border-border-strong/60 px-[14px] py-[18px]">
           <p className="user-body-sm">{t('Pornește locația ca să primești activări de la standurile din jur. Punctele vin doar când telefonul confirmă că ai stat la stand.', 'Turn on location to get activations from the booths around you. Points only come when your phone confirms you stayed at the booth.')}</p>
@@ -126,11 +126,11 @@ export function HomeScreen() {
       ) : offers.length ? (
         <div className="flex flex-col gap-(--space-stack) px-(--space-gutter-feed)">{offers.slice(0, 3).map(o => <HomeOffer key={o.id} o={o} />)}</div>
       ) : (
-        <div className="px-(--space-gutter-feed)"><div className="rounded-xl border border-dashed border-border-strong/60 px-[14px] py-[18px]"><p className="user-body-sm text-muted-foreground">{t('Încă nu ai oferte. Apar aici când un brand din festival trimite una.', 'No offers yet. They show up here when a brand at the festival sends one.')}</p></div></div>
+        <div className="px-(--space-gutter-feed)"><div className="rounded-xl border border-dashed border-border-strong/60 px-[14px] py-[18px]"><p className="user-body-sm text-muted-foreground">{t('Încă nu ai activări. Apar aici când un brand din festival lansează una.', 'No activations yet. They show up here when a brand at the festival launches one.')}</p></div></div>
       )}
       <Gap h={36} />
       <div className="flex items-center justify-between gap-4 pl-(--space-gutter) pr-[22.5px]">
-        <h2 className="user-section">{t('Activări', 'Activations')}<br /><span className="text-primary">{t('lângă tine', 'near you')}</span></h2>
+        <h2 className="user-section">{t('De văzut', 'Worth seeing')}<br /><span className="text-primary">{t('lângă tine', 'near you')}</span></h2>
         <button type="button" onClick={() => setTab('map')} className={cx('user-btn inline-flex shrink-0 items-center gap-0.5 rounded-sm text-foreground', FOCUS)}>{t('Vezi tot', 'See all')} <ArrowRight className="size-3.5 text-primary" /></button>
       </div>
       <Gap h={16} />

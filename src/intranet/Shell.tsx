@@ -39,7 +39,7 @@ export function IntranetLayer() {
       {offerOpen && <OfferScreen id={offerOpen} />}
       {user === 'map' && returnTo && !offerOpen && (
         <div data-theme="dark" className="absolute left-3 z-50" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 9px)' }}>
-          <button type="button" onClick={() => { useIntranet.getState().openOffer(returnTo); setTab('home') }} className={cx('user-btn inline-flex h-[38px] items-center gap-1 rounded-full bg-primary pr-4 pl-2.5 text-primary-foreground shadow-lg', FOCUS)}><ChevronLeft className="size-5" />{t('Înapoi la ofertă', 'Back to the offer')}</button>
+          <button type="button" onClick={() => { useIntranet.getState().openOffer(returnTo); setTab('home') }} className={cx('user-btn inline-flex h-[38px] items-center gap-1 rounded-full bg-primary pr-4 pl-2.5 text-primary-foreground shadow-lg', FOCUS)}><ChevronLeft className="size-5" />{t('Înapoi la activare', 'Back to the activation')}</button>
         </div>
       )}
       {!hideBar && <TabBar active={user} onTab={t => { useIntranet.getState().openOffer(null); setTab(FROM_USER[t]) }} badge={{ crew: unread }} />}

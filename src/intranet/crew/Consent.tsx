@@ -51,7 +51,7 @@ export function Consent() {
         </div>
         <Gap h={27} />
         <ul className="flex flex-col gap-3 px-(--space-gutter)">
-          <Lost ok>{t('Primești oferte generice', 'You get generic offers')}</Lost>
+          <Lost ok>{t('Primești activări generice', 'You get generic activations')}</Lost>
           <Lost ok={false}>{t('Nu vezi gașca pe zone', 'You don’t see your crew by zone')}</Lost>
           <Lost ok={false}>{t('Nu primești puncte la standuri', 'You don’t get points at booths')}</Lost>
         </ul>

@@ -17,6 +17,9 @@ export function isGeneric(o: Offer) {
   return o.stars === 0 || useIntranet.getState().consent !== 'yes'
 }
 
+const AGE_PARAM = Number(new URLSearchParams(location.search).get('varsta'))
+const DEMO_AGE = AGE_PARAM >= 14 && AGE_PARAM <= 99 ? AGE_PARAM : null
+
 export function myProfile(now = Date.now()): Profile {
   const st = useIntranet.getState()
   const me = useStore.getState().me
@@ -26,7 +29,7 @@ export function myProfile(now = Date.now()): Profile {
   return {
     zone: me.real ? zoneOf(me.pos) : null,
     sx: st.demo.sex,
-    ab: ageBand(st.demo.age),
+    ab: ageBand(DEMO_AGE ?? st.demo.age),
     db: me.real ? distBand(distTo(me.pos, STAND)) : null,
     sb: spendBand(day.lei),
     tb: timeBand((now - day.at) / 60_000),

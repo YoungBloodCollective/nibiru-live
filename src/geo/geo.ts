@@ -1,3 +1,4 @@
+import { tNow } from '../intranet/i18n'
 import { OSM as osm } from '../data/osm'
 
 export type XZ = [number, number]
@@ -40,7 +41,7 @@ export function inVenue(p: XZ) {
 
 export function bearingLabel(from: XZ, to: XZ) {
   const ang = (Math.atan2(to[0] - from[0], -(to[1] - from[1])) * 180) / Math.PI
-  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SV', 'V', 'NV']
+  const dirs = tNow('N NE E SE S SV V NV', 'N NE E SE S SW W NW').split(' ')
   return dirs[Math.round(((ang + 360) % 360) / 45) % 8]
 }
 

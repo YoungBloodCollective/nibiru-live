@@ -12,7 +12,7 @@ test('telefon la teren: oferta de la admin, vizita verificată, punctele în pro
     p.on('console', m => { if (m.type() === 'error' && !m.text().includes('7790')) errors.push(m.text()) })
   }
   await phone.goto('/?profil=ioana')
-  await expect(phone.getByRole('heading', { name: /Oferte pentru tine/ })).toBeVisible()
+  await expect(phone.getByRole('heading', { name: /Activări pentru tine/ })).toBeVisible()
   await phone.getByRole('button', { name: 'Gașcă' }).click()
   await phone.getByRole('button', { name: 'Pornește locația' }).click()
   await expect(phone.getByRole('heading', { name: /Ești\s*în joc/ })).toBeVisible()
@@ -31,7 +31,7 @@ test('telefon la teren: oferta de la admin, vizita verificată, punctele în pro
   await phone.getByRole('button', { name: 'Acasă' }).click()
   const card = phone.locator('article').filter({ hasText: 'Meci de padel' })
   await expect(card.getByText('+50 puncte')).toBeVisible()
-  await card.getByRole('button', { name: /Vezi oferta/ }).click()
+  await card.getByRole('button', { name: /Vezi activarea/ }).click()
   await expect(phone.getByText('Stai cel puțin 1 minut.')).toBeVisible()
   await phone.getByRole('button', { name: 'Înapoi' }).click()
   await expect(card.getByText('Folosită')).toBeVisible({ timeout: 20_000 })

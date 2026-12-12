@@ -1,3 +1,4 @@
+import { tNow } from '../intranet/i18n'
 import type { XZ } from '../geo/geo'
 import { NIBIRU } from './layout'
 
@@ -13,6 +14,11 @@ export interface Poi {
   items?: string[]
   campaign?: string
   num?: number
+}
+
+const CAT_EN: Record<Category, string> = { stage: 'Stages', sponsor: 'Sponsors', food: 'Food', bar: 'Bars', activity: 'Activities', shop: 'Shopping', wc: 'Toilets', entry: 'Entrances', medic: 'Medical', info: 'Info & services' }
+export function catLabel(c: Category) {
+  return tNow(CATEGORY[c].label, CAT_EN[c])
 }
 
 export const CATEGORY: Record<Category, { label: string; color: string; icon: string }> = {

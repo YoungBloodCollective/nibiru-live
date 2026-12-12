@@ -16,7 +16,7 @@ export function ageText(ages: number[], lang: Lang) {
   return lang === 'en' ? `aged ${from}–${to}` : `${from}–${to}${to >= 20 ? ' de' : ''} ani`
 }
 
-export interface Who { audience: Audience; radius?: number; sex: Sex; ages: number[]; spend?: number[]; time?: number[]; other?: Other }
+export interface Who { audience: Audience; radius?: number; sex: Sex; ages: number[]; spend?: number[]; time?: number[]; other?: Other; adult?: boolean }
 
 export function whoText(w: Who, lang: Lang) {
   const en = lang === 'en'
@@ -28,6 +28,7 @@ export function whoText(w: Who, lang: Lang) {
   if (w.time?.length && w.time.length < TIME_BANDS.length) parts.push(en ? `at the festival for ${w.time.map(i => TIME_BANDS[i][1]).join(', ')}` : `în festival de ${w.time.map(i => TIME_BANDS[i][0]).join(', ')}`)
   if (w.other === 'yes') parts.push(en ? 'joined other activations today' : 'au fost azi la alte activări')
   if (w.other === 'no') parts.push(en ? 'no other activations today' : 'n-au fost azi la alte activări')
+  if (w.adult) parts.push(en ? 'adults only (18+)' : 'doar adulți (18+)')
   return parts.join(', ')
 }
 

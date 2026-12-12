@@ -18,8 +18,8 @@ const STEP5 = 5 * MIN
 const DASH = '—'
 const ALL = (n: number) => Array.from({ length: n }, (_, i) => i)
 
-interface Form { creating: boolean; confirm: boolean; title: string; desc: string; points: string; minutes: string; dur: number; durMin: string; durAt: string; aud: number; radius: number; sex: number; ages: number[]; spend: number[]; time: number[]; other: number }
-const fresh = (): Form => ({ creating: false, confirm: false, title: tNow('Meci de padel cu BT', 'Padel match with BT'), desc: tNow('Joci un meci la terenul BT și primești puncte pe brățară.', 'Play a match at the BT court and get points on your wristband.'), points: '50', minutes: '20', dur: 0, durMin: '60', durAt: '22:00', aud: 0, radius: 200, sex: 0, ages: ALL(AGE_BANDS.length), spend: ALL(SPEND_BANDS.length), time: ALL(TIME_BANDS.length), other: 0 })
+interface Form { creating: boolean; confirm: boolean; title: string; desc: string; points: string; minutes: string; dur: number; durMin: string; durAt: string; aud: number; radius: number; sex: number; ages: number[]; spend: number[]; time: number[]; other: number; adult: number }
+const fresh = (): Form => ({ creating: false, confirm: false, title: tNow('Meci de padel cu BT', 'Padel match with BT'), desc: tNow('Joci un meci la terenul BT și primești puncte pe brățară.', 'Play a match at the BT court and get points on your wristband.'), points: '50', minutes: '20', dur: 0, durMin: '60', durAt: '22:00', aud: 0, radius: 200, sex: 0, ages: ALL(AGE_BANDS.length), spend: ALL(SPEND_BANDS.length), time: ALL(TIME_BANDS.length), other: 0, adult: 0 })
 export const useForm = create<Form & { set(p: Partial<Form>): void; reset(): void }>()(set => ({ ...fresh(), set: p => set(p), reset: () => set(fresh()) }))
 
 function todayAt(hm: string, now: number) {
@@ -63,7 +63,7 @@ function CreateForm({ now, onNav }: { now: number; onNav(v: View): void }) {
 
   const at = Math.floor(now / 5000) * 5000
   const audience = AUD[d.aud]
-  const w = { audience, radius: d.radius, sex: SEXES[d.sex], ages: d.ages, spend: d.spend, time: d.time, other: OTHER[d.other] }
+  const w = { audience, radius: d.radius, sex: SEXES[d.sex], ages: d.ages, spend: d.spend, time: d.time, other: OTHER[d.other], adult: d.adult === 1 }
   const r = reachOf(targetOf(w), at)
   const reach = r.total
   const who = whoText(w, lang)
@@ -125,6 +125,11 @@ function CreateForm({ now, onNav }: { now: number; onNav(v: View): void }) {
           {audience === 'radius' && <ToggleGroup label={t('Raza', 'Radius')} options={RADII.map(m => `${m} m`)} chosen={RADII.indexOf(d.radius as (typeof RADII)[number])} onChoose={i => d.set({ radius: RADII[i], confirm: false })} />}
         </div>
         <div className="grid gap-2"><p data-slot="label" className={LABEL}>{t('Sex', 'Sex')}</p><ToggleGroup label={t('Sex', 'Sex')} options={[t('Toți', 'All'), t('Femei', 'Women'), t('Bărbați', 'Men')]} chosen={d.sex} onChoose={i => d.set({ sex: i, confirm: false })} /></div>
+        <div className="grid gap-2">
+          <p data-slot="label" className={LABEL}>{t('Produs doar pentru adulți', 'Adults-only product')}</p>
+          <ToggleGroup label={t('Produs doar pentru adulți', 'Adults-only product')} options={[t('Nu', 'No'), t('Da: alcool, tutun, pariuri', 'Yes: alcohol, tobacco, betting')]} chosen={d.adult} onChoose={i => d.set({ adult: i, confirm: false })} />
+          {d.adult === 1 && <p className="admin-caption text-muted-foreground">{t('Cei de 14–17 ani și cei fără vârstă în profil nu o primesc, oricum ai alege vârsta.', 'People aged 14–17 and those without an age in their profile won’t get it, whatever ages you pick.')}</p>}
+        </div>
         <div className="grid gap-2"><p data-slot="label" className={LABEL}>{t('Vârstă', 'Age')}</p><MultiToggle label={t('Vârstă', 'Age')} options={AGE_BANDS} chosen={d.ages} onToggle={i => toggle('ages', i)} /></div>
         <div className="grid gap-2"><p data-slot="label" className={LABEL}>{t('Bani cheltuiți azi (lei)', 'Spent today (lei)')}</p><MultiToggle label={t('Bani cheltuiți azi', 'Spent today')} options={SPEND_BANDS.map(b => b.replace(' lei', ''))} chosen={d.spend} onToggle={i => toggle('spend', i)} /></div>
         <div className="grid gap-2"><p data-slot="label" className={LABEL}>{t('De cât timp e în festival', 'Time at the festival')}</p><MultiToggle label={t('De cât timp e în festival', 'Time at the festival')} options={['< 1 h', '1–3 h', '3–6 h', '6 h+']} chosen={d.time} onToggle={i => toggle('time', i)} /></div>

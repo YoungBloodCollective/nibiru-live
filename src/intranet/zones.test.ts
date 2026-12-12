@@ -34,6 +34,13 @@ describe('zone și loc', () => {
     expect(matchesTarget({ ...p, zone: null, db: null }, { ...t, audience: 'all' })).toBe(true)
     expect(matchesTarget(p, { ...t, audience: 'mine' })).toBe(false)
   })
+  it('activările pentru adulți nu ajung la 14–17 sau la cine n-are vârstă', () => {
+    const t: Target = { audience: 'all', zone: 'promenade', sex: 'all', ages: [0, 1, 2, 3, 4], brand: 'Bere', adult: true }
+    expect(matchesTarget({ zone: null, ab: 1 }, t)).toBe(true)
+    expect(matchesTarget({ zone: null, ab: 0 }, t)).toBe(false)
+    expect(matchesTarget({ zone: null }, t)).toBe(false)
+    expect(matchesTarget({ zone: null, ab: 0 }, { ...t, adult: undefined })).toBe(true)
+  })
   it('oferta expiră doar dacă are termen', () => {
     const o = { until: 1000 } as Offer
     expect(offerExpired(o, 999)).toBe(false)

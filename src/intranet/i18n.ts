@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 
 export type Lang = 'ro' | 'en'
 
-const fromUrl = new URLSearchParams(location.search).get('lang')
+const fromUrl = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('lang')
 
 export const useLang = create<{ lang: Lang; setLang(l: Lang): void }>()(
   persist(

@@ -31,6 +31,7 @@ export function JoinCrew() {
   const [code, setCode] = useState('')
   const [tried, setTried] = useState(false)
   const [naming, setNaming] = useState(false)
+  const [askNick, setAskNick] = useState(false)
   const [name, setName] = useState('')
   const [scan, setScan] = useState(false)
   const [scanErr, setScanErr] = useState(false)
@@ -67,9 +68,10 @@ export function JoinCrew() {
   return (
     <>
       <Phone bottom={cta}>
-        <DetailHeader title={t('Gașca ta', 'Crew')} onBack={() => useIntranet.getState().setCrewView('consent')} right={<Btn v="outline" s="pill" className="dark:border-border-strong" label={t('Gașcă nouă', 'New crew')} onClick={() => setNaming(true)}><Plus className="size-4" /> {t('Nouă', 'New')}</Btn>} />
+        <DetailHeader title={t('Gașca ta', 'Crew')} onBack={() => useIntranet.getState().setCrewView('consent')} />
         <Gap h={14} />
-        <p className="user-body-sm px-(--space-gutter) text-muted-foreground">{t('Intri în gașca prietenilor tăi. Dacă nu au una, faci tu una nouă, din butonul de sus. O gașcă are între 2 și 12 oameni.', 'Join your friends’ crew. If they don’t have one, start a new one from the button above. A crew has 2 to 12 people.')}</p>
+        <p className="user-body-sm px-(--space-gutter) text-muted-foreground">{t('Intri în gașca prietenilor tăi. O gașcă are între 2 și 12 oameni.', 'Join your friends’ crew. A crew has 2 to 12 people.')}</p>
+        <div className="px-(--space-gutter)"><Btn v="outline" s="pill" className="mt-3 dark:border-border-strong" onClick={() => { setAskNick(!nickOk); setNaming(true) }}><Plus className="size-4" /> {t('N-au gașcă? Fă tu una nouă', 'No crew yet? Start a new one')}</Btn></div>
         {!hasNick && <><Gap h={22} /><div className="px-(--space-gutter)"><NickField id="nick" nick={nick} setNick={setNick} /></div></>}
         <Gap h={28} />
         <div className="px-(--space-gutter-feed)"><h2 className="user-section-lg">{t('Intră în', 'Join a')} <span className="text-primary">{t('gașcă', 'crew')}</span></h2></div>
@@ -94,7 +96,7 @@ export function JoinCrew() {
             <form onSubmit={e => { e.preventDefault(); void create() }}>
               <h2 className="user-card-title-lg">{t('Cum se numește gașca?', 'What’s your crew called?')}</h2>
               <p className="user-body-sm mt-[7px] text-muted-foreground">{t('Prietenii o găsesc după codul ei, iar numele îl văd când intră.', 'Friends find it by its code and see the name once they join.')}</p>
-              {!hasNick && <div className="mt-4"><NickField id="nick-nou" nick={nick} setNick={setNick} /></div>}
+              {askNick && <div className="mt-4"><NickField id="nick-nou" nick={nick} setNick={setNick} /></div>}
               <div className="mt-4 grid gap-2"><label htmlFor="nume-nou" className={LABEL}>{t('Numele găștii', 'Crew name')}</label><input id="nume-nou" data-slot="input" type="text" value={name} onChange={e => setName(e.target.value)} maxLength={40} autoFocus placeholder={t('de exemplu Astronauții', 'for example The Astronauts')} className={cx(INPUT, 'dark:border-border-strong')} /></div>
               <div className="mt-[14.5px]"><PageButton arrow={false} disabled={!name.trim() || !nickOk || busy} onClick={() => void create()}>{t('Creează gașca', 'Create crew')}</PageButton></div>
             </form>

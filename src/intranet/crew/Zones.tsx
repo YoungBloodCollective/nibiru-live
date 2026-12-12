@@ -113,8 +113,16 @@ export function Zones() {
   const consentBanner = consent === 'no' && !closed['crew-consent'] ? (
     <><Banner text={t('Locația e oprită. Gașca nu te vede pe zone.', 'Location is off. Your crew can’t see your zone.')} action={t('Pornește', 'Turn on')} onAction={() => setCrewView('consent')} onClose={() => closeBanner('crew-consent')} /><Gap h={16} /></>
   ) : null
+  const meLine = (
+    <div className="px-(--space-gutter-feed)">
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-[14px] py-3">
+        {incognito ? <EyeOff className="size-5 shrink-0 text-muted-foreground" /> : <MapPin className="size-5 shrink-0 text-primary" />}
+        <p className="user-body-sm min-w-0 flex-1">{incognito ? t('Ești în modul incognito. Nu apari pe nicio zonă.', 'You’re in incognito mode. You don’t show on any zone.') : consent !== 'yes' ? t('Locația e oprită, așa că nu apari pe nicio zonă.', 'Location is off, so you don’t show on any zone.') : myZoneName ? <>{t('Tu ești în', 'You’re in the')} <b className="text-primary">{myZoneName}</b>. {t('Așa te vede gașca.', 'That’s what your crew sees.')}</> : t('Încă nu ești într-o zonă a festivalului.', 'You’re not in a festival zone yet.')}</p>
+      </div>
+    </div>
+  )
   const leave = (
-    <div className="px-(--space-gutter) pt-8 text-center">
+    <div className="px-(--space-gutter) pt-14 pb-2 text-center">
       {leaving ? (
         <div role="alertdialog" aria-label={t('Ieși din gașcă', 'Leave the crew')} className="rounded-xl border border-border bg-card p-[14px]">
           <p className="user-body-sm">{t('Ieși din gașcă? Mesajele de pe telefonul ăsta se șterg.', 'Leave the crew? Messages on this phone are deleted.')}</p>
@@ -124,7 +132,7 @@ export function Zones() {
           </div>
         </div>
       ) : (
-        <button type="button" onClick={() => setLeaving(true)} aria-expanded={leaving} className={cx('user-btn-sm rounded-sm text-muted-foreground', FOCUS)}>{t('Ieși din gașcă', 'Leave the crew')}</button>
+        <button type="button" onClick={() => setLeaving(true)} aria-expanded={leaving} className={cx('user-meta rounded-sm text-muted-foreground underline underline-offset-4', FOCUS)}>{t('Ieși din gașcă', 'Leave the crew')}</button>
       )}
     </div>
   )
@@ -133,7 +141,7 @@ export function Zones() {
     const pins = ZONES.filter(z => groups.get(z.id)?.length).map(z => ({ at: z.id, node: <Tag icon={<MapPin />}>{`${lang === 'en' ? z.en : z.ro} · ${groups.get(z.id)!.length}`}</Tag> }))
     return (
       <Phone>
-        {header}<Gap h={22} />{consentBanner}{net}{controls}<Gap h={16} />
+        {header}<Gap h={22} />{consentBanner}{net}{meLine}<Gap h={16} />{controls}<Gap h={16} />
         <div className="border-y border-border"><VenueMap pins={pins} /></div>
         <Gap h={16} />
         <p className="user-body-sm px-(--space-gutter) text-muted-foreground">{t('Pe hartă se vede zona fiecăruia, niciodată punctul exact.', 'The map shows each friend’s zone, never their exact spot.')}</p>
@@ -149,7 +157,7 @@ export function Zones() {
       <Phone>
         {header}<Gap h={22} />{consentBanner}
         {!closed['crew-empty'] && <><Banner text={t('Nu ai pe nimeni în gașcă. Adaugă un prieten ca să-l vezi pe zone.', 'No one in your crew. Add a friend to see them by zone.')} action={t('Adaugă', 'Add')} onAction={() => setCrewView('setup')} onClose={() => closeBanner('crew-empty')} /><Gap h={22} /></>}
-        {controls}<Gap h={28} />
+        {meLine}<Gap h={22} />{controls}<Gap h={28} />
         <div className="px-(--space-gutter-feed)">
           <h2 className="user-section-lg"><span className="text-primary">{t('Gașcă', 'Empty')}</span> {t('goală', 'crew')}</h2>
           <p className="user-body-sm mt-[7px] text-muted-foreground">{t('Aici apar prietenii tăi, grupați pe zone: Arenă, Berărie, Promenadă, The Fool.', 'Your friends show up here, grouped by zone: Arena, Beer Garden, Promenade, The Fool.')}</p>
@@ -164,7 +172,7 @@ export function Zones() {
   const none = groups.get(null) ?? []
   return (
     <Phone>
-      {header}<Gap h={22} />{consentBanner}{net}{controls}<Gap h={16} />{incognitoCard}<Gap h={16} />
+      {header}<Gap h={22} />{consentBanner}{net}{meLine}<Gap h={16} />{controls}<Gap h={16} />{incognitoCard}<Gap h={16} />
       <div className="flex flex-col gap-(--space-stack) px-(--space-gutter-feed)">
         {ZONES.filter(z => groups.get(z.id)?.length).map(z => (
           <ZoneCard key={z.id} title={<span className="text-primary">{lang === 'en' ? z.en : z.ro}</span>} n={groups.get(z.id)!.length}>

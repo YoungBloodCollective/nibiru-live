@@ -1,3 +1,4 @@
+import { tNow } from '../intranet/i18n'
 import { useEffect, useState } from 'react'
 import { festivalNow, LINEUP } from '../data/lineup'
 import { POI_BY_ID, POIS, type Category, type Poi } from '../data/venue'
@@ -164,11 +165,13 @@ export function useCrowd() {
 export function fmtPeople(n: number) {
   const r = n >= 1000 ? Math.round(n / 100) * 100 : n >= 100 ? Math.round(n / 10) * 10 : n >= 20 ? Math.round(n / 5) * 5 : n
   const txt = r.toLocaleString('ro-RO')
-  return `${r === 0 ? 'nimeni' : `~${txt}${r >= 20 ? ' de' : ''} ${r === 1 ? 'om' : 'oameni'}`}`
+  return tNow(`${r === 0 ? 'nimeni' : `~${txt}${r >= 20 ? ' de' : ''} ${r === 1 ? 'om' : 'oameni'}`}`, r === 0 ? 'nobody' : `~${r.toLocaleString('en-US')} ${r === 1 ? 'person' : 'people'}`)
 }
 
-export const LEVEL_LABEL: Record<Level, string> = { ok: 'liber', busy: 'aglomerat', full: 'coadă mare' }
-export const STAGE_LEVEL_LABEL: Record<Level, string> = { ok: 'loc în față', busy: 'se umple', full: 'plin în față' }
+const LVL = { ok: ['liber', 'quiet'], busy: ['aglomerat', 'busy'], full: ['coadă mare', 'long queue'] } as const
+const STAGE_LVL = { ok: ['loc în față', 'room up front'], busy: ['se umple', 'filling up'], full: ['plin în față', 'packed up front'] } as const
+export const levelLabel = (l: Level) => tNow(LVL[l][0], LVL[l][1])
+export const stageLevelLabel = (l: Level) => tNow(STAGE_LVL[l][0], STAGE_LVL[l][1])
 
 export function fasterAlternative(poi: Poi, map: Map<string, CrowdInfo>, me: XZ | null) {
   const cur = map.get(poi.id)

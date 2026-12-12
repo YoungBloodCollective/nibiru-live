@@ -30,14 +30,20 @@ export function OfferScreen({ id }: { id: string }) {
   const zone = zoneName(o.zone, lang)
   const leftText = st === 'used' && visit ? t(`azi, la ${hhmm(visit.at)}`, `today at ${hhmm(visit.at)}`) : st === 'expired' ? t(`s-a încheiat la ${hhmm(o.until)}`, `ended at ${hhmm(o.until)}`) : left === null ? t('până la închidere', 'until closing') : online ? t(`mai ține ${left} min`, `${left} min left`) : t(`mai ținea ${left} min`, `had ${left} min left`)
   const muted = st === 'expired' || st === 'budget'
-  const note = st === 'expired' ? t('Oferta s-a încheiat. Următoarea apare în Acasă.', 'This offer has ended. The next one shows up in Home.')
-    : st === 'budget' ? t(`${o.brand} a dat toate punctele pentru oferta asta.`, `${o.brand} has given out all the points for this offer.`)
-    : st === 'used' ? t('Ai primit punctele. O ofertă se folosește o singură dată.', 'You got the points. An offer can be used once.') : null
+  const note = st === 'expired' ? t('Activarea s-a încheiat. Următoarea apare în Acasă.', 'This activation has ended. The next one shows up in Home.')
+    : st === 'budget' ? t(`${o.brand} a dat toate punctele pentru activarea asta.`, `${o.brand} has given out all the points for this activation.`)
+    : st === 'used' ? t('Ai primit punctele. O activare se folosește o singură dată.', 'You got the points. An activation can be used once.') : null
   const go = () => {
     haptic('medium')
     const st2 = useStore.getState()
-    if (place && !st2.me.real) moveMeTo(place.center)
-    else if (place) st2.fly(place.center, 260)
+    if (place) {
+      const me2 = st2.me.real ? st2.me.pos : null
+      if (!st2.me.real) moveMeTo(place.center)
+      st2.setRoute({ to: place.center, label: t(o.place.ro, o.place.en) })
+      st2.select(null)
+      if (me2) st2.fly([(me2[0] + place.center[0]) / 2, (me2[1] + place.center[1]) / 2], Math.min(1600, Math.max(320, Math.hypot(me2[0] - place.center[0], me2[1] - place.center[1]) * 1.8)))
+      else st2.fly(place.center, 260)
+    }
     useIntranet.getState().setReturnTo(o.id)
     back()
     st2.setTab('map')
@@ -50,7 +56,7 @@ export function OfferScreen({ id }: { id: string }) {
       <Gap h={14} />
       <div className="flex items-center gap-2 px-(--space-gutter)"><OfferBadge st={st} /><Tag>{o.brand}</Tag></div>
       <Gap h={12} />
-      {!online && <><NetAlert kind="offline" text={t('Oferta e cea primită ultima dată. Poate s-a schimbat între timp.', 'This is the offer as last received. It may have changed since.')} /><Gap h={14} /></>}
+      {!online && <><NetAlert kind="offline" text={t('Activarea e cea primită ultima dată. Poate s-a schimbat între timp.', 'This is the activation as last received. It may have changed since.')} /><Gap h={14} /></>}
       <p className="user-lead px-(--space-gutter-feed)">{o.desc ? o.desc : generic ? t(`${o.brand} te așteaptă la ${o.place.ro}. Treci când vrei.`, `${o.brand} is waiting for you at the ${o.place.en}. Drop by anytime.`) : t(`${o.title}: vii la ${o.place.ro} și primești ${ro(o.stars, 'punct', 'puncte')}.`, `${o.title}: come to the ${o.place.en} and get ${o.stars} points.`)}</p>
       <Gap h={16} />
       {!generic && (
@@ -91,15 +97,17 @@ export function OfferScreen({ id }: { id: string }) {
             {useIntranet.getState().consent !== 'yes'
               ? <PageButton arrow={false} onClick={() => { startTracking(); useIntranet.getState().setConsent('yes') }}>{t('Pornește locația', 'Turn on location')}</PageButton>
               : <PageButton onClick={go}>{t('Vezi pe hartă', 'See on the map')}</PageButton>}
-            <p className="user-body-sm mt-[14px] text-center text-muted-foreground">{useIntranet.getState().consent !== 'yes' ? t('Fără locație nu primești puncte: vizita nu poate fi confirmată.', 'Without location you get no points: the visit can’t be confirmed.') : t('Oferta generică nu dă puncte.', 'A generic offer gives no points.')}</p>
+            <p className="user-body-sm mt-[14px] text-center text-muted-foreground">{useIntranet.getState().consent !== 'yes' ? t('Fără locație nu primești puncte: vizita nu poate fi confirmată.', 'Without location you get no points: the visit can’t be confirmed.') : t('Activarea generică nu dă puncte.', 'A generic activation gives no points.')}</p>
           </>
         ) : st === 'used' ? (
           <PageButton onClick={() => { back(); useStore.getState().setTab('profile') }}>{t('Vezi punctele', 'See your points')}</PageButton>
         ) : (
-          <Btn2 disabled={st !== 'active'} onClick={go}>{here ? t('Ești aici', 'You’re here') : t('Merg acolo', 'Go there')}</Btn2>
+          here && st === 'active' ? (
+            <p role="status" className="user-body-sm flex min-h-12 items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 text-center text-foreground"><MapPin className="size-5 shrink-0 text-primary" />{t(`Ești la ${o.place.ro}. Rămâi pe aproape.`, `You’re at the ${o.place.en}. Stay close.`)}</p>
+          ) : <Btn2 disabled={st !== 'active'} onClick={go}>{t(`Arată-mi drumul la ${o.place.ro}`, `Show me the way to the ${o.place.en}`)}</Btn2>
         )}
         {note && <p className="user-body-sm mt-[14px] text-center text-muted-foreground">{note}</p>}
-        <PageLink onClick={() => { void setOffersOn(false); back() }}>{t('Oprește ofertele', 'Turn off offers')}</PageLink>
+        <PageLink onClick={() => { void setOffersOn(false); back() }}>{t('Oprește activările', 'Turn off activations')}</PageLink>
       </div>
     </Phone>
   )
