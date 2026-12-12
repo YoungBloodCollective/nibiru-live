@@ -1,3 +1,4 @@
+import { haptic } from '../native'
 import type { ReactNode } from 'react'
 import { ArrowRight, ChevronLeft, Clock, House, MapPin, User, Users, WifiOff, X } from 'lucide-react'
 import { useT } from './i18n'
@@ -62,7 +63,7 @@ export function TabBar({ active, onTab, badge }: { active: UserTab; onTab(t: Use
     <div className="absolute inset-x-0 bottom-0 z-40 border-t border-border bg-background" data-theme="dark">
       <nav aria-label={t('Principal', 'Main')} className="mx-auto flex max-w-[480px] items-start justify-between bg-background px-(--space-gutter-feed) pt-3" style={{ height: 'calc(var(--size-tabbar) + env(safe-area-inset-bottom, 0px))' }}>
         {TABS.map(([id, Icon, ro, en]) => (
-          <button key={id} type="button" onClick={() => onTab(id)} aria-label={t(ro, en)} aria-current={id === active ? 'page' : undefined} className={cx('group relative flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground', FOCUS, 'aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground')}>
+          <button key={id} type="button" onClick={() => { if (id !== active) haptic(); onTab(id) }} aria-label={t(ro, en)} aria-current={id === active ? 'page' : undefined} className={cx('group relative flex h-(--size-control) w-[41px] shrink-0 items-center justify-center gap-[11px] rounded-full text-foreground', FOCUS, 'aria-[current=page]:w-auto aria-[current=page]:bg-primary aria-[current=page]:pr-8 aria-[current=page]:pl-5 aria-[current=page]:text-primary-foreground')}>
             <Icon className="size-6 shrink-0" aria-hidden />
             <span className="user-nav hidden uppercase group-aria-[current=page]:inline">{t(ro, en)}</span>
             {!!badge?.[id] && id !== active && <span className="absolute -top-1 -right-1 flex size-[18px] items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">{badge[id]}</span>}

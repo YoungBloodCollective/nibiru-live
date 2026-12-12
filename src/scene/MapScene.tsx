@@ -120,13 +120,15 @@ function CameraRig() {
 }
 
 const NATIVE_APP = Capacitor.isNativePlatform()
+const INTRANET_UI = !new URLSearchParams(location.search).has('clasic')
 
 function Ticker() {
   const invalidate = useThree(s => s.invalidate)
   const tab = useStore(s => s.tab)
   const desk = useDesktop()
-  const fps = tab === 'map' || tab === 'program' || desk ? (NATIVE_APP ? 30 : 60) : 4
+  const fps = tab === 'map' || tab === 'program' || desk ? (NATIVE_APP ? 30 : 60) : INTRANET_UI ? 0 : 4
   useEffect(() => {
+    if (!fps) return
     let raf = 0
     let last = 0
     const loop = (t: number) => {

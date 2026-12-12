@@ -6,7 +6,8 @@ import { renameMe } from '../state/mesh'
 import { num, ro, useLang, useT } from './i18n'
 import { Avatar, Banner, CardButton, cx, FOCUS, Gap, IconBtn, INPUT, NetAlert, Phone, SettingRow, StatusBadge, Switch, initials } from './kit'
 import { useIntranet, type Visit } from './state'
-import { setIncognito, setOffersOn, useOnline } from './engine'
+import { setBgZones, setIncognito, setOffersOn, useOnline } from './engine'
+import { HAS_NATIVE } from '../native'
 import { zoneName } from './zones'
 
 function when(ts: number, t: (ro: string, en: string) => string) {
@@ -39,6 +40,14 @@ export function ProfileScreen() {
   const visits = useIntranet(s => s.visits)
   const offersOn = useIntranet(s => s.offersOn)
   const incognito = useIntranet(s => s.incognito)
+  const bgZones = useIntranet(s => s.bgZones)
+  const consent = useIntranet(s => s.consent)
+  const [bgNote, setBgNote] = useState<string | null>(null)
+  const toggleBg = async (v: boolean) => {
+    setBgNote(null)
+    const auth = await setBgZones(v)
+    if (v && auth !== 'always') setBgNote(auth === 'denied' ? t('Locația e oprită pentru Nibiru Live. O pornești din Setări, Nibiru Live, Localizare: Întotdeauna.', 'Location is off for Nibiru Live. Turn it on in Settings, Nibiru Live, Location: Always.') : t('Ca să meargă cu aplicația închisă, alege Întotdeauna. Dacă iOS nu ți-a arătat întrebarea, o găsești în Setări, Nibiru Live, Localizare.', 'To work with the app closed, choose Always. If iOS didn’t ask, find it in Settings, Nibiru Live, Location.'))
+  }
   const closed = useIntranet(s => s.bannerClosed)
   const [editing, setEditing] = useState(false)
   const [nick, setNick] = useState(profile?.nick ?? '')
@@ -83,6 +92,7 @@ export function ProfileScreen() {
         <h2 className="user-section-sm">{t('Setări', 'Settings')}</h2>
         <div className="mt-2 rounded-xl border border-border bg-card px-[14px]">
           <SettingRow title={<label htmlFor="set-oferte">{t('Oferte de la branduri', 'Offers from brands')}</label>} help={t('Notificări când ești aproape de un stand.', 'Notifications when you’re near a booth.')} control={<Switch id="set-oferte" on={offersOn} label={t('Oferte de la branduri', 'Offers from brands')} onChange={v => void setOffersOn(v)} />} />
+          {HAS_NATIVE && consent === 'yes' && offersOn && <SettingRow title={<label htmlFor="set-fundal">{t('Și cu aplicația închisă', 'Also with the app closed')}</label>} help={bgNote ?? t('Îți spunem de o ofertă când intri în zona ei, chiar dacă aplicația e închisă. Folosim doar zona, nu traseul.', 'We tell you about an offer when you enter its zone, even with the app closed. We use the zone only, not your route.')} control={<Switch id="set-fundal" on={bgZones} label={t('Și cu aplicația închisă', 'Also with the app closed')} onChange={v => void toggleBg(v)} />} />}
           <SettingRow title={<label htmlFor="set-incognito">{t('Mod incognito', 'Incognito mode')}</label>} help={t('Gașca nu te vede pe zone.', 'Your crew can’t see your zone.')} control={<Switch id="set-incognito" on={incognito} label={t('Mod incognito', 'Incognito mode')} onChange={v => void setIncognito(v)} />} />
           <SettingRow title={t('Limbă', 'Language')} control={<button type="button" onClick={() => useLang.getState().setLang(lang === 'ro' ? 'en' : 'ro')} className={cx('user-meta inline-flex items-center gap-1 rounded-sm text-muted-foreground', FOCUS)}>{t('Română', 'English')}<ChevronRight className="size-4" /></button>} />
         </div>

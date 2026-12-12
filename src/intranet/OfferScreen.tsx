@@ -1,3 +1,4 @@
+import { haptic } from '../native'
 import { ArrowRight, Clock, MapPin, Star } from 'lucide-react'
 import { useStore } from '../state/store'
 import { startTracking, moveMeTo } from '../state/location'
@@ -33,6 +34,7 @@ export function OfferScreen({ id }: { id: string }) {
     : st === 'budget' ? t(`${o.brand} a dat toate stelele pentru oferta asta.`, `${o.brand} has given out all the stars for this offer.`)
     : st === 'used' ? t('Ai primit stelele. O ofertă se folosește o singură dată.', 'You got the stars. An offer can be used once.') : null
   const go = () => {
+    haptic('medium')
     const st2 = useStore.getState()
     if (place && !st2.me.real) moveMeTo(place.center)
     else if (place) st2.fly(place.center, 260)

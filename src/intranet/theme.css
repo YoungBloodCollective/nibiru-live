@@ -225,3 +225,5 @@
 .admin-code { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; }
 
 .app.intranet { --nav-h: var(--size-tabbar, 89px); }
+.app.intranet { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.app.intranet :is(input, textarea, [contenteditable], [data-selectable]) { -webkit-user-select: text; user-select: text; }

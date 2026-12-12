@@ -3,7 +3,10 @@ import { useStore } from '../state/store'
 import { useSquad } from '../state/squad'
 import { ageBand, offerExpired, type Evt, type Offer } from './protocol'
 import { useIntranet } from './state'
-import { atPlace, nextZones, PLACES, zoneOf } from './zones'
+import { atPlace, nextZones, PLACES, ZONES, zoneOf, type ZoneId } from './zones'
+import { toLatLon } from '../geo/geo'
+import { haptic, HAS_NATIVE, Native, type ZoneAuth } from '../native'
+import { tNow } from './i18n'
 
 const SID = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('')
 let started = false
@@ -72,12 +75,71 @@ function tick() {
     if (dwell < o.minutes * 60) continue
     st.addVisit({ offerId: o.id, brand: o.brand, title: o.title, place: o.place, zone: o.zone, at: Date.now(), minutes: o.minutes, stars: o.stars, pending: !isOnline(meshLinkCount()) })
     useStore.getState().showToast(`+${o.stars} ${useLangWord()} · ${o.brand}`)
+    haptic('success')
     void evt({ t: 'visit', offer: o.id, min: o.minutes, sid: SID }, `${o.id}:visit`)
   }
 }
 
 function useLangWord() {
   return localStorage.getItem('nibiru-live:lang')?.includes('"en"') ? 'stars' : 'stele'
+}
+
+export function onReturn() {
+  const st = useIntranet.getState()
+  if (isOnline(meshLinkCount())) st.flushPending()
+  presence()
+  void drainNative()
+}
+
+function nativeOffers() {
+  const st = useIntranet.getState()
+  if (st.consent !== 'yes' || !st.offersOn || !st.bgZones) return [] as { id: string; zone: string; until: number; title: string; body: string }[]
+  const now = Date.now()
+  return Object.values(st.offers)
+    .filter(o => !isGeneric(o) && o.status === 'active' && !offerExpired(o, now) && !st.visits.some(v => v.offerId === o.id))
+    .filter(o => (o.sex === 'all' || o.sex === st.demo.sex) && (!o.ages.length || o.ages.includes(ageBand(st.demo.age))))
+    .map(o => ({ id: o.id, zone: o.zone, until: o.until, title: `${o.brand}: ${o.title}`, body: tNow(`Ești lângă ${o.place.ro}. Primești ${o.stars} de stele dacă stai ${o.minutes} minute.`, `You’re near ${o.place.en}. Stay ${o.minutes} minutes and get ${o.stars} stars.`) }))
+}
+
+let lastSync = ''
+function syncNative() {
+  if (!HAS_NATIVE) return
+  const offers = nativeOffers()
+  const key = JSON.stringify(offers)
+  if (key === lastSync) return
+  lastSync = key
+  void Native.setOffers({ offers }).catch(() => undefined)
+}
+
+async function drainNative() {
+  if (!HAS_NATIVE) return
+  const { events, open } = await Native.drain().catch(() => ({ events: [], open: undefined }))
+  const st = useIntranet.getState()
+  if (st.consent === 'yes') {
+    for (const e of events) {
+      if (e.kind !== 'enter' || !ZONES.some(z => z.id === e.zone)) continue
+      st.seeZone(e.zone as ZoneId)
+      void publishPublic('evt', { t: 'here', zone: e.zone as ZoneId, sid: SID, sx: st.demo.sex, ab: ageBand(st.demo.age) } satisfies Evt, Math.min(Date.now(), e.at))
+    }
+  }
+  if (open && st.offers[open]) { useStore.getState().setTab('home'); st.openOffer(open) }
+}
+
+export async function setBgZones(on: boolean): Promise<ZoneAuth | null> {
+  if (!HAS_NATIVE) return null
+  if (!on) {
+    useIntranet.getState().setBgZones(false)
+    await Native.zonesDisable().catch(() => undefined)
+    syncNative()
+    return null
+  }
+  const zones = ZONES.map(z => { const ll = toLatLon(z.at); return { id: z.id, lat: ll.lat, lon: ll.lon, r: 100 } })
+  const { auth } = await Native.zonesEnable({ zones })
+  useIntranet.getState().setBgZones(auth === 'always')
+  if (auth !== 'always') await Native.zonesDisable().catch(() => undefined)
+  syncNative()
+  if (auth === 'always') haptic('success')
+  return auth
 }
 
 function presence() {
@@ -99,6 +161,17 @@ export async function startIntranet() {
   window.setInterval(presence, 20_000)
   window.setTimeout(presence, 3000)
   useIntranet.subscribe((st, prev) => { if (st.consent === 'yes' && prev.consent !== 'yes') window.setTimeout(presence, 1500) })
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') window.setTimeout(onReturn, 2500) })
+  if (HAS_NATIVE) {
+    useIntranet.subscribe(st => {
+      if (st.bgZones && (st.consent !== 'yes' || !st.offersOn)) void setBgZones(false)
+      syncNative()
+    })
+    syncNative()
+    window.setTimeout(() => void drainNative(), 3000)
+    void Native.addListener('open', () => void drainNative())
+    void Native.zonesStatus().then(s => { if (useIntranet.getState().bgZones && (!s.on || s.auth !== 'always')) useIntranet.getState().setBgZones(false) }).catch(() => undefined)
+  }
 }
 
 export async function setOffersOn(on: boolean) {

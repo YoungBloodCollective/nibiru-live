@@ -23,10 +23,10 @@ export function onPublic(h: PublicHandler) {
   return () => { publicHandlers.delete(h) }
 }
 
-export async function publishPublic(k: Kind, body: unknown) {
+export async function publishPublic(k: Kind, body: unknown, ts?: number) {
   if (!node) return null
   const anon = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('')
-  return node.publish(k, body, { public: true, anonId: `anon-${anon}` })
+  return node.publish(k, body, { public: true, anonId: `anon-${anon}`, ts })
 }
 
 export function renameMe(nick: string) {
@@ -87,6 +87,11 @@ export async function startMesh() {
   if (useSquad.getState().simFriends) await setSimFriends(true)
   useStore.subscribe((s, prev) => { if (s.me.pos !== prev.me.pos) void beacon(false) })
   window.setInterval(() => void beacon(false), 1000)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return
+    last = { at: 0, pos: null, v: [0, 0] }
+    void beacon(true)
+  })
 }
 
 export async function addMeshTransport(t: import('../mesh/types').Transport) {

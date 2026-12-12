@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { useStore } from './state/store'
 import { TopBar } from './ui/TopBar'
@@ -42,6 +42,13 @@ export function App() {
   const desk = useDesktop() && !INTRANET
   const side = !desk || !selected
   useBus()
+  const [mapOn, setMapOn] = useState(!INTRANET || tab === 'map')
+  useEffect(() => {
+    if (mapOn) return
+    if (tab === 'map') return setMapOn(true)
+    const t = window.setTimeout(() => setMapOn(true), 2500)
+    return () => window.clearTimeout(t)
+  }, [tab, mapOn])
   useEffect(() => {
     useStore.getState().track('map_open')
     void startMesh()
@@ -51,7 +58,7 @@ export function App() {
   return (
     <div className={`app ${desk && !INTRANET ? 'desk' : ''} ${INTRANET ? 'intranet' : ''} ${POSTER !== null ? 'poster' : ''}`}>
       <div className="stage">
-        {HAS_GL ? (
+        {!mapOn ? null : HAS_GL ? (
           <MapFallback.Boundary>
             <Suspense fallback={<div className="loading">Se încarcă harta…</div>}>
               <MapScene />

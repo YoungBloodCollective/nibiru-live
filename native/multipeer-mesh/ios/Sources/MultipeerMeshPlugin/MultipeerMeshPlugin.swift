@@ -26,11 +26,45 @@ public class MultipeerMeshPlugin: CAPPlugin, CAPBridgedPlugin, MCSessionDelegate
     private var pendingSince: [MCPeerID: Date] = [:]
     private var watchdog: Timer?
     private var lan: LanLink?
+    private var nick = "Nibiru"
+    private var awayAt: Date?
+
+    public override func load() {
+        let nc = NotificationCenter.default
+        nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in self?.awayAt = Date() }
+        nc.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in self?.wake() }
+    }
+
+    private func wake() {
+        let away = awayAt.map { Date().timeIntervalSince($0) } ?? 0
+        awayAt = nil
+        guard session != nil, away > 8 else { return }
+        advertiser?.stopAdvertisingPeer()
+        browser?.stopBrowsingForPeers()
+        discovered.removeAll()
+        pendingSince.removeAll()
+        advertiser?.startAdvertisingPeer()
+        browser?.startBrowsingForPeers()
+        if let old = lan {
+            for id in old.conns.keys where !connected.values.contains(id) { notifyListeners("peerDisconnected", data: ["id": id]) }
+            old.stop()
+            let fresh = LanLink(myId: myId, nick: nick)
+            fresh.onUp = old.onUp
+            fresh.onDown = old.onDown
+            fresh.onData = old.onData
+            fresh.onError = old.onError
+            lan = fresh
+            fresh.start()
+        }
+        UIApplication.shared.isIdleTimerDisabled = true
+        emitPaths()
+    }
 
     @objc func start(_ call: CAPPluginCall) {
         let nick = String((call.getString("name") ?? "Nibiru").prefix(24))
         DispatchQueue.main.async {
             self.teardown()
+            self.nick = nick
             self.myId = String(UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(12)).lowercased()
             let me = MCPeerID(displayName: Self.displayName(id: self.myId, nick: nick))
             let session = MCSession(peer: me, securityIdentity: nil, encryptionPreference: .required)

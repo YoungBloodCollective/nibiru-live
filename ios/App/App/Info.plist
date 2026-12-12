@@ -34,6 +34,8 @@
 	<string>Nibiru Live folosește camera doar ca să citească codul QR al găștii.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Nibiru Live se conectează direct la telefoanele gășcii din apropiere, fără internet.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Cu acordul tău, Nibiru Live observă doar în ce zonă a festivalului intri, ca să-ți spună de o ofertă de lângă tine chiar dacă aplicația e închisă. Poți opri asta oricând din Profil.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Nibiru Live îți arată locul pe harta festivalului și îl trimite doar gășcii tale.</string>
 	<key>NSMicrophoneUsageDescription</key>

@@ -11,6 +11,7 @@ interface IntranetState {
   consent: 'yes' | 'no' | null
   offersOn: boolean
   incognito: boolean
+  bgZones: boolean
   stars: number
   visits: Visit[]
   offers: Record<string, Offer>
@@ -26,6 +27,7 @@ interface IntranetState {
   setConsent(c: 'yes' | 'no'): void
   setOffersOn(v: boolean): void
   setIncognito(v: boolean): void
+  setBgZones(v: boolean): void
   upsertOffer(o: Offer): boolean
   addDwell(id: string, sec: number): number
   addVisit(v: Visit): void
@@ -47,6 +49,7 @@ export const useIntranet = create<IntranetState>()(
       consent: null,
       offersOn: true,
       incognito: false,
+      bgZones: false,
       stars: 0,
       visits: [],
       offers: {},
@@ -62,6 +65,7 @@ export const useIntranet = create<IntranetState>()(
       setConsent: consent => set({ consent }),
       setOffersOn: offersOn => set({ offersOn }),
       setIncognito: incognito => set({ incognito }),
+      setBgZones: bgZones => set({ bgZones }),
       upsertOffer: o => {
         const cur = get().offers[o.id]
         if (cur && cur.rev >= o.rev) return false
@@ -84,7 +88,7 @@ export const useIntranet = create<IntranetState>()(
     }),
     {
       name: `nibiru-live:intranet${PROFIL ? `:${PROFIL}` : ''}`,
-      partialize: s => ({ consent: s.consent, offersOn: s.offersOn, incognito: s.incognito, stars: s.stars, visits: s.visits, offers: s.offers, dwell: s.dwell, sent: s.sent, seenZones: s.seenZones, demo: s.demo, bannerClosed: s.bannerClosed }),
+      partialize: s => ({ consent: s.consent, offersOn: s.offersOn, incognito: s.incognito, bgZones: s.bgZones, stars: s.stars, visits: s.visits, offers: s.offers, dwell: s.dwell, sent: s.sent, seenZones: s.seenZones, demo: s.demo, bannerClosed: s.bannerClosed }),
     },
   ),
 )

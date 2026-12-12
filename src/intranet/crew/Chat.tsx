@@ -30,7 +30,7 @@ function VoiceBody({ id, voice }: { id: string; voice: Voice }) {
 }
 
 function Body({ m }: { m: ChatMsg }) {
-  return m.voice ? <VoiceBody id={m.id} voice={m.voice} /> : <p className="user-body-sm break-words">{m.text}</p>
+  return m.voice ? <VoiceBody id={m.id} voice={m.voice} /> : <p data-selectable className="user-body-sm break-words">{m.text}</p>
 }
 
 function Incoming({ m, direct }: { m: ChatMsg; direct: boolean }) {
