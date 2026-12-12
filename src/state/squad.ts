@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { XZ } from '../geo/geo'
+import { IS_ADMIN } from '../admin/host'
 import type { Voice } from '../mesh/types'
 
 export interface Friend { id: string; nick: string; color: string; pos: XZ; acc: number; ts: number; hops: number; via?: string; vel?: XZ; rx?: number; hidden?: boolean }
@@ -8,7 +9,7 @@ export interface ChatMsg { id: string; from: string; nick: string; color: string
 export interface Link { transport: string; id: string; name: string }
 
 const Q = new URLSearchParams(location.search)
-const PROFIL = Q.has('admin') ? 'admin' : Q.get('profil')?.replace(/[^a-z0-9-]/gi, '').slice(0, 20) ?? ''
+const PROFIL = IS_ADMIN ? 'admin' : Q.get('profil')?.replace(/[^a-z0-9-]/gi, '').slice(0, 20) ?? ''
 
 export const COLORS = ['#7dff4f', '#2ff3ff', '#ffb547', '#ff6fbf', '#b44de6', '#ffffff']
 

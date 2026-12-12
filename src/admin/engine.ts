@@ -4,6 +4,7 @@ import { WsTransport } from '../mesh/transports/ws'
 import { DEMO_SPEED, PRIVACY_MIN, type Audience, type Evt, type Offer, type Sex } from '../intranet/protocol'
 import { nextZones, PLACES } from '../intranet/zones'
 import { ACTIVATION_BUDGET, HOME_ZONE, presentAt, useAdmin, useLive, type AdminOffer } from './store'
+import { RELAY_URL } from './host'
 import { offerSimConversions, offerSimVisits, seedOf, share, simFestival, simNextZone, simZone } from './sim'
 
 const MIN = 60_000
@@ -16,7 +17,7 @@ export async function startAdmin() {
   onPublic((env, body) => { if (env.k === 'evt') onEvt(body as Evt) })
   await startMesh()
   const n = meshNode()
-  if (n) await addMeshTransport(new WsTransport(`ws://${location.hostname || 'localhost'}:7790`, n))
+  if (n) await addMeshTransport(new WsTransport(RELAY_URL, n))
   useSquad.subscribe(s => useLive.getState().setRelay(s.transports.ws?.state === 'on'))
   for (const a of useAdmin.getState().offers) if (offerPhase(a, Date.now()) !== 'ended' && a.offer.status === 'active') void publishPublic('offer', a.offer)
   window.setInterval(tick, 2000)
