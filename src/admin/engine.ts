@@ -13,7 +13,7 @@ export async function startAdmin() {
   if (started) return
   started = true
   useAdmin.getState().rollDay()
-  onPublic((env, body) => { if (env.k === 'evt') onEvt(body as Evt) })
+  onPublic((env, body) => { if (env.k === 'evt') onEvt(body as Evt, env.ts) })
   await startMesh()
   const n = meshNode()
   if (n) await addMeshTransport(new WsTransport(RELAY_URL, n))
@@ -22,11 +22,11 @@ export async function startAdmin() {
   window.setInterval(tick, 2000)
 }
 
-function onEvt(e: Evt) {
+function onEvt(e: Evt, ts?: number) {
   if (!e || typeof e.t !== 'string') return
   const live = useLive.getState()
   live.touch()
-  const now = Date.now()
+  const now = Math.min(Date.now(), Math.max(Date.now() - 65 * 60_000, typeof ts === 'number' && Number.isFinite(ts) ? ts : Date.now()))
   if (e.t === 'here') {
     if (typeof e.sid === 'string') live.addPing({ sid: e.sid.slice(0, 32), zone: e.zone ?? null, at: now, sx: e.sx === 'f' || e.sx === 'm' ? e.sx : undefined, ab: typeof e.ab === 'number' ? e.ab : undefined })
     return

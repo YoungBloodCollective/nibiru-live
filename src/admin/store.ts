@@ -89,7 +89,7 @@ export const useLive = create<LiveState>()((set, get) => ({
 
 export function peopleAt(pings: Ping[], at: number, zones: ZoneId[] | 'any' = [HOME_ZONE], window = 60_000) {
   const last = new Map<string, Ping>()
-  for (const p of pings) if (p.at <= at && p.at > at - window && (zones === 'any' || (p.zone !== null && zones.includes(p.zone)))) last.set(p.sid, p)
+  for (const p of pings) if (p.at <= at && p.at > at - window && (zones === 'any' || (p.zone !== null && zones.includes(p.zone))) && (last.get(p.sid)?.at ?? 0) <= p.at) last.set(p.sid, p)
   return [...last.values()]
 }
 

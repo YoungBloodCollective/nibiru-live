@@ -19,7 +19,8 @@
     "screens": "node scripts/screens.mjs",
     "ios:install": "scripts/ios-install.sh",
     "ios:testflight": "scripts/ios-testflight.sh",
-    "relay": "scripts/relay.sh"
+    "relay": "scripts/relay.sh",
+    "sim": "node scripts/sim-crowd.mjs"
   },
   "dependencies": {
     "@capacitor/core": "^9.2.0",

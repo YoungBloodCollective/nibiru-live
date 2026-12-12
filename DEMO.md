@@ -149,6 +149,8 @@ Aplicația pornește acum pe noul aspect: patru file jos (Acasă, Gașcă, Hart�
 
 **Ce e real:** toate cifrele din admin vin de la telefoane: câți sunt în zonă, sex și vârstă, cine a primit oferta, cine a venit. Nu mai e nimic simulat. Sub 5 oameni adminul arată „—”; pentru demo-ul cu 3 telefoane deschideți adminul cu `?prag=1` (de exemplu `https://nibiru-admin.ybctech.ro/?prag=1`). Conversiile (plata cu brățara) nu există încă, așa că adminul nu le mai arată.
 
+**Mulțime simulată, separat de admin:** cu releul pornit, `npm run sim` pornește 180 de telefoane false care vorbesc exact protocolul telefoanelor adevărate: prezență pe zone cu sex și vârstă la 20 s, „primită” când vine o ofertă, iar o parte pornesc spre teren și trimit vizita după minutele cerute. Trimite și ultima oră de prezență, ca graficul din Live să fie plin. Deschide adminul înainte; dacă l-ai deschis după, apasă Enter în terminalul simulatorului și retrimite ora. Opțiuni: `--oameni=300`, `--releu=192.168.1.20`, `--fara-istoric`. Adminul nu știe că sunt simulate; oprești cu Ctrl+C.
+
 **Ce rămâne de demo:** sexul și vârsta fiecărui telefon sunt alese la întâmplare la prima pornire. Când telefonul nu e chiar în festival, poziția pornește de la intrare și „Merg acolo” îl mută la teren, ca demo-ul să meargă din sală.
 
 ## Dacă ceva nu merge
