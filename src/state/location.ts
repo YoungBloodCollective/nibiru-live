@@ -1,3 +1,4 @@
+import { GEO, geoGranted } from '../native'
 import { inVenue, toLocal, type XZ } from '../geo/geo'
 import { useStore } from './store'
 
@@ -14,9 +15,10 @@ let anchor: { gps: XZ; map: XZ } | null = null
 let filter: { ax: [Axis, Axis]; t: number; strikes: number } | null = null
 
 function current(): Promise<GeolocationPosition | null> {
-  if (!('geolocation' in navigator)) return Promise.resolve(null)
+  const geo = GEO
+  if (!geo) return Promise.resolve(null)
   return new Promise(resolve => {
-    navigator.geolocation.getCurrentPosition(p => resolve(p), () => resolve(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 })
+    geo.getCurrentPosition(p => resolve(p), () => resolve(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 })
   })
 }
 
@@ -95,14 +97,13 @@ function onFix(p: GeolocationPosition) {
 }
 
 export function startTracking() {
-  if (watchId !== null || !('geolocation' in navigator)) return
-  watchId = navigator.geolocation.watchPosition(onFix, () => undefined, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 })
+  if (watchId !== null || !GEO) return
+  watchId = GEO.watchPosition(onFix, () => undefined, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 })
 }
 
 export async function resumeTrackingIfAllowed() {
   try {
-    const st = await navigator.permissions?.query({ name: 'geolocation' as PermissionName })
-    if (st?.state === 'granted') startTracking()
+    if (await geoGranted()) startTracking()
   } catch {
     return
   }

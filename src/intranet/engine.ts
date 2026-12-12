@@ -6,7 +6,7 @@ import { useIntranet } from './state'
 import { atPlace, nextZones, PLACES, ZONES, zoneOf, type ZoneId } from './zones'
 import { toLatLon } from '../geo/geo'
 import { haptic, HAS_NATIVE, Native, type ZoneAuth } from '../native'
-import { tNow } from './i18n'
+import { ro, tNow } from './i18n'
 
 const SID = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('')
 let started = false
@@ -35,8 +35,8 @@ export function offerState(o: Offer, now = Date.now()): OfferState {
   const st = useIntranet.getState()
   if (st.visits.some(v => v.offerId === o.id)) return 'used'
   if (!st.offersOn) return 'off'
-  if (isGeneric(o)) return 'generic'
   if (offerExpired(o, now) || o.status === 'stopped') return 'expired'
+  if (isGeneric(o)) return 'generic'
   if (o.status === 'budget') return 'budget'
   return 'active'
 }
@@ -54,6 +54,7 @@ async function evt(e: Evt, once?: string) {
 
 function onOffer(o: Offer) {
   if (!o || typeof o.id !== 'string' || typeof o.stars !== 'number') return
+  if (offerExpired(o) && !useIntranet.getState().offers[o.id]) return
   const fresh = useIntranet.getState().upsertOffer(o)
   if (!fresh || !eligible(o) || !useIntranet.getState().offersOn) return
   void evt({ t: 'received', offer: o.id }, `${o.id}:received`)
@@ -98,7 +99,7 @@ function nativeOffers() {
   return Object.values(st.offers)
     .filter(o => !isGeneric(o) && o.status === 'active' && !offerExpired(o, now) && !st.visits.some(v => v.offerId === o.id))
     .filter(o => (o.sex === 'all' || o.sex === st.demo.sex) && (!o.ages.length || o.ages.includes(ageBand(st.demo.age))))
-    .map(o => ({ id: o.id, zone: o.zone, until: o.until, title: `${o.brand}: ${o.title}`, body: tNow(`Ești lângă ${o.place.ro}. Primești ${o.stars} de stele dacă stai ${o.minutes} minute.`, `You’re near ${o.place.en}. Stay ${o.minutes} minutes and get ${o.stars} stars.`) }))
+    .map(o => ({ id: o.id, zone: o.zone, until: o.until, title: `${o.brand}: ${o.title}`, body: tNow(`Ești lângă ${o.place.ro}. Primești ${ro(o.stars, 'stea', 'stele')} dacă stai ${ro(o.minutes, 'minut', 'minute')}.`, `You’re near ${o.place.en}. Stay ${o.minutes} minutes and get ${o.stars} stars.`) }))
 }
 
 let lastSync = ''
@@ -145,7 +146,8 @@ export async function setBgZones(on: boolean): Promise<ZoneAuth | null> {
 function presence() {
   const st = useIntranet.getState()
   if (st.consent !== 'yes') return
-  const z = zoneOf(useStore.getState().me.pos)
+  const me = useStore.getState().me
+  const z = me.real ? zoneOf(me.pos) : null
   void publishPublic('evt', { t: 'here', zone: z, sid: SID, sx: st.demo.sex, ab: ageBand(st.demo.age) } satisfies Evt)
 }
 

@@ -9,6 +9,23 @@ public final class ZoneWatch: NSObject, CLLocationManagerDelegate, UNUserNotific
     private let manager = CLLocationManager()
     private var state: [String: Any] = [:]
     private var authWaiters: [(String) -> Void] = []
+    private var watchTask: Task<Void, Never>?
+    private static let monitorName = "NibiruZones"
+    private var monitorRef: Any?
+    private var sessionRef: Any?
+    private var creating: Task<Any, Never>?
+
+    @available(iOS 17.0, *)
+    @MainActor private func sharedMonitor() async -> CLMonitor {
+        if let m = monitorRef as? CLMonitor { return m }
+        if let c = creating { return await c.value as! CLMonitor }
+        let c = Task { @MainActor () -> Any in await CLMonitor(Self.monitorName) }
+        creating = c
+        let m = await c.value as! CLMonitor
+        monitorRef = m
+        creating = nil
+        return m
+    }
     weak var plugin: NibiruNativePlugin?
 
     private override init() {
@@ -20,6 +37,9 @@ public final class ZoneWatch: NSObject, CLLocationManagerDelegate, UNUserNotific
     public func boot() {
         UNUserNotificationCenter.current().delegate = self
         if !enabled { for r in manager.monitoredRegions { manager.stopMonitoring(for: r) } }
+        else if manager.authorizationStatus == .authorizedAlways {
+            if #available(iOS 17.0, *) { watch(reset: false) } else if manager.monitoredRegions.isEmpty { monitor() }
+        }
     }
 
     var enabled: Bool { state["on"] as? Bool ?? false }
@@ -48,6 +68,52 @@ public final class ZoneWatch: NSObject, CLLocationManagerDelegate, UNUserNotific
         state = [:]
         save()
         for r in manager.monitoredRegions { manager.stopMonitoring(for: r) }
+        watchTask?.cancel()
+        watchTask = nil
+        sessionRef = nil
+        if #available(iOS 17.0, *) {
+            Task { @MainActor in
+                let m = await self.sharedMonitor()
+                for id in await m.identifiers { await m.remove(id) }
+            }
+        }
+    }
+
+    @available(iOS 17.0, *)
+    private func watch(reset: Bool) {
+        let zones = state["zones"] as? [[String: Any]] ?? []
+        if #available(iOS 18.0, *), sessionRef == nil { sessionRef = CLServiceSession(authorization: .always) }
+        Task { @MainActor [weak self] in
+            guard let self = self else { return }
+            let m = await self.sharedMonitor()
+            let existing = await m.identifiers
+            if reset || existing.isEmpty {
+                for id in existing { await m.remove(id) }
+                for z in zones {
+                    guard let id = z["id"] as? String, let lat = z["lat"] as? Double, let lon = z["lon"] as? Double else { continue }
+                    let cond = CLMonitor.CircularGeographicCondition(center: CLLocationCoordinate2D(latitude: lat, longitude: lon), radius: max(z["r"] as? Double ?? 120, 100))
+                    await m.add(cond, identifier: id, assuming: .unsatisfied)
+                }
+            }
+            self.listen(m)
+        }
+    }
+
+    @available(iOS 17.0, *)
+    @MainActor private func listen(_ m: CLMonitor) {
+        guard watchTask == nil else { return }
+        watchTask = Task { @MainActor [weak self] in
+            do {
+                for try await e in await m.events {
+                    switch e.state {
+                    case .satisfied: self?.record(e.identifier, "enter", at: e.date)
+                    case .unsatisfied: self?.record(e.identifier, "exit", at: e.date)
+                    default: break
+                    }
+                }
+            } catch {}
+            self?.watchTask = nil
+        }
     }
 
     func setOffers(_ offers: [[String: Any]]) {
@@ -67,6 +133,8 @@ public final class ZoneWatch: NSObject, CLLocationManagerDelegate, UNUserNotific
     }
 
     private func monitor() {
+        guard enabled else { return }
+        if #available(iOS 17.0, *) { watch(reset: true); return }
         guard enabled, CLLocationManager.isMonitoringAvailable(for: CLCircularRegion.self) else { return }
         for r in manager.monitoredRegions { manager.stopMonitoring(for: r) }
         for z in state["zones"] as? [[String: Any]] ?? [] {
@@ -90,12 +158,12 @@ public final class ZoneWatch: NSObject, CLLocationManagerDelegate, UNUserNotific
         if manager.authorizationStatus != .notDetermined { finishAuth() }
     }
 
-    public func locationManager(_ manager: CLLocationManager, didEnterRegion region: CLRegion) { record(region.identifier, "enter") }
-    public func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) { record(region.identifier, "exit") }
+    public func locationManager(_ manager: CLLocationManager, didEnterRegion region: CLRegion) { record(region.identifier, "enter", at: Date()) }
+    public func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) { record(region.identifier, "exit", at: Date()) }
 
-    private func record(_ zone: String, _ kind: String) {
+    private func record(_ zone: String, _ kind: String, at date: Date) {
         guard enabled else { return }
-        let at = Date().timeIntervalSince1970 * 1000
+        let at = date.timeIntervalSince1970 * 1000
         var events = state["events"] as? [[String: Any]] ?? []
         events.append(["zone": zone, "kind": kind, "at": at])
         state["events"] = Array(events.suffix(200))
@@ -153,6 +221,78 @@ public final class ZoneWatch: NSObject, CLLocationManagerDelegate, UNUserNotific
     }
 }
 
+final class PositionWatch: NSObject, CLLocationManagerDelegate {
+    static let shared = PositionWatch()
+    private let manager = CLLocationManager()
+    private var once: [CAPPluginCall] = []
+    private var watching = false
+    weak var plugin: NibiruNativePlugin?
+
+    private override init() {
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.activityType = .fitness
+    }
+
+    private var denied: Bool { [.denied, .restricted].contains(manager.authorizationStatus) }
+
+    func start() {
+        watching = true
+        if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
+        manager.startUpdatingLocation()
+    }
+
+    func stop() {
+        watching = false
+        manager.stopUpdatingLocation()
+    }
+
+    func current(_ call: CAPPluginCall) {
+        if denied { call.reject("denied", "1"); return }
+        once.append(call)
+        if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() } else { manager.requestLocation() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in
+            guard let self = self, let i = self.once.firstIndex(where: { $0 === call }) else { return }
+            self.once.remove(at: i)
+            call.reject("timeout", "3")
+        }
+    }
+
+    static func json(_ l: CLLocation) -> [String: Any] {
+        ["lat": l.coordinate.latitude, "lon": l.coordinate.longitude, "acc": l.horizontalAccuracy, "ts": l.timestamp.timeIntervalSince1970 * 1000]
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        if denied {
+            let calls = once
+            once = []
+            for c in calls { c.reject("denied", "1") }
+            plugin?.emit("geoError", ["code": 1])
+            return
+        }
+        guard manager.authorizationStatus != .notDetermined else { return }
+        if !once.isEmpty { manager.requestLocation() }
+        if watching { manager.startUpdatingLocation() }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let l = locations.last, l.horizontalAccuracy >= 0 else { return }
+        let data = Self.json(l)
+        let calls = once
+        once = []
+        for c in calls { c.resolve(data) }
+        if watching { plugin?.emit("position", data) }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        if (error as? CLError)?.code == .locationUnknown { return }
+        let calls = once
+        once = []
+        for c in calls { c.reject(error.localizedDescription, "2") }
+    }
+}
+
 @objc(NibiruNativePlugin)
 public class NibiruNativePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "NibiruNativePlugin"
@@ -163,12 +303,16 @@ public class NibiruNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "zonesEnable", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "zonesDisable", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setOffers", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "drain", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "drain", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "geoStart", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "geoStop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "geoCurrent", returnType: CAPPluginReturnPromise)
     ]
 
     public override func load() {
         DispatchQueue.main.async {
             ZoneWatch.shared.plugin = self
+            PositionWatch.shared.plugin = self
             ZoneWatch.shared.boot()
         }
     }
@@ -209,6 +353,18 @@ public class NibiruNativePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func setOffers(_ call: CAPPluginCall) {
         let offers = call.getArray("offers", [String: Any].self) ?? []
         DispatchQueue.main.async { ZoneWatch.shared.setOffers(offers); call.resolve() }
+    }
+
+    @objc func geoStart(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { PositionWatch.shared.start(); call.resolve() }
+    }
+
+    @objc func geoStop(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { PositionWatch.shared.stop(); call.resolve() }
+    }
+
+    @objc func geoCurrent(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { PositionWatch.shared.current(call) }
     }
 
     @objc func drain(_ call: CAPPluginCall) {
