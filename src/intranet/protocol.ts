@@ -30,7 +30,6 @@ export interface Offer {
   spend?: number[]
   time?: number[]
   other?: Other
-  adult?: boolean
   status: 'active' | 'budget' | 'stopped' | 'deleted'
   speed: number
   rev: number
@@ -54,7 +53,7 @@ export interface Evt {
 
 export interface Profile { zone: ZoneId | null; sx?: 'f' | 'm'; ab?: number; db?: number | null; sb?: number; tb?: number; ov?: string[] }
 
-export interface Target { audience: Audience; zone: ZoneId; radius?: number; sex: Sex; ages: number[]; spend?: number[]; time?: number[]; other?: Other; adult?: boolean; brand: string }
+export interface Target { audience: Audience; zone: ZoneId; radius?: number; sex: Sex; ages: number[]; spend?: number[]; time?: number[]; other?: Other; brand: string }
 
 export function inPool(p: Profile, t: Pick<Target, 'audience' | 'zone' | 'radius'>) {
   if (t.audience === 'all') return true
@@ -64,7 +63,6 @@ export function inPool(p: Profile, t: Pick<Target, 'audience' | 'zone' | 'radius
 
 export function matchesTarget(p: Profile, t: Target) {
   if (!inPool(p, t)) return false
-  if (t.adult && !(p.ab !== undefined && p.ab > 0)) return false
   if (t.sex !== 'all' && p.sx !== t.sex) return false
   if (t.ages.length && t.ages.length < AGE_BANDS.length && (p.ab === undefined || !t.ages.includes(p.ab))) return false
   if (t.spend?.length && t.spend.length < SPEND_BANDS.length && (p.sb === undefined || !t.spend.includes(p.sb))) return false

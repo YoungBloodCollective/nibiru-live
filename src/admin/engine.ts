@@ -190,11 +190,10 @@ export interface Draft {
   spend: number[]
   time: number[]
   other: Other
-  adult?: boolean
 }
 
-export function targetOf(d: Pick<Draft, 'audience' | 'radius' | 'sex' | 'ages' | 'spend' | 'time' | 'other' | 'adult'>): Target {
-  return { audience: d.audience, zone: HOME_ZONE, radius: d.audience === 'radius' ? d.radius : undefined, sex: d.sex, ages: d.ages, spend: d.spend, time: d.time, other: d.other, adult: d.adult || undefined, brand: BRAND }
+export function targetOf(d: Pick<Draft, 'audience' | 'radius' | 'sex' | 'ages' | 'spend' | 'time' | 'other'>): Target {
+  return { audience: d.audience, zone: HOME_ZONE, radius: d.audience === 'radius' ? d.radius : undefined, sex: d.sex, ages: d.ages, spend: d.spend, time: d.time, other: d.other, brand: BRAND }
 }
 
 export function untilOf(d: Duration, now: number) {
@@ -226,7 +225,6 @@ export async function sendActivation(d: Draft) {
     spend: [...d.spend].sort((a, b) => a - b),
     time: [...d.time].sort((a, b) => a - b),
     other: d.other,
-    adult: d.adult || undefined,
     status: 'active',
     speed: DEMO_SPEED,
     rev: 1,

@@ -138,7 +138,7 @@ Aplicația pornește acum pe noul aspect: patru file jos (Acasă, Gașcă, Hart�
 - Pe laptop: `npm run dev`, apoi `npm run relay` în alt terminal. Deschide `http://localhost:5173/?admin`. Pagina se leagă singură de releu (`ws://localhost:7790`), iar releul o leagă de telefoane prin WiFi.
 - Pe telefoane: aplicația din TestFlight, toate pe aceeași rețea WiFi cu laptopul. În Gașcă: „Pornește locația”, apoi gașca nouă (QR) sau codul.
 - Fără telefoane: deschide în același browser `/?admin` și `/?profil=ana` în două taburi. Se văd între ele.
-- Vârsta din profilul demo e aleasă la întâmplare între 18 și 31 de ani. Cu `?varsta=16` telefonul intră în grupa 14–17. Activările marcate în admin „Produs doar pentru adulți” nu ajung la el.
+- Vârsta din profilul demo e aleasă la întâmplare între 18 și 31 de ani. Cu `?varsta=16` telefonul intră în grupa 14–17.
 
 **Pe scenă:**
 1. Adminul, „Activare”, „Creează activare nouă”: „Meci de padel cu BT”, 50 de puncte, 20 de minute minime, zona mea, „Lansează activarea”, apoi „Lansează acum”. Pagina devine dashboard-ul live: câți sunt la 20 m de stand, câți au primit notificarea, câți au venit. Live Dashboard arată radarul din jurul standului.
