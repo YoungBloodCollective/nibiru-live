@@ -1,9 +1,8 @@
-import type { ReactNode } from 'react'
-import { CirclePause, CornerDownRight, Plus } from 'lucide-react'
+import { CirclePause, CornerDownRight, Plus, Sparkles } from 'lucide-react'
 import { AlertBox, Btn, cx, StatusBadge } from '../intranet/kit'
 import { useAdmin, type AdminOffer } from './store'
-import { funnel, gate, offerEnd, offerPhase, type Phase } from './engine'
-import { ageText } from './A2Offer'
+import { funnel, gate, isLive, offerEnd, offerPhase, type Phase } from './engine'
+import { Breakdown, whoText } from './audience'
 import { AdminShell, BarChart, CARD, CARD_HEADER, CardHeader, FunnelRow, hhmm, Legend, useFmt, type View } from './ui'
 
 const MIN = 60_000
@@ -14,59 +13,57 @@ const TD = 'p-2 align-middle whitespace-nowrap'
 
 function PhaseBadge({ phase }: { phase: Phase }) {
   const { t } = useFmt()
-  if (phase === 'fresh') return <StatusBadge dot="bg-success">{t('Abia trimisă', 'Just sent')}</StatusBadge>
-  if (phase === 'running') return <StatusBadge dot="bg-success">{t('În curs', 'Running')}</StatusBadge>
-  if (phase === 'stopped') return <StatusBadge dot="bg-warning">{t('Oprită la buget', 'Stopped at budget')}</StatusBadge>
+  if (phase === 'budget') return <StatusBadge dot="bg-warning">{t('Oprită la buget', 'Stopped at budget')}</StatusBadge>
+  if (phase === 'stopped') return <StatusBadge dot="bg-muted-foreground">{t('Încheiată de tine', 'Ended by you')}</StatusBadge>
+  if (phase === 'live') return <StatusBadge dot="bg-success">Live</StatusBadge>
   return <StatusBadge dot="bg-muted-foreground">{t('Încheiată', 'Ended')}</StatusBadge>
 }
 
-function OffersTable({ now, selectedId }: { now: number; selectedId?: string }) {
-  const { t, n, lang } = useFmt()
-  const offers = useAdmin(s => s.offers)
+function Table({ rows, now, selectedId }: { rows: AdminOffer[]; now: number; selectedId?: string }) {
+  const { t, n } = useFmt()
   const select = useAdmin(s => s.select)
   const cell = (x: number) => { const g = gate(x); return g == null ? DASH : n(g) }
-  const rows: { key: string; title: string; sent: number; rec: number; came: number; status: ReactNode; onClick?: () => void }[] = offers.map(a => { const f = funnel(a, now); return { key: a.offer.id, title: a.offer.title, sent: a.offer.sentAt, rec: f.received, came: f.came, status: <PhaseBadge phase={offerPhase(a, now)} />, onClick: () => select(a.offer.id) } })
-  const count = rows.length
-  const word = lang === 'en' ? (count === 1 ? 'offer' : 'offers') : count === 1 ? 'ofertă' : count >= 20 ? 'de oferte' : 'oferte'
   return (
-    <div data-slot="card" className={cx(CARD, 'gap-4')}>
-      <CardHeader title={t('Ofertele de azi', 'Today’s offers')} desc={t('Oferta aceasta și cele dinainte, pentru comparație.', 'This offer and the earlier ones, for comparison.')} />
+    <div data-slot="card" className={cx(CARD, 'gap-3 py-5')}>
+      <CardHeader title={t('Activările încheiate azi', 'Activations ended today')} desc={t('Alege una ca să vezi ce oameni au fost la tine în zonă.', 'Pick one to see who was in your zone.')} />
       <div data-slot="card-content" className="px-6">
-        <div className="relative w-full overflow-x-auto">
-          <table data-slot="table" className="w-full caption-bottom text-sm">
-            <thead className="[&_tr]:border-b"><tr className="border-b"><th className={TH}>{t('Ofertă', 'Offer')}</th><th className={`${TH} text-right`}>{t('Trimisă', 'Sent')}</th><th className={`${TH} text-right`}>{t('Primită', 'Received')}</th><th className={`${TH} text-right`}>{t('Au venit', 'Came')}</th><th className={TH}>{t('Stare', 'Status')}</th></tr></thead>
-            <tbody className="[&_tr:last-child]:border-0">
-              {rows.map(r => (
-                <tr key={r.key} onClick={r.onClick} aria-selected={r.onClick ? r.key === selectedId : undefined} className={cx('border-b transition-colors hover:bg-muted/50', r.onClick && 'cursor-pointer')}>
-                  <td className={TD}><span className="font-medium">{r.title}</span></td><td className={`${TD} text-right tabular-nums`}>{hhmm(r.sent)}</td><td className={`${TD} text-right tabular-nums`}>{cell(r.rec)}</td><td className={`${TD} text-right tabular-nums`}>{cell(r.came)}</td><td className={TD}>{r.status}</td>
+        <table data-slot="table" className="w-full caption-bottom text-sm">
+          <thead className="[&_tr]:border-b"><tr className="border-b"><th className={TH}>{t('Activare', 'Activation')}</th><th className={`${TH} text-right`}>{t('Interval', 'Time')}</th><th className={`${TH} text-right`}>{t('Au primit', 'Received')}</th><th className={`${TH} text-right`}>{t('Au venit', 'Came')}</th><th className={TH}>{t('Stare', 'Status')}</th></tr></thead>
+          <tbody className="[&_tr:last-child]:border-0">
+            {rows.map(a => {
+              const f = funnel(a, now)
+              return (
+                <tr key={a.offer.id} onClick={() => select(a.offer.id)} aria-selected={a.offer.id === selectedId} className="cursor-pointer border-b transition-colors hover:bg-muted/50 aria-selected:bg-muted">
+                  <td className={TD}><span className="font-medium">{a.offer.title}</span></td>
+                  <td className={`${TD} text-right tabular-nums`}>{hhmm(a.offer.sentAt)}–{hhmm(Math.min(now, offerEnd(a)))}</td>
+                  <td className={`${TD} text-right tabular-nums`}>{cell(f.received)}</td>
+                  <td className={`${TD} text-right tabular-nums`}>{cell(f.came)}</td>
+                  <td className={TD}><PhaseBadge phase={offerPhase(a, now)} /></td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              )
+            })}
+          </tbody>
+        </table>
       </div>
-      <div data-slot="card-footer" className="flex items-center px-6"><p className="admin-caption text-muted-foreground">{t(`${count} ${word} azi`, `${count} ${word} today`)}</p></div>
     </div>
   )
 }
 
 export function A3Result({ now, onNav }: { now: number; onNav(v: View): void }) {
-  const { t, n, de, lang } = useFmt()
+  const { t, n, de } = useFmt()
   const offers = useAdmin(s => s.offers)
   const selected = useAdmin(s => s.selected)
-  const a: AdminOffer | undefined = offers.find(o => o.offer.id === selected) ?? offers[0]
+  const closed = offers.filter(a => !isLive(a, now))
+  const a = closed.find(o => o.offer.id === selected) ?? closed[0]
+  const head = { active: 'a3' as const, onNav, crumb: t('Rezultate', 'Results'), title: t('Rezultate', 'Results') }
 
   if (!a) {
     return (
-      <AdminShell active="a3" onNav={onNav} crumb={t('Rezultate', 'Results')} title={t('Rezultate', 'Results')} context={<>{t('Încă nu ai trimis nicio ofertă azi.', 'You haven’t sent any offer today.')}</>}>
-        <div className="grid grid-cols-[minmax(0,1fr)_288px] items-start gap-(--space-admin-gap)">
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-(--space-admin-gap)">
-            <div data-slot="card" className={cx(CARD, 'gap-6')}>
-              <CardHeader title={t('Nicio ofertă trimisă', 'No offer sent')} desc={t('Trimite o ofertă și urmărești aici cum vin oamenii.', 'Send an offer and follow here how people come.')} />
-              <div data-slot="card-footer" className="flex items-center px-6"><Btn s="sm" onClick={() => onNav('a2')}><Plus /> {t('Ofertă nouă', 'New offer')}</Btn></div>
-            </div>
-            <OffersTable now={now} />
-          </div>
+      <AdminShell {...head} context={<>{t('Aici apar activările după ce se încheie.', 'Activations show up here once they end.')}</>}>
+        <div className={cx(CARD, 'mx-auto max-w-xl items-center gap-4 border-dashed px-8 py-12 text-center')}>
+          <span className="grid size-12 place-items-center rounded-full bg-muted"><Sparkles className="size-6" aria-hidden /></span>
+          <div className="grid gap-1"><p className="admin-heading">{t('Nicio activare încheiată azi', 'No activation ended today')}</p><p className="admin-body text-muted-foreground">{t('După ce se încheie o activare, vezi aici cum a mers și ce oameni au fost la tine în zonă.', 'Once an activation ends, see here how it went and who was in your zone.')}</p></div>
+          <Btn s="sm" onClick={() => onNav('a2')}><Plus /> {t('Mergi la Activare', 'Go to Activation')}</Btn>
         </div>
       </AdminShell>
     )
@@ -75,28 +72,18 @@ export function A3Result({ now, onNav }: { now: number; onNav(v: View): void }) 
   const o = a.offer
   const f = funnel(a, now)
   const phase = offerPhase(a, now)
-  const end = offerEnd(a)
-  const generic = o.stars === 0
+  const end = Math.min(now, offerEnd(a))
   const pct = (x: number, y: number) => (y ? Math.round((x / y) * 100) : 0)
   const below = t('sub pragul de afișare', 'below the display threshold')
-  const sub = (x: number, y: number, of: string) => (gate(x) == null ? below : x ? <><CornerDownRight className="size-3" />{pct(x, y)}% {of}</> : t('încă nimeni', 'no one yet'))
   const val = (x: number) => { const g = gate(x); return g == null ? DASH : n(g) }
-  const w = (x: number) => (gate(x) == null ? 0 : pct(x, f.received))
-
-  const sinceMin = Math.max(1, Math.floor((now - o.sentAt) / MIN))
-  const leftMin = Math.max(0, Math.ceil((o.until - now) / MIN))
-  const until = phase === 'fresh' ? t(`trimisă acum ${sinceMin} min`, `sent ${sinceMin} min ago`)
-    : phase === 'running' ? (o.until > 0 ? t(`până la ${hhmm(now)} · mai ține ${leftMin} min`, `as of ${hhmm(now)} · ${leftMin} min left`) : t(`până la ${hhmm(now)} · ține până la închidere`, `as of ${hhmm(now)} · runs until closing`))
-    : phase === 'stopped' ? t(`oprită la ${hhmm(end)}`, `stopped at ${hhmm(end)}`)
-    : t(`încheiată la ${hhmm(Math.min(end, o.until || end))}`, `ended at ${hhmm(Math.min(end, o.until || end))}`)
+  const sub = (x: number, y: number) => (gate(x) == null ? below : x ? <><CornerDownRight className="size-3" />{pct(x, y)}% {t('din primite', 'of received')}</> : t('nimeni', 'no one'))
 
   const funnelCard = (
-    <div data-slot="card" className={cx(CARD, 'gap-6')}>
-      <CardHeader title={t('De la ofertă la vizită', 'From offer to visit')} desc={until} action={<PhaseBadge phase={phase} />} />
+    <div data-slot="card" className={cx(CARD, 'gap-5 py-5')}>
+      <CardHeader title={o.title} desc={t(`${hhmm(o.sentAt)}–${hhmm(end)} · ${whoText(o, 'ro')}`, `${hhmm(o.sentAt)}–${hhmm(end)} · ${whoText(o, 'en')}`)} action={<PhaseBadge phase={phase} />} />
       <div data-slot="card-content" className="grid gap-5 px-6">
-        <FunnelRow name={t('Primită', 'Received')} def={t('au primit notificarea', 'got the notification')} width={f.received && gate(f.received) != null ? 100 : 0} value={val(f.received)} pct={gate(f.received) == null ? below : t('toți', 'all')} />
-        <FunnelRow last name={t('Au venit', 'Came')} def={generic ? t('ofertă generică: vizita nu se verifică', 'generic offer: visits aren’t verified') : t(`vizite verificate, minimum ${o.minutes}${de(o.minutes)} minute`, `verified visits, ${o.minutes} minutes minimum`)} width={w(f.came)} value={val(f.came)} pct={sub(f.came, f.received, t('din primite', 'of received'))} />
-        {phase === 'fresh' && !generic && <p className="admin-caption text-muted-foreground">{t(`Zerourile sunt normale: prima vizită se poate confirma după ${o.minutes}${de(o.minutes)} minute, cât cere oferta.`, `Zeros are expected: the first visit can confirm after ${o.minutes} minutes, as the offer requires.`)}</p>}
+        <FunnelRow name={t('Au primit', 'Received')} def={t('notificarea, pe telefon', 'the notification, on their phone')} width={gate(f.received) != null && f.received ? 100 : 0} value={val(f.received)} pct={gate(f.received) == null ? below : t('toți', 'all')} />
+        <FunnelRow last name={t('Au venit', 'Came')} def={t(`au stat ${o.minutes}${de(o.minutes)} minute la stand`, `stayed ${o.minutes} minutes at the booth`)} width={gate(f.came) == null ? 0 : pct(f.came, f.received)} value={val(f.came)} pct={sub(f.came, f.received)} />
       </div>
     </div>
   )
@@ -104,49 +91,45 @@ export function A3Result({ now, onNav }: { now: number; onNav(v: View): void }) 
   const hideSpent = gate(f.came) == null
   const bp = hideSpent ? 0 : pct(f.spent, a.budget)
   const budgetCard = (
-    <div data-slot="card" className={cx(CARD, 'gap-4')}>
+    <div data-slot="card" className={cx(CARD, 'gap-4 py-5')}>
       <div data-slot="card-header" className={CARD_HEADER}>
-        <div data-slot="card-description" className="text-sm text-muted-foreground">{t('Stele cheltuite din buget', 'Stars spent from budget')}</div>
+        <div data-slot="card-description" className="text-sm text-muted-foreground">{t('Puncte acordate din buget', 'Points given from budget')}</div>
         <div data-slot="card-title" className="admin-kpi tabular-nums">{hideSpent ? DASH : n(f.spent)}<span className="admin-label ml-1 text-muted-foreground">{t('din', 'of')} {n(a.budget)}</span></div>
       </div>
-      <div data-slot="card-content" className="px-6"><div data-slot="progress" role="progressbar" aria-valuenow={bp} aria-valuemin={0} aria-valuemax={100} aria-label={t('Buget cheltuit', 'Budget spent')} className="relative h-2 w-full overflow-hidden rounded-full bg-primary/20"><div className="h-full bg-primary" style={{ width: `${bp}%` }} /></div></div>
-      <div data-slot="card-footer" className="flex items-center px-6"><p className="admin-caption text-muted-foreground">{generic ? t('oferta generică nu costă stele', 'a generic offer costs no stars') : phase === 'stopped' ? t('bugetul s-a terminat; oferta s-a oprit singură', 'the budget ran out; the offer stopped on its own') : hideSpent ? below : t(`${f.came}${de(f.came)} vizite × ${o.stars}${de(o.stars)} stele · ${bp}% din buget`, `${f.came} visits × ${o.stars} stars · ${bp}% of budget`)}</p></div>
+      <div data-slot="card-content" className="px-6"><div data-slot="progress" role="progressbar" aria-valuenow={bp} aria-valuemin={0} aria-valuemax={100} aria-label={t('Buget folosit', 'Budget used')} className="relative h-2 w-full overflow-hidden rounded-full bg-primary/20"><div className="h-full bg-primary" style={{ width: `${bp}%` }} /></div></div>
+      <div data-slot="card-footer" className="flex items-center px-6"><p className="admin-caption text-muted-foreground">{phase === 'budget' ? t('bugetul s-a terminat; activarea s-a oprit singură', 'the budget ran out; the activation stopped on its own') : hideSpent ? below : t(`${f.came}${de(f.came)} vizite × ${o.stars}${de(o.stars)} puncte`, `${f.came} visits × ${o.stars} points`)}</p></div>
     </div>
   )
 
   const b0 = Math.floor(o.sentAt / STEP5) * STEP5
-  const stop = Math.min(now, end)
-  const nb = Math.min(24, Math.max(8, Math.ceil((stop - b0) / STEP5) + (phase === 'running' || phase === 'fresh' ? 2 : 0)))
-  const values = Array.from({ length: nb }, (_, k) => {
-    const s = b0 + k * STEP5, e = s + STEP5
-    if (s > stop) return null
-    return a.real.visitAt.filter(x => x >= s && x < e && x <= now).length
-  })
-  const hl = phase === 'running' ? Math.min(nb - 1, Math.floor((now - b0) / STEP5)) : -1
+  const nb = Math.min(24, Math.max(8, Math.ceil((end - b0) / STEP5)))
+  const values = Array.from({ length: nb }, (_, k) => { const s = b0 + k * STEP5; return s > end ? null : a.real.visitAt.filter(x => x >= s && x < s + STEP5).length })
   const peak = Math.max(0, ...values.map(v => v ?? 0))
   const chartCard = (
-    <div data-slot="card" className={cx(CARD, 'gap-4')}>
-      <CardHeader title={t('Vizite verificate', 'Verified visits')} desc={t('Din 5 în 5 minute, de la trimitere', 'Every 5 minutes since sending')} />
+    <div data-slot="card" className={cx(CARD, 'gap-4 py-5')}>
+      <CardHeader title={t('Vizite, din 5 în 5 minute', 'Visits, every 5 minutes')} desc={t('De la lansare până la încheiere', 'From launch to end')} />
       <div data-slot="card-content" className="grid gap-3 px-6">
-        <Legend items={hl >= 0 ? [['bar', t('Vizite', 'Visits')], ['hl', t('Acum', 'Now')]] : [['bar', t('Vizite', 'Visits')]]} />
-        {f.came > 0 && gate(f.came) == null
-          ? <p className="flex h-[120px] items-center justify-center text-center text-sm text-muted-foreground">{t('Prea puține vizite ca să afișăm graficul.', 'Too few visits to show the chart.')}</p>
-          : <BarChart values={values} labels={values.map((_, k) => (k % 2 ? '' : hhmm(b0 + (k + 1) * STEP5)))} highlight={hl} max={Math.max(4, Math.ceil((peak * 1.25) / 4) * 4)} aria={t('Vizite verificate din 5 în 5 minute, de la trimiterea ofertei.', 'Verified visits every 5 minutes since the offer was sent.')} />}
+        <Legend items={[['bar', t('Vizite', 'Visits')]]} />
+        {f.came > 0 && gate(f.came) == null ? <p className="flex h-[120px] items-center justify-center text-sm text-muted-foreground">{t('Prea puține vizite ca să afișăm graficul.', 'Too few visits to show the chart.')}</p>
+          : <BarChart values={values} labels={values.map((_, k) => (k % 2 ? '' : hhmm(b0 + (k + 1) * STEP5)))} highlight={-1} max={Math.max(4, Math.ceil((peak * 1.25) / 4) * 4)} aria={t('Vizite din 5 în 5 minute.', 'Visits every 5 minutes.')} />}
       </div>
     </div>
   )
 
-  const aud = { mine: t('zona mea', 'my zone'), next: t('zona vecină', 'next zone'), retarget: t('retargetare', 'retargeting'), all: t('toată lumea', 'everyone') }[o.audience]
-  const demo = [aud, o.sex === 'f' ? t('femei', 'women') : o.sex === 'm' ? t('bărbați', 'men') : '', o.audience === 'all' ? '' : ageText(o.ages, lang)].filter(Boolean).join(', ')
-  const reward = generic ? t('ofertă generică, fără stele', 'generic offer, no stars') : t(`${o.stars}${de(o.stars)} stele pentru ${o.minutes}${de(o.minutes)} minute`, `${o.stars} stars for ${o.minutes} minutes`)
+  const seen = Object.values(a.seen)
+  const seenCard = (
+    <div data-slot="card" className={cx(CARD, 'gap-4 py-5')}>
+      <CardHeader title={t('Cine a fost la tine în zonă', 'Who was in your zone')} desc={seen.length < 5 ? t('cât a rulat activarea', 'while the activation ran') : t(`${n(seen.length)}${de(seen.length)} oameni, cât a rulat activarea`, `${n(seen.length)} people, while the activation ran`)} />
+      <div data-slot="card-content" className="px-6">{seen.length === 0 ? <p className="text-sm text-muted-foreground">{t('Nimeni în zonă cât a rulat.', 'No one in the zone while it ran.')}</p> : seen.length < 5 ? <p className="text-sm text-muted-foreground">{below}</p> : <Breakdown people={seen} />}</div>
+    </div>
+  )
 
   return (
-    <AdminShell active="a3" onNav={onNav} crumb={t('Rezultate', 'Results')} right={<PhaseBadge phase={phase} />} title={o.title}
-      context={<>{t(`${o.id} · trimisă azi la ${hhmm(o.sentAt)} · ${demo} · ${reward}`, `${o.id} · sent today at ${hhmm(o.sentAt)} · ${demo} · ${reward}`)}</>}>
-      {phase === 'stopped' && <AlertBox icon={<CirclePause />} className="mb-(--space-admin-gap)" title={t('Oferta s-a oprit la buget', 'The offer stopped at its budget')} text={t(`Bugetul de ${n(a.budget)}${de(a.budget)} stele s-a terminat la ${hhmm(end)}. Cine a ajuns mai târziu nu a mai primit stele.`, `The ${n(a.budget)}-star budget ran out at ${hhmm(end)}. Anyone arriving later got no stars.`)} />}
-      <div className="grid grid-cols-[minmax(0,1fr)_288px] items-start gap-(--space-admin-gap)">
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-(--space-admin-gap)">{funnelCard}<OffersTable now={now} selectedId={o.id} /></div>
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-(--space-admin-gap)">{budgetCard}{chartCard}</div>
+    <AdminShell {...head} context={<>{t(`${closed.length} ${closed.length === 1 ? 'activare încheiată' : 'activări încheiate'} azi · standul BT, Promenadă`, `${closed.length} ${closed.length === 1 ? 'activation' : 'activations'} ended today · BT booth, Promenade`)}</>}>
+      {phase === 'budget' && <AlertBox icon={<CirclePause />} className="mb-(--space-admin-gap)" title={t('Activarea s-a oprit la buget', 'The activation stopped at its budget')} text={t(`Bugetul de ${n(a.budget)}${de(a.budget)} puncte s-a terminat la ${hhmm(end)}.`, `The ${n(a.budget)}-point budget ran out at ${hhmm(end)}.`)} />}
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,340px)] items-start gap-(--space-admin-gap)">
+        <div className="grid min-w-0 gap-(--space-admin-gap)"><Table rows={closed} now={now} selectedId={a.offer.id} />{funnelCard}{chartCard}</div>
+        <div className="grid min-w-0 gap-(--space-admin-gap)">{budgetCard}{seenCard}</div>
       </div>
     </AdminShell>
   )

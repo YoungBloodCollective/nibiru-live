@@ -1,9 +1,9 @@
 import { meshLinkCount, onPublic, publishPublic, setHidden, startMesh } from '../state/mesh'
 import { useStore } from '../state/store'
 import { useSquad } from '../state/squad'
-import { ageBand, offerExpired, type Evt, type Offer } from './protocol'
+import { ageBand, distBand, matchesTarget, offerExpired, spendBand, timeBand, type Evt, type Offer, type Profile } from './protocol'
 import { useIntranet } from './state'
-import { atPlace, nextZones, PLACES, ZONES, zoneOf, type ZoneId } from './zones'
+import { atPlace, distTo, PLACES, STAND, ZONES, zoneOf, type ZoneId } from './zones'
 import { toLatLon } from '../geo/geo'
 import { haptic, HAS_NATIVE, Native, type ZoneAuth } from '../native'
 import { ro, tNow } from './i18n'
@@ -14,21 +14,30 @@ let started = false
 export type OfferState = 'active' | 'expired' | 'budget' | 'used' | 'off' | 'generic'
 
 export function isGeneric(o: Offer) {
-  return o.audience === 'all' || useIntranet.getState().consent !== 'yes'
+  return o.stars === 0 || useIntranet.getState().consent !== 'yes'
+}
+
+export function myProfile(now = Date.now()): Profile {
+  const st = useIntranet.getState()
+  const me = useStore.getState().me
+  const day = st.today(now)
+  const d = new Date(now)
+  const brands = [...new Set(st.visits.filter(v => new Date(v.at).toDateString() === d.toDateString()).map(v => v.brand))]
+  return {
+    zone: me.real ? zoneOf(me.pos) : null,
+    sx: st.demo.sex,
+    ab: ageBand(st.demo.age),
+    db: me.real ? distBand(distTo(me.pos, STAND)) : null,
+    sb: spendBand(day.lei),
+    tb: timeBand((now - day.at) / 60_000),
+    ov: brands,
+  }
 }
 
 export function eligible(o: Offer) {
   const st = useIntranet.getState()
-  if (o.audience === 'all' || st.consent !== 'yes') return true
-  const me = useStore.getState().me
-  if (!me.real) return true
-  const z = zoneOf(me.pos)
-  if (!z) return false
-  if (o.audience === 'mine' && z !== o.zone) return false
-  if (o.audience === 'next' && !nextZones(o.zone).includes(z)) return false
-  if (o.audience === 'retarget' && !st.seenZones.includes(o.zone)) return false
-  if (o.sex !== 'all' && o.sex !== st.demo.sex) return false
-  return o.ages.length === 0 || o.ages.includes(ageBand(st.demo.age))
+  if (st.consent !== 'yes' || !useStore.getState().me.real) return true
+  return matchesTarget(myProfile(), { ...o, brand: o.brand })
 }
 
 export function offerState(o: Offer, now = Date.now()): OfferState {
@@ -54,6 +63,7 @@ async function evt(e: Evt, once?: string) {
 
 function onOffer(o: Offer) {
   if (!o || typeof o.id !== 'string' || typeof o.stars !== 'number') return
+  if (o.status === 'deleted') return useIntranet.getState().removeOffer(o.id)
   if (offerExpired(o) && !useIntranet.getState().offers[o.id]) return
   const fresh = useIntranet.getState().upsertOffer(o)
   if (!fresh || !eligible(o) || !useIntranet.getState().offersOn) return
@@ -82,7 +92,7 @@ function tick() {
 }
 
 function useLangWord() {
-  return localStorage.getItem('nibiru-live:lang')?.includes('"en"') ? 'stars' : 'stele'
+  return localStorage.getItem('nibiru-live:lang')?.includes('"en"') ? 'points' : 'puncte'
 }
 
 export function onReturn() {
@@ -98,8 +108,8 @@ function nativeOffers() {
   const now = Date.now()
   return Object.values(st.offers)
     .filter(o => !isGeneric(o) && o.status === 'active' && !offerExpired(o, now) && !st.visits.some(v => v.offerId === o.id))
-    .filter(o => (o.sex === 'all' || o.sex === st.demo.sex) && (!o.ages.length || o.ages.includes(ageBand(st.demo.age))))
-    .map(o => ({ id: o.id, zone: o.zone, until: o.until, title: `${o.brand}: ${o.title}`, body: tNow(`Ești lângă ${o.place.ro}. Primești ${ro(o.stars, 'stea', 'stele')} dacă stai ${ro(o.minutes, 'minut', 'minute')}.`, `You’re near ${o.place.en}. Stay ${o.minutes} minutes and get ${o.stars} stars.`) }))
+    .filter(o => matchesTarget({ ...myProfile(now), zone: o.zone, db: 0 }, o))
+    .map(o => ({ id: o.id, zone: o.zone, until: o.until, title: `${o.brand}: ${o.title}`, body: tNow(`Ești lângă ${o.place.ro}. Primești ${ro(o.stars, 'punct', 'puncte')} dacă stai ${ro(o.minutes, 'minut', 'minute')}.`, `You’re near ${o.place.en}. Stay ${o.minutes} minutes and get ${o.stars} points.`) }))
 }
 
 let lastSync = ''
@@ -120,7 +130,7 @@ async function drainNative() {
     for (const e of events) {
       if (e.kind !== 'enter' || !ZONES.some(z => z.id === e.zone)) continue
       st.seeZone(e.zone as ZoneId)
-      void publishPublic('evt', { t: 'here', zone: e.zone as ZoneId, sid: SID, sx: st.demo.sex, ab: ageBand(st.demo.age) } satisfies Evt, Math.min(Date.now(), e.at))
+      void publishPublic('evt', { t: 'here', sid: SID, ...myProfile(e.at), zone: e.zone as ZoneId, db: null } satisfies Evt, Math.min(Date.now(), e.at))
     }
   }
   if (open && st.offers[open]) { useStore.getState().setTab('home'); st.openOffer(open) }
@@ -146,9 +156,7 @@ export async function setBgZones(on: boolean): Promise<ZoneAuth | null> {
 function presence() {
   const st = useIntranet.getState()
   if (st.consent !== 'yes') return
-  const me = useStore.getState().me
-  const z = me.real ? zoneOf(me.pos) : null
-  void publishPublic('evt', { t: 'here', zone: z, sid: SID, sx: st.demo.sex, ab: ageBand(st.demo.age) } satisfies Evt)
+  void publishPublic('evt', { t: 'here', sid: SID, ...myProfile() } satisfies Evt)
 }
 
 export async function startIntranet() {

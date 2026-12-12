@@ -31,8 +31,8 @@ export function OfferScreen({ id }: { id: string }) {
   const leftText = st === 'used' && visit ? t(`azi, la ${hhmm(visit.at)}`, `today at ${hhmm(visit.at)}`) : st === 'expired' ? t(`s-a încheiat la ${hhmm(o.until)}`, `ended at ${hhmm(o.until)}`) : left === null ? t('până la închidere', 'until closing') : online ? t(`mai ține ${left} min`, `${left} min left`) : t(`mai ținea ${left} min`, `had ${left} min left`)
   const muted = st === 'expired' || st === 'budget'
   const note = st === 'expired' ? t('Oferta s-a încheiat. Următoarea apare în Acasă.', 'This offer has ended. The next one shows up in Home.')
-    : st === 'budget' ? t(`${o.brand} a dat toate stelele pentru oferta asta.`, `${o.brand} has given out all the stars for this offer.`)
-    : st === 'used' ? t('Ai primit stelele. O ofertă se folosește o singură dată.', 'You got the stars. An offer can be used once.') : null
+    : st === 'budget' ? t(`${o.brand} a dat toate punctele pentru oferta asta.`, `${o.brand} has given out all the points for this offer.`)
+    : st === 'used' ? t('Ai primit punctele. O ofertă se folosește o singură dată.', 'You got the points. An offer can be used once.') : null
   const go = () => {
     haptic('medium')
     const st2 = useStore.getState()
@@ -51,21 +51,21 @@ export function OfferScreen({ id }: { id: string }) {
       <div className="flex items-center gap-2 px-(--space-gutter)"><OfferBadge st={st} /><Tag>{o.brand}</Tag></div>
       <Gap h={12} />
       {!online && <><NetAlert kind="offline" text={t('Oferta e cea primită ultima dată. Poate s-a schimbat între timp.', 'This is the offer as last received. It may have changed since.')} /><Gap h={14} /></>}
-      <p className="user-lead px-(--space-gutter-feed)">{generic ? t(`${o.brand} te așteaptă la ${o.place.ro}. Treci când vrei.`, `${o.brand} is waiting for you at the ${o.place.en}. Drop by anytime.`) : t(`${o.title}: vii la ${o.place.ro} și primești ${ro(o.stars, 'stea', 'stele')}.`, `${o.title}: come to the ${o.place.en} and get ${o.stars} stars.`)}</p>
+      <p className="user-lead px-(--space-gutter-feed)">{generic ? t(`${o.brand} te așteaptă la ${o.place.ro}. Treci când vrei.`, `${o.brand} is waiting for you at the ${o.place.en}. Drop by anytime.`) : t(`${o.title}: vii la ${o.place.ro} și primești ${ro(o.stars, 'punct', 'puncte')}.`, `${o.title}: come to the ${o.place.en} and get ${o.stars} points.`)}</p>
       <Gap h={16} />
       {!generic && (
         <>
           <ul className="flex flex-col gap-3 px-(--space-gutter)">
             <li className="flex items-start gap-3"><MapPin className="mt-0.5 size-5 shrink-0 text-primary" /><span className="user-body-sm">{t(`Vii la ${o.place.ro}, în ${zone}.`, `Come to the ${o.place.en}, in the ${zone}.`)}</span></li>
             <li className="flex items-start gap-3"><Clock className="mt-0.5 size-5 shrink-0 text-primary" /><span className="user-body-sm">{t(`Stai cel puțin ${ro(o.minutes, 'minut', 'minute')}.`, `Stay for at least ${o.minutes} minutes.`)}</span></li>
-            <li className="flex items-start gap-3"><Star className="mt-0.5 size-5 shrink-0 text-primary" /><span className="user-body-sm">{t('Stelele ajung singure pe brățară. Nu scanezi și nu apeși nimic.', 'The stars reach your wristband on their own. Nothing to scan or tap.')}</span></li>
+            <li className="flex items-start gap-3"><Star className="mt-0.5 size-5 shrink-0 text-primary" /><span className="user-body-sm">{t('Punctele ajung singure pe brățară. Nu scanezi și nu apeși nimic.', 'The points reach your wristband on their own. Nothing to scan or tap.')}</span></li>
           </ul>
           <Gap h={16} />
           <div className="px-(--space-gutter-feed)">
             <div className="rounded-xl border border-border bg-card px-[14px] pt-[8px] pb-[14px]">
               <div className="grid grid-cols-[1fr_1fr]">
                 <div className="pt-[19.5px]"><p className="user-figure">{o.minutes} min</p><p className="user-label-sm mt-[4px] uppercase text-muted-foreground">{t('Cât stai', 'Time to stay')}</p></div>
-                <div><p className="user-body-sm leading-[19.5px]! text-muted-foreground">{st === 'used' ? t('Ai primit', 'You got') : t('Primești', 'You get')}</p><p className={cx('user-figure', muted ? 'text-muted-foreground' : 'text-primary')}>{t(`+${o.stars} stele`, `+${o.stars} stars`)}</p><p className="user-meta mt-[4.5px] text-muted-foreground">{leftText}</p></div>
+                <div><p className="user-body-sm leading-[19.5px]! text-muted-foreground">{st === 'used' ? t('Ai primit', 'You got') : t('Primești', 'You get')}</p><p className={cx('user-figure', muted ? 'text-muted-foreground' : 'text-primary')}>{t(`+${o.stars} puncte`, `+${o.stars} points`)}</p><p className="user-meta mt-[4.5px] text-muted-foreground">{leftText}</p></div>
               </div>
               {st === 'active' && (here || dwell > 0) && (
                 <div className="mt-[14px] border-t border-border pt-[12px]" role="status">
@@ -91,10 +91,10 @@ export function OfferScreen({ id }: { id: string }) {
             {useIntranet.getState().consent !== 'yes'
               ? <PageButton arrow={false} onClick={() => { startTracking(); useIntranet.getState().setConsent('yes') }}>{t('Pornește locația', 'Turn on location')}</PageButton>
               : <PageButton onClick={go}>{t('Vezi pe hartă', 'See on the map')}</PageButton>}
-            <p className="user-body-sm mt-[14px] text-center text-muted-foreground">{useIntranet.getState().consent !== 'yes' ? t('Fără locație nu primești stele: vizita nu poate fi confirmată.', 'Without location you get no stars: the visit can’t be confirmed.') : t('Oferta generică nu dă stele.', 'A generic offer gives no stars.')}</p>
+            <p className="user-body-sm mt-[14px] text-center text-muted-foreground">{useIntranet.getState().consent !== 'yes' ? t('Fără locație nu primești puncte: vizita nu poate fi confirmată.', 'Without location you get no points: the visit can’t be confirmed.') : t('Oferta generică nu dă puncte.', 'A generic offer gives no points.')}</p>
           </>
         ) : st === 'used' ? (
-          <PageButton onClick={() => { back(); useStore.getState().setTab('profile') }}>{t('Vezi stelele', 'See your stars')}</PageButton>
+          <PageButton onClick={() => { back(); useStore.getState().setTab('profile') }}>{t('Vezi punctele', 'See your points')}</PageButton>
         ) : (
           <Btn2 disabled={st !== 'active'} onClick={go}>{here ? t('Ești aici', 'You’re here') : t('Merg acolo', 'Go there')}</Btn2>
         )}

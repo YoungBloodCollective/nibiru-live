@@ -1,177 +1,254 @@
 import { useState } from 'react'
 import { create } from 'zustand'
-import { ArrowRight, BellOff, CircleCheck, Send } from 'lucide-react'
-import { AlertBox, Btn, cx, LABEL, StatusBadge } from '../intranet/kit'
-import { tNow, type Lang } from '../intranet/i18n'
-import { AGE_BANDS, PRIVACY_MIN, type Audience, type Sex } from '../intranet/protocol'
-import { NOTIF_LIMIT, useAdmin } from './store'
-import { budgetLeft, gate, population, reachOf, sendOffer } from './engine'
-import { AdminShell, CARD, CardHeader, Field, hhmm, MeterRow, MultiToggle, StatCard, ToggleGroup, useFmt, type View } from './ui'
+import { BellOff, Plus, Rocket, Sparkles, Square, Trash2 } from 'lucide-react'
+import { AlertBox, Btn, BrandBadge, cx, INPUT, LABEL } from '../intranet/kit'
+import { tNow } from '../intranet/i18n'
+import { AGE_BANDS, AROUND_M, PRIVACY_MIN, RADII, SPEND_BANDS, TIME_BANDS, type Audience, type Other, type Sex } from '../intranet/protocol'
+import { NOTIF_LIMIT, useAdmin, useLive, type AdminOffer } from './store'
+import { aroundStand, budgetLeft, deleteActivation, endActivation, funnel, gate, liveActivation, reachOf, sendActivation, targetOf, untilOf, type Duration } from './engine'
+import { Breakdown, whoText } from './audience'
+import { AdminShell, BarChart, CARD, CardHeader, Field, hhmm, Legend, MultiToggle, StatCard, TextArea, ToggleGroup, useFmt, type View } from './ui'
 
-const AUD: Audience[] = ['mine', 'next', 'retarget', 'all']
+const AUD: Audience[] = ['mine', 'radius', 'all']
 const SEXES: Sex[] = ['all', 'f', 'm']
+const OTHER: Other[] = ['any', 'yes', 'no']
+const MIN = 60_000
+const STEP5 = 5 * MIN
 const DASH = '—'
+const ALL = (n: number) => Array.from({ length: n }, (_, i) => i)
 
-interface Draft { aud: number; sex: number; ages: number[]; title: string; stars: string; minutes: string; duration: 0 | 1 | 2; step: 'form' | 'confirm' | 'sent'; sentId: string | null }
-const fresh = (): Draft => ({ aud: 0, sex: 0, ages: [1, 2], title: tNow('Meci de padel cu BT', 'Padel match with BT'), stars: '50', minutes: '20', duration: 1, step: 'form', sentId: null })
-const useDraft = create<Draft & { set(p: Partial<Draft>): void; reset(): void }>()(set => ({ ...fresh(), set: p => set(p), reset: () => set(fresh()) }))
+interface Form { creating: boolean; confirm: boolean; title: string; desc: string; points: string; minutes: string; dur: number; durMin: string; durAt: string; aud: number; radius: number; sex: number; ages: number[]; spend: number[]; time: number[]; other: number }
+const fresh = (): Form => ({ creating: false, confirm: false, title: tNow('Meci de padel cu BT', 'Padel match with BT'), desc: tNow('Joci un meci la terenul BT și primești puncte pe brățară.', 'Play a match at the BT court and get points on your wristband.'), points: '50', minutes: '20', dur: 0, durMin: '60', durAt: '22:00', aud: 0, radius: 200, sex: 0, ages: ALL(AGE_BANDS.length), spend: ALL(SPEND_BANDS.length), time: ALL(TIME_BANDS.length), other: 0 })
+export const useForm = create<Form & { set(p: Partial<Form>): void; reset(): void }>()(set => ({ ...fresh(), set: p => set(p), reset: () => set(fresh()) }))
 
-const LOW = [16, 18, 25, 35, 45]
-const HIGH = [17, 24, 34, 44, 0]
-export function ageText(ages: number[], lang: Lang) {
-  const a = [...ages].sort((x, y) => x - y)
-  if (!a.length || a.length === AGE_BANDS.length) return ''
-  const contiguous = a.every((v, i) => i === 0 || v === a[i - 1] + 1)
-  if (!contiguous) return lang === 'en' ? `aged ${a.map(i => AGE_BANDS[i]).join(', ')}` : `${a.map(i => AGE_BANDS[i]).join(', ')} ani`
-  const from = LOW[a[0]], to = HIGH[a[a.length - 1]]
-  if (!to) return lang === 'en' ? `aged ${from}+` : `de la ${from}${from >= 20 ? ' de' : ''} ani în sus`
-  return lang === 'en' ? `aged ${from}–${to}` : `${from}–${to}${to >= 20 ? ' de' : ''} ani`
-}
-
-export function whoText(audience: Audience, sex: Sex, ages: number[], lang: Lang) {
-  const en = lang === 'en'
-  const base = { mine: en ? 'people in the court’s zone' : 'cei din zona terenului', next: en ? 'people in the next zone' : 'cei din zona vecină', retarget: en ? 'people who passed by and didn’t convert' : 'cei care au trecut pe la teren și n-au convertit', all: en ? 'everyone at the festival, as a generic offer' : 'toți cei din festival, ca ofertă generică' }[audience]
-  if (audience === 'all') return base
-  const parts = [base]
-  if (sex !== 'all') parts.push(sex === 'f' ? (en ? 'women' : 'femei') : en ? 'men' : 'bărbați')
-  const at = ageText(ages, lang)
-  if (at) parts.push(at)
-  return parts.join(', ')
+function todayAt(hm: string, now: number) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hm)
+  if (!m) return NaN
+  const d = new Date(now)
+  d.setHours(Number(m[1]), Number(m[2]), 0, 0)
+  return d.getTime()
 }
 
 export function A2Offer({ now, onNav }: { now: number; onNav(v: View): void }) {
-  const { t, n, de, lang } = useFmt()
-  const d = useDraft()
-  const notifUsed = useAdmin(s => s.notifUsed)
   const offers = useAdmin(s => s.offers)
-  const select = useAdmin(s => s.select)
+  const creating = useForm(s => s.creating)
+  const live = liveActivation(offers, now)
+  if (live) return <LiveActivation a={live} now={now} onNav={onNav} />
+  if (!creating) return <Empty onNav={onNav} />
+  return <CreateForm now={now} onNav={onNav} />
+}
+
+function Empty({ onNav }: { onNav(v: View): void }) {
+  const { t } = useFmt()
+  const closed = useAdmin(s => s.offers.length)
+  return (
+    <AdminShell active="a2" onNav={onNav} crumb={t('Activare', 'Activation')} title={t('Activare', 'Activation')} context={<>{t('O singură activare poate rula la un moment dat.', 'Only one activation can run at a time.')}</>}>
+      <div className={cx(CARD, 'mx-auto max-w-xl items-center gap-4 border-dashed px-8 py-12 text-center')}>
+        <span className="grid size-12 place-items-center rounded-full bg-brand text-brand-foreground"><Sparkles className="size-6" aria-hidden /></span>
+        <div className="grid gap-1"><p className="admin-heading">{t('Nicio activare live', 'No live activation')}</p><p className="admin-body text-muted-foreground">{t('Creezi o activare, o trimiți pe telefoanele oamenilor din jur și vezi live cine vine la stand.', 'Create an activation, send it to the phones around you and watch, live, who comes to the booth.')}</p></div>
+        <Btn onClick={() => useForm.getState().set({ creating: true })}><Plus /> {t('Creează activare nouă', 'Create new activation')}</Btn>
+        {closed > 0 && <button type="button" onClick={() => onNav('a3')} className="admin-caption text-muted-foreground underline underline-offset-4">{t('Vezi rezultatele activărilor de azi', 'See today’s activation results')}</button>}
+      </div>
+    </AdminShell>
+  )
+}
+
+function CreateForm({ now, onNav }: { now: number; onNav(v: View): void }) {
+  const { t, n, de, lang } = useFmt()
+  const d = useForm()
+  const notifUsed = useAdmin(s => s.notifUsed)
+  useLive(s => s.pings)
   const [busy, setBusy] = useState(false)
 
   const at = Math.floor(now / 5000) * 5000
   const audience = AUD[d.aud]
-  const sex = SEXES[d.sex]
-  const generic = audience === 'all'
-  const sentOffer = d.sentId ? offers.find(o => o.offer.id === d.sentId) : undefined
-  const live = reachOf({ audience, sex, ages: d.ages }, at)
-  const reach = sentOffer && d.step === 'sent' ? sentOffer.reach : live.total
-  const minimum = d.step !== 'sent' && live.below
-  const zoneTotal = population('mine', at).length
+  const w = { audience, radius: d.radius, sex: SEXES[d.sex], ages: d.ages, spend: d.spend, time: d.time, other: OTHER[d.other] }
+  const r = reachOf(targetOf(w), at)
+  const reach = r.total
+  const who = whoText(w, lang)
 
-  const starsN = Number(d.stars)
+  const pointsN = Number(d.points)
   const minN = Number(d.minutes)
-  const starsOk = generic || (/^\d+$/.test(d.stars) && starsN >= 10 && starsN <= 200)
-  const minOk = generic || (/^\d+$/.test(d.minutes) && minN >= 1 && minN <= 60)
-  const cost = generic || !starsOk ? 0 : reach * starsN
+  const durMinN = Number(d.durMin)
+  const atTs = todayAt(d.durAt, now)
+  const duration: Duration = d.dur === 0 ? { kind: 'min', min: durMinN } : d.dur === 1 ? { kind: 'until', at: atTs } : { kind: 'day' }
+  const pointsOk = /^\d+$/.test(d.points) && pointsN >= 10 && pointsN <= 200
+  const minOk = /^\d+$/.test(d.minutes) && minN >= 1 && minN <= 60
+  const durOk = d.dur === 0 ? /^\d+$/.test(d.durMin) && durMinN >= 5 && durMinN <= 720 : d.dur === 1 ? Number.isFinite(atTs) && atTs > now + 5 * MIN : true
+  const cost = pointsOk ? reach * pointsN : 0
   const left = Math.max(0, NOTIF_LIMIT - notifUsed)
   const remaining = Math.max(0, budgetLeft(now))
-  const limit = left === 0 && d.step !== 'sent'
-  const budgetErr = d.step === 'form' && !generic && starsOk && !minimum && cost > remaining
-  const blocked = minimum || limit || budgetErr || !starsOk || !minOk || !d.title.trim()
-  const locked = d.step !== 'form'
-  const who = whoText(audience, sex, d.ages, lang)
+  const budgetErr = pointsOk && !r.below && cost > remaining
+  const blocked = r.below || left === 0 || budgetErr || !pointsOk || !minOk || !durOk || !d.title.trim()
 
-  const chooseAud = (i: number) => d.set(AUD[i] === 'all' ? { aud: i, ages: [0, 1, 2, 3, 4] } : { aud: i })
-  const toggleAge = (i: number) => d.set({ ages: d.ages.includes(i) ? d.ages.filter(x => x !== i) : [...d.ages, i].sort((a, b) => a - b) })
+  const toggle = (k: 'ages' | 'spend' | 'time', i: number) => d.set({ [k]: d[k].includes(i) ? d[k].filter(x => x !== i) : [...d[k], i].sort((a, b) => a - b), confirm: false })
   const send = async () => {
     if (busy) return
     setBusy(true)
     try {
-      const o = await sendOffer({ audience, sex, ages: d.ages, title: d.title, stars: starsN, minutes: minN, duration: d.duration })
-      d.set({ step: 'sent', sentId: o.id })
+      const o = await sendActivation({ title: d.title, desc: d.desc, points: pointsN, minutes: minN, duration, ...w })
+      if (o) d.reset()
     } finally { setBusy(false) }
   }
 
-  const reachRow = (
-    <div className="flex items-center justify-between rounded-lg border bg-sunken px-4 py-3">
-      <div><p className="admin-label">{t('O primesc acum', 'Reaches now')}</p><p className="admin-caption text-muted-foreground">{who}</p></div>
-      {minimum ? <p className="admin-body text-muted-foreground">{t('prea puțini oameni ca să afișăm cifra', 'too few people to show the figure')}</p>
-        : <p className="flex items-baseline gap-2"><span className="admin-kpi rounded-sm bg-brand px-2 text-brand-foreground tabular-nums" data-testid="reach">{n(reach)}</span><span className="admin-body text-muted-foreground">{t(`${de(reach).trim()} oameni`.trim(), 'people')}</span></p>}
-    </div>
-  )
-
-  let footer
-  if (d.step === 'confirm') {
-    footer = (
-      <div data-slot="card-footer" className="px-6">
-        <div role="group" aria-label={t('Confirmare', 'Confirmation')} className="flex w-full items-center justify-between gap-4 rounded-lg border bg-sunken px-4 py-3">
-          <div>
-            <p className="admin-label">{t(`Trimiți oferta la ${n(reach)}${de(reach)} oameni?`, `Send the offer to ${n(reach)} people?`)}</p>
-            <p className="admin-caption text-muted-foreground">{generic ? t('Nu costă stele', 'It costs no stars') : t(`Costă cel mult ${n(cost)}${de(cost)} stele`, `It costs at most ${n(cost)} stars`)}{left === 1 ? t(' și folosește ultima notificare de azi.', ' and uses your last notification today.') : t(` și folosește o notificare din cele ${left} rămase azi.`, ` and uses one of your ${left} remaining notifications today.`)}</p>
-          </div>
-          <div className="flex shrink-0 gap-2"><Btn v="outline" onClick={() => d.set({ step: 'form' })} disabled={busy}>{t('Înapoi', 'Back')}</Btn><Btn onClick={send} disabled={busy}>{t('Trimite acum', 'Send now')} <Send /></Btn></div>
-        </div>
-      </div>
-    )
-  } else if (d.step === 'sent') {
-    footer = <div data-slot="card-footer" className="flex items-center justify-end gap-2 px-6"><Btn v="outline" onClick={d.reset}>{t('Ofertă nouă', 'New offer')}</Btn><Btn onClick={() => { if (d.sentId) select(d.sentId); onNav('a3') }}>{t('Vezi rezultatul', 'See the result')} <ArrowRight /></Btn></div>
-  } else {
-    footer = <div data-slot="card-footer" className="flex items-center justify-end gap-2 px-6"><Btn v="outline" onClick={d.reset}>{t('Renunță', 'Cancel')}</Btn><Btn onClick={() => d.set({ step: 'confirm' })} disabled={blocked}>{t('Trimite oferta', 'Send offer')} <Send /></Btn></div>
-  }
-
-  const form = (
-    <div data-slot="card" className={cx(CARD, 'gap-6')}>
-      <CardHeader title={t('Ofertă nouă', 'New offer')} desc={t('Pleacă direct pe telefoanele oamenilor, în aplicația festivalului.', 'Goes straight to people’s phones, in the festival app.')} />
-      <div data-slot="card-content" className="grid gap-5 px-6">
-        {d.step === 'sent' && <AlertBox icon={<CircleCheck />} title={t('Oferta a plecat', 'The offer is out')} text={t(`${n(reach)}${de(reach)} oameni o primesc acum. Vizitele apar în Rezultate.`, `${n(reach)} people are getting it now. Visits show up in Results.`)} />}
-        {limit && <AlertBox icon={<BellOff />} destructive title={t('Limită de notificări atinsă', 'Notification limit reached')} text={t(`Ai trimis toate cele ${NOTIF_LIMIT} notificări de azi. Poți trimite din nou mâine.`, `You’ve sent all ${NOTIF_LIMIT} notifications for today. You can send again tomorrow.`)} />}
-        <div className="grid gap-2">
-          <p data-slot="label" className={LABEL}>{t('Public', 'Audience')}</p>
-          <ToggleGroup label={t('Public', 'Audience')} options={[t('Zona mea', 'My zone'), t('Zona vecină', 'Next zone'), t('Retargetare', 'Retargeting'), t('Toată lumea', 'Everyone')]} chosen={d.aud} disabled={locked} onChoose={chooseAud} />
-          {minimum ? <p className="text-sm text-destructive">{t('Publicul e sub pragul minim. Alege un public mai mare.', 'This audience is below the minimum. Pick a larger one.')}</p>
-            : generic ? <p className="text-sm text-muted-foreground">{t('Toată lumea primește o ofertă generică, fără zonă.', 'Everyone gets a generic offer, with no zone.')}</p> : null}
-        </div>
-        <div className="grid gap-4 rounded-lg border px-4 py-4">
-          <div><p className="admin-label">{t('Demografic', 'Demographics')}</p><p className="admin-caption text-muted-foreground">{t('Restrângi publicul după sex și vârstă. Sub 16 ani nu intră.', 'Narrow the audience by sex and age. Under-16s are not included.')}</p></div>
-          <div className="grid gap-2"><p data-slot="label" className={LABEL}>{t('Sex', 'Sex')}</p><ToggleGroup label={t('Sex', 'Sex')} options={[t('Toți', 'All'), t('Femei', 'Women'), t('Bărbați', 'Men')]} chosen={d.sex} disabled={locked} onChoose={i => d.set({ sex: i })} /></div>
-          <div className="grid gap-2"><p data-slot="label" className={LABEL}>{t('Vârstă', 'Age')}</p><MultiToggle label={t('Vârstă', 'Age')} options={AGE_BANDS} chosen={d.ages} disabled={locked} onToggle={toggleAge} /></div>
-        </div>
-        <Field id="of-text" label={t('Text scurt', 'Short text')} value={d.title} maxLength={40} disabled={locked} onChange={v => d.set({ title: v.slice(0, 40) })} help={t('Cel mult 40 de caractere. Apare în notificare.', '40 characters at most. Shown in the notification.')} error={!d.title.trim() && !locked ? t('Scrie textul ofertei.', 'Write the offer text.') : undefined} />
+  const about = (
+    <div data-slot="card" className={cx(CARD, 'gap-5 py-5')}>
+      <CardHeader title={t('Despre activare', 'About the activation')} desc={t('Ce văd oamenii în notificare și în aplicație.', 'What people see in the notification and in the app.')} />
+      <div data-slot="card-content" className="grid gap-4 px-6">
+        <Field id="ac-nume" label={t('Numele activării', 'Activation name')} value={d.title} maxLength={40} onChange={v => d.set({ title: v.slice(0, 40), confirm: false })} error={!d.title.trim() ? t('Scrie numele activării.', 'Write the activation name.') : undefined} />
+        <TextArea id="ac-desc" label={t('Descriere scurtă', 'Short description')} value={d.desc} maxLength={140} onChange={v => d.set({ desc: v, confirm: false })} help={t(`${d.desc.length} din 140 de caractere`, `${d.desc.length} of 140 characters`)} />
         <div className="grid grid-cols-2 gap-4">
-          <Field id="of-stele" label={t('Stele', 'Stars')} value={generic ? DASH : d.stars} inputMode="numeric" disabled={generic || locked} onChange={v => d.set({ stars: v.replace(/\D/g, '').slice(0, 3) })}
-            help={generic ? t('Oferta generică nu dă stele: vizita nu poate fi verificată.', 'A generic offer gives no stars: the visit can’t be verified.') : t('Între 10 și 200, pentru o vizită verificată.', 'Between 10 and 200, for one verified visit.')}
-            error={!starsOk ? t('Între 10 și 200, pentru o vizită verificată.', 'Between 10 and 200, for one verified visit.') : budgetErr ? t(`Buget insuficient: oferta costă cel mult ${n(cost)}${de(cost)} stele, iar în buget mai sunt ${n(remaining)}.`, `Not enough budget: the offer costs at most ${n(cost)} stars and ${n(remaining)} are left.`) : undefined} />
-          <Field id="of-min" label={t('Minute de vizită', 'Visit minutes')} value={generic ? DASH : d.minutes} inputMode="numeric" disabled={generic || locked} onChange={v => d.set({ minutes: v.replace(/\D/g, '').slice(0, 2) })}
-            help={generic ? undefined : t('Cât stă omul la stand ca vizita să se confirme.', 'How long someone stays for the visit to confirm.')}
-            error={!minOk ? t('Între 1 și 60 de minute.', 'Between 1 and 60 minutes.') : undefined} />
+          <Field id="ac-puncte" label={t('Puncte', 'Points')} value={d.points} inputMode="numeric" onChange={v => d.set({ points: v.replace(/\D/g, '').slice(0, 3), confirm: false })} error={!pointsOk ? t('Între 10 și 200.', 'Between 10 and 200.') : undefined} />
+          <Field id="ac-min" label={t('Minute minime', 'Minimum minutes')} value={d.minutes} inputMode="numeric" onChange={v => d.set({ minutes: v.replace(/\D/g, '').slice(0, 2), confirm: false })} error={!minOk ? t('Între 1 și 60.', 'Between 1 and 60.') : undefined} />
         </div>
-        <div className="grid gap-2"><p data-slot="label" className={LABEL}>{t('Durată', 'Duration')}</p><ToggleGroup label={t('Durată', 'Duration')} options={[t('30 min', '30 min'), t('1 oră', '1 hour'), t('Până la închidere', 'Until closing')]} chosen={d.duration} disabled={locked} onChoose={i => d.set({ duration: i as 0 | 1 | 2 })} /></div>
-        {reachRow}
+        <p className="admin-caption -mt-2 text-muted-foreground">{t(`Primește punctele cine stă cel puțin ${minOk ? minN : '…'} minute la cel mult ${AROUND_M} m de stand.`, `People get the points by staying at least ${minOk ? minN : '…'} minutes within ${AROUND_M} m of the booth.`)}</p>
+        <div className="grid gap-2">
+          <p data-slot="label" className={LABEL}>{t('Cât ține activarea', 'How long it runs')}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <ToggleGroup label={t('Cât ține activarea', 'How long it runs')} options={[t('Minute', 'Minutes'), t('Până la ora', 'Until'), t('Toată ziua', 'All day')]} chosen={d.dur} onChoose={i => d.set({ dur: i, confirm: false })} />
+            {d.dur === 0 && <span className="flex items-center gap-2"><input aria-label={t('Minute', 'Minutes')} inputMode="numeric" value={d.durMin} onChange={e => d.set({ durMin: e.target.value.replace(/\D/g, '').slice(0, 3), confirm: false })} className={cx(INPUT, 'h-8 w-20')} /><span className="admin-caption text-muted-foreground">min</span></span>}
+            {d.dur === 1 && <input type="time" aria-label={t('Până la ora', 'Until')} value={d.durAt} onChange={e => d.set({ durAt: e.target.value, confirm: false })} className={cx(INPUT, 'h-8 w-28')} />}
+          </div>
+          {!durOk ? <p className="text-sm text-destructive">{d.dur === 0 ? t('Între 5 și 720 de minute.', 'Between 5 and 720 minutes.') : t('Alege o oră care n-a trecut încă.', 'Pick a time that hasn’t passed yet.')}</p>
+            : <p className="admin-caption text-muted-foreground">{d.dur === 2 ? t('Până la închiderea festivalului.', 'Until the festival closes.') : t(`Se încheie la ${hhmm(untilOf(duration, now))}.`, `Ends at ${hhmm(untilOf(duration, now))}.`)}</p>}
+        </div>
       </div>
-      {footer}
     </div>
   )
 
-  const poolWord = { mine: t('din zonă', 'in the zone'), next: t('din zona vecină', 'in the next zone'), retarget: t('care au trecut pe la teren', 'who passed by'), all: '' }[audience]
-  const fem = live.people.filter(p => p.sx === 'f').length
-  const male = live.people.filter(p => p.sx === 'm').length
-  const ageRows = d.ages.map(i => [AGE_BANDS[i], live.people.filter(p => p.ab === i).length] as const)
-  const breakdown = generic || minimum ? null : (
-    <div data-slot="card" className={cx(CARD, 'gap-4')}>
-      <CardHeader title={t('Publicul ales', 'Selected audience')} desc={t(`${n(reach)} din cei ${n(live.pool)} ${poolWord}`, `${n(reach)} of the ${n(live.pool)} ${poolWord}`)} />
-      <div data-slot="card-content" className="grid gap-2 px-6">
-        {sex !== 'm' && <MeterRow label={t('Femei', 'Women')} value={gate(fem)} of={reach} />}
-        {sex !== 'f' && <MeterRow label={t('Bărbați', 'Men')} value={gate(male)} of={reach} />}
-        <div className="my-1 border-t" />
-        {ageRows.map(([label, v]) => <MeterRow key={label} label={label} value={gate(v)} of={reach} />)}
+  const audienceCard = (
+    <div data-slot="card" className={cx(CARD, 'gap-5 py-5')}>
+      <CardHeader title={t('Publicul', 'Audience')} desc={t('Cine primește activarea pe telefon.', 'Who gets the activation on their phone.')} />
+      <div data-slot="card-content" className="grid gap-4 px-6">
+        <div className="grid gap-2">
+          <p data-slot="label" className={LABEL}>{t('Zonă', 'Area')}</p>
+          <ToggleGroup label={t('Zonă', 'Area')} options={[t('Zona mea', 'My zone'), t('Rază', 'Radius'), t('Toată lumea', 'Everyone')]} chosen={d.aud} onChoose={i => d.set({ aud: i, confirm: false })} />
+          {audience === 'radius' && <ToggleGroup label={t('Raza', 'Radius')} options={RADII.map(m => `${m} m`)} chosen={RADII.indexOf(d.radius as (typeof RADII)[number])} onChoose={i => d.set({ radius: RADII[i], confirm: false })} />}
+        </div>
+        <div className="grid gap-2"><p data-slot="label" className={LABEL}>{t('Sex', 'Sex')}</p><ToggleGroup label={t('Sex', 'Sex')} options={[t('Toți', 'All'), t('Femei', 'Women'), t('Bărbați', 'Men')]} chosen={d.sex} onChoose={i => d.set({ sex: i, confirm: false })} /></div>
+        <div className="grid gap-2"><p data-slot="label" className={LABEL}>{t('Vârstă', 'Age')}</p><MultiToggle label={t('Vârstă', 'Age')} options={AGE_BANDS} chosen={d.ages} onToggle={i => toggle('ages', i)} /></div>
+        <div className="grid gap-2"><p data-slot="label" className={LABEL}>{t('Bani cheltuiți azi (lei)', 'Spent today (lei)')}</p><MultiToggle label={t('Bani cheltuiți azi', 'Spent today')} options={SPEND_BANDS.map(b => b.replace(' lei', ''))} chosen={d.spend} onToggle={i => toggle('spend', i)} /></div>
+        <div className="grid gap-2"><p data-slot="label" className={LABEL}>{t('De cât timp e în festival', 'Time at the festival')}</p><MultiToggle label={t('De cât timp e în festival', 'Time at the festival')} options={['< 1 h', '1–3 h', '3–6 h', '6 h+']} chosen={d.time} onToggle={i => toggle('time', i)} /></div>
+        <div className="grid gap-2"><p data-slot="label" className={LABEL}>{t('A fost azi la alte activări', 'Joined other activations today')}</p><ToggleGroup label={t('A fost azi la alte activări', 'Joined other activations today')} options={[t('Oricum', 'Either'), t('Da', 'Yes'), t('Nu', 'No')]} chosen={d.other} onChoose={i => d.set({ other: i, confirm: false })} /></div>
+        {[d.ages, d.spend, d.time].some(x => x.length === 0) && <p className="admin-caption text-muted-foreground">{t('Un filtru fără nimic ales nu restrânge publicul.', 'A filter with nothing selected doesn’t narrow the audience.')}</p>}
       </div>
     </div>
   )
+
+  const footer = d.confirm ? (
+    <div role="group" aria-label={t('Confirmare', 'Confirmation')} className="grid gap-3 rounded-lg border bg-sunken p-3">
+      <p className="admin-label">{t(`Trimiți activarea la ${n(reach)}${de(reach)} oameni?`, `Send the activation to ${n(reach)} people?`)}</p>
+      <p className="admin-caption text-muted-foreground">{t(`Costă cel mult ${n(cost)}${de(cost)} puncte și folosește o notificare din cele ${left} rămase azi.`, `It costs at most ${n(cost)} points and uses one of your ${left} remaining notifications today.`)}</p>
+      <div className="flex gap-2"><Btn s="sm" v="outline" onClick={() => d.set({ confirm: false })} disabled={busy}>{t('Înapoi', 'Back')}</Btn><Btn s="sm" onClick={send} disabled={busy}>{t('Lansează acum', 'Launch now')} <Rocket /></Btn></div>
+    </div>
+  ) : (
+    <div className="flex gap-2"><Btn v="outline" onClick={d.reset}>{t('Renunță', 'Cancel')}</Btn><Btn className="flex-1" onClick={() => d.set({ confirm: true })} disabled={blocked}>{t('Lansează activarea', 'Launch activation')} <Rocket /></Btn></div>
+  )
+
   const side = (
-    <div className="grid content-start gap-(--space-admin-gap)">
-      {breakdown}
-      <StatCard name={t('O primesc', 'Recipients')} value={minimum ? DASH : n(reach)} foot={minimum ? t('sub pragul minim', 'below the minimum') : who} />
-      <StatCard name={t('Cost maxim', 'Maximum cost')} value={generic || minimum || !starsOk ? DASH : n(cost)} unit={generic || minimum || !starsOk ? undefined : t('stele', 'stars')}
-        foot={generic ? t('oferta generică nu costă stele', 'a generic offer costs no stars') : minimum ? t('se calculează când publicul trece de prag', 'calculated once the audience is large enough') : starsOk ? t(`${n(reach)} × ${starsN}, dacă vin toți`, `${n(reach)} × ${starsN}, if everyone comes`) : t('alege numărul de stele', 'pick the number of stars')} />
-      <StatCard name={t('Notificări rămase azi', 'Notifications left today')} value={String(left)} foot={t(`din ${NOTIF_LIMIT}, limita organizatorului`, `of ${NOTIF_LIMIT}, the organiser’s limit`)} />
+    <div data-slot="card" className={cx(CARD, 'gap-4 py-5')}>
+      <CardHeader title={t('Publicul ales', 'Selected audience')} desc={who} />
+      <div data-slot="card-content" className="grid gap-4 px-6">
+        <div className="flex items-baseline justify-between rounded-lg border bg-sunken px-4 py-3">
+          <p className="admin-label">{t('O primesc acum', 'Reaches now')}</p>
+          {r.below ? <p className="admin-caption text-muted-foreground">{t('prea puțini oameni', 'too few people')}</p> : <p className="flex items-baseline gap-2"><span className="admin-kpi rounded-sm bg-brand px-2 text-brand-foreground tabular-nums" data-testid="reach">{n(reach)}</span><span className="admin-caption text-muted-foreground">{t(`din ${n(r.pool)}`, `of ${n(r.pool)}`)}</span></p>}
+        </div>
+        {r.below ? <p className="text-sm text-destructive">{t('Publicul e sub pragul minim. Lărgește zona sau filtrele.', 'This audience is below the minimum. Widen the area or the filters.')}</p> : <Breakdown people={r.people} show={['sex', 'age', 'spend']} />}
+        <div className="grid grid-cols-2 gap-3 border-t pt-3">
+          <div><p className="admin-caption text-muted-foreground">{t('Cost maxim', 'Maximum cost')}</p><p className="admin-heading tabular-nums">{r.below || !pointsOk ? DASH : t(`${n(cost)} puncte`, `${n(cost)} points`)}</p></div>
+          <div><p className="admin-caption text-muted-foreground">{t('Notificări rămase azi', 'Notifications left today')}</p><p className="admin-heading tabular-nums">{left} {t(`din ${NOTIF_LIMIT}`, `of ${NOTIF_LIMIT}`)}</p></div>
+        </div>
+        {budgetErr && <p className="text-sm text-destructive">{t(`Buget insuficient: mai sunt ${n(remaining)}${de(remaining)} puncte azi.`, `Not enough budget: ${n(remaining)} points left today.`)}</p>}
+        {left === 0 && <AlertBox icon={<BellOff />} destructive title={t('Limită de notificări atinsă', 'Notification limit reached')} text={t('Poți trimite din nou mâine.', 'You can send again tomorrow.')} />}
+        {footer}
+      </div>
     </div>
   )
 
   return (
-    <AdminShell active="a2" onNav={onNav} crumb={t('Ofertă nouă', 'New offer')}
-      right={d.step === 'sent' && sentOffer ? <StatusBadge dot="bg-success">{t(`Trimisă la ${hhmm(sentOffer.offer.sentAt)}`, `Sent at ${hhmm(sentOffer.offer.sentAt)}`)}</StatusBadge> : undefined}
-      title={t('Ofertă nouă', 'New offer')}
-      context={<>{zoneTotal < PRIVACY_MIN ? t('Terenul de padel BT · Promenadă · prea puțini oameni în zonă ca să afișăm cifra', 'BT padel court · Promenade · too few people in the zone to show the figure') : t(`Terenul de padel BT · Promenadă · ${n(zoneTotal)}${de(zoneTotal)} oameni în zonă acum`, `BT padel court · Promenade · ${n(zoneTotal)} people in the zone now`)}</>}>
-      <div className="grid grid-cols-[minmax(0,600px)_minmax(0,320px)] gap-(--space-admin-gap)">{form}{side}</div>
+    <AdminShell active="a2" onNav={onNav} crumb={t('Activare nouă', 'New activation')} title={t('Activare nouă', 'New activation')} context={<>{t('Standul BT · Promenadă · o singură activare poate rula la un moment dat', 'BT booth · Promenade · only one activation can run at a time')}</>}>
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,340px)] items-start gap-(--space-admin-gap)">{about}{audienceCard}{side}</div>
+    </AdminShell>
+  )
+}
+
+function LiveActivation({ a, now, onNav }: { a: AdminOffer; now: number; onNav(v: View): void }) {
+  const { t, n, de, lang } = useFmt()
+  useLive(s => s.pings)
+  const [ask, setAsk] = useState<'end' | 'delete' | null>(null)
+  const o = a.offer
+  const at = Math.floor(now / 5000) * 5000
+  const f = funnel(a, now)
+  const nearPeople = aroundStand(at)
+  const near = nearPeople.length
+  const val = (x: number) => { const g = gate(x); return g == null ? DASH : n(g) }
+  const left = o.until > 0 ? Math.max(0, Math.ceil((o.until - now) / MIN)) : null
+
+  const b0 = Math.floor(o.sentAt / STEP5) * STEP5
+  const nb = Math.min(24, Math.max(8, Math.ceil((now - b0) / STEP5) + 1))
+  const first = Math.max(0, Math.ceil((now - b0) / STEP5) - nb + 1)
+  const slots = Array.from({ length: nb }, (_, k) => b0 + (first + k) * STEP5)
+  const values = slots.map(s => (s > now ? null : aroundStand(Math.min(now, s + STEP5)).length))
+  const came = slots.map(s => a.real.visitAt.filter(x => x < s + STEP5).length)
+  const peak = Math.max(4, ...values.map(v => v ?? 0), ...came)
+  const hl = slots.findIndex(s => now >= s && now < s + STEP5)
+
+  const tools = ask ? (
+    <div role="group" aria-label={t('Confirmare', 'Confirmation')} className="flex items-center gap-3 rounded-lg border bg-card px-4 py-2">
+      <p className="admin-label">{ask === 'end' ? t('Închei activarea acum? Trece în Rezultate.', 'End the activation now? It moves to Results.') : t('Ștergi activarea? Dispare de pe telefoane și din Rezultate.', 'Delete the activation? It disappears from phones and from Results.')}</p>
+      <Btn s="sm" v="outline" onClick={() => setAsk(null)}>{t('Nu', 'No')}</Btn>
+      <Btn s="sm" v={ask === 'delete' ? 'destructive' : 'default'} onClick={() => { const id = o.id; const kind = ask; setAsk(null); void (kind === 'end' ? endActivation(id) : deleteActivation(id)) }}>{ask === 'end' ? t('Da, închei', 'Yes, end it') : t('Da, șterg', 'Yes, delete')}</Btn>
+    </div>
+  ) : (
+    <div className="flex gap-2"><Btn s="sm" v="outline" onClick={() => setAsk('end')}><Square /> {t('Închei acum', 'End now')}</Btn><Btn s="sm" v="outline" onClick={() => setAsk('delete')} className="text-destructive"><Trash2 /> {t('Șterge activarea', 'Delete activation')}</Btn></div>
+  )
+
+  const reward = t(`${o.stars}${de(o.stars)} puncte pentru ${o.minutes}${de(o.minutes)} minute la cel mult ${AROUND_M} m`, `${o.stars} points for ${o.minutes} minutes within ${AROUND_M} m`)
+  const summary = (
+    <div data-slot="card" className={cx(CARD, 'gap-3 py-5')}>
+      <CardHeader title={o.title} desc={o.desc} action={<BrandBadge>Live</BrandBadge>} />
+      <div data-slot="card-content" className="grid gap-1 px-6">
+        <p className="admin-caption text-muted-foreground">{t('Public', 'Audience')}: <span className="text-foreground">{whoText(o, lang)}</span></p>
+        <p className="admin-caption text-muted-foreground">{t('Recompensă', 'Reward')}: <span className="text-foreground">{reward}</span></p>
+        <p className="admin-caption text-muted-foreground">{t('Durată', 'Duration')}: <span className="text-foreground">{t(`pornită la ${hhmm(o.sentAt)}`, `started at ${hhmm(o.sentAt)}`)}{left == null ? t(', toată ziua', ', all day') : t(`, se încheie la ${hhmm(o.until)} (mai ține ${left} min)`, `, ends at ${hhmm(o.until)} (${left} min left)`)}</span></p>
+      </div>
+    </div>
+  )
+
+  const kpis = (
+    <div className="grid grid-cols-4 gap-(--space-admin-gap)">
+      <StatCard name={t(`În jurul activării (${AROUND_M} m)`, `Around the activation (${AROUND_M} m)`)} value={near && near < PRIVACY_MIN ? DASH : n(near)} foot={t('acum, după GPS-ul telefoanelor', 'now, from phone GPS')} />
+      <StatCard name={t('Au primit notificarea', 'Got the notification')} value={val(f.received)} foot={t(`${n(a.reach)} în public la lansare; crește când intră oameni noi`, `${n(a.reach)} in the audience at launch; grows as new people enter`)} />
+      <StatCard name={t('Au venit', 'Came')} value={val(f.came)} foot={t(`au stat ${o.minutes}${de(o.minutes)} minute, verificat de telefon`, `stayed ${o.minutes} minutes, verified by the phone`)} />
+      <StatCard name={t('Puncte acordate', 'Points given')} value={gate(f.came) == null ? DASH : n(f.spent)} unit={t(`din ${n(a.budget)}`, `of ${n(a.budget)}`)} foot={t('se oprește singură la buget', 'stops on its own at the budget')} />
+    </div>
+  )
+
+  const chart = (
+    <div data-slot="card" className={cx(CARD, 'gap-4')}>
+      <CardHeader title={t('Cum performează', 'How it performs')} desc={t(`Din 5 în 5 minute, de la lansare: oameni în jur de ${AROUND_M} m și câți au venit`, `Every 5 minutes since launch: people within ${AROUND_M} m and how many came`)} />
+      <div data-slot="card-content" className="grid gap-3 px-6">
+        <Legend items={[['bar', t(`În jur de ${AROUND_M} m`, `Within ${AROUND_M} m`)], ['hl', t('Acum', 'Now')], ['line', t('Au venit, cumulat', 'Came, cumulative')]]} />
+        <BarChart values={values} compare={came} labels={slots.map((s, k) => (k % 2 ? '' : hhmm(s)))} highlight={hl} h={150} max={Math.ceil((peak * 1.2) / 4) * 4} aria={t('Oameni în jurul activării și vizite, din 5 în 5 minute.', 'People around the activation and visits, every 5 minutes.')} />
+      </div>
+    </div>
+  )
+
+  const whoCard = (
+    <div data-slot="card" className={cx(CARD, 'gap-4')}>
+      <CardHeader title={t('Cine e în jur acum', 'Who is around now')} desc={t(`La cel mult ${AROUND_M} m de stand`, `Within ${AROUND_M} m of the booth`)} />
+      <div data-slot="card-content" className="px-6">{near === 0 ? <p className="text-sm text-muted-foreground">{t('Încă nimeni în jur.', 'No one around yet.')}</p> : near < PRIVACY_MIN ? <p className="text-sm text-muted-foreground">{t('Sub pragul de afișare.', 'Below the display threshold.')}</p> : <Breakdown people={nearPeople} show={['sex', 'age']} />}</div>
+    </div>
+  )
+
+  return (
+    <AdminShell active="a2" onNav={onNav} crumb={t('Activare', 'Activation')} right={<BrandBadge>Live</BrandBadge>} title={t('Activare live', 'Live activation')} tools={tools}
+      context={<>{t('Standul BT · Promenadă · o singură activare poate rula la un moment dat', 'BT booth · Promenade · only one activation can run at a time')}</>}>
+      <div className="grid gap-(--space-admin-gap)">
+        {summary}
+        {kpis}
+        <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-(--space-admin-gap)">{chart}{whoCard}</div>
+      </div>
     </AdminShell>
   )
 }

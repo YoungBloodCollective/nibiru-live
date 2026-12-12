@@ -130,7 +130,7 @@ Rândul de sus din Gașca arată calea: „2 telefoane conectate prin WiFi”, �
 
 **Ce spunem cinstit, dacă întreabă juriul:** merge cât aplicația e deschisă (iOS o oprește în buzunar); prin WiFi merge oriunde ajunge rețeaua festivalului, fără internet; fără WiFi, legătura directă are zeci de metri și mesajele sar din telefon în telefon.
 
-## Intranetul festivalului (oferte, stele, gașca pe zone)
+## Intranetul festivalului (activări, puncte, gașca pe zone)
 
 Aplicația pornește acum pe noul aspect: patru file jos (Acasă, Gașcă, Hartă, Profil). Vechiul aspect rămâne la `?clasic`. Adminul brandului e la `/?admin`, pe laptop.
 
@@ -140,16 +140,16 @@ Aplicația pornește acum pe noul aspect: patru file jos (Acasă, Gașcă, Hart�
 - Fără telefoane: deschide în același browser `/?admin` și `/?profil=ana` în două taburi. Se văd între ele.
 
 **Pe scenă:**
-1. Adminul, „Ofertă nouă”: „Meci de padel”, 50 de stele, 20 de minute, zona mea, „Trimite”, apoi confirmă. Live arată câte telefoane sunt acum în zona terenului.
+1. Adminul, „Activare”, „Creează activare nouă”: „Meci de padel cu BT”, 50 de puncte, 20 de minute minime, zona mea, „Lansează activarea”, apoi „Lansează acum”. Pagina devine dashboard-ul live: câți sunt la 20 m de stand, câți au primit notificarea, câți au venit. Live Dashboard arată radarul din jurul standului.
    > „Brandul vede doar zone și totaluri. Sub 5 oameni nu primește nicio cifră.”
 2. Pe telefon apare oferta în Acasă. „Vezi oferta”, „Merg acolo”: harta arată terenul de padel BT.
 3. Telefonul stă la teren. La demo timpul merge de 60 de ori mai repede: 20 de minute trec în 20 de secunde. Pe ecranul ofertei se vede cât ai stat.
-4. Vizita e verificată: „+50 stele” apare singur, în Profil soldul crește, iar în admin, la „Rezultate”, „Au venit” crește cu unu.
-   > „Nu scanezi nimic. Stelele vin pe brățară, iar brandul vede doar totalul.”
+4. Vizita e verificată: „+50 puncte” apare singur, în Profil soldul crește, iar în admin „Au venit” crește cu unu. „Închei acum” mută activarea în „Rezultate”, cu demografia celor care au fost în zonă.
+   > „Nu scanezi nimic. Punctele vin pe brățară, iar brandul vede doar totalul.”
 
 **Ce e real:** toate cifrele din admin vin de la telefoane: câți sunt în zonă, sex și vârstă, cine a primit oferta, cine a venit. Nu mai e nimic simulat. Sub 5 oameni adminul arată „—”; pentru demo-ul cu 3 telefoane deschideți adminul cu `?prag=1` (de exemplu `https://nibiru-admin.ybctech.ro/?prag=1`). Conversiile (plata cu brățara) nu există încă, așa că adminul nu le mai arată.
 
-**Mulțime simulată, separat de admin:** cu releul pornit, `npm run sim` pornește 180 de telefoane false care vorbesc exact protocolul telefoanelor adevărate: prezență pe zone cu sex și vârstă la 20 s, „primită” când vine o ofertă, iar o parte pornesc spre teren și trimit vizita după minutele cerute. Trimite și ultima oră de prezență, ca graficul din Live să fie plin. Deschide adminul înainte; dacă l-ai deschis după, apasă Enter în terminalul simulatorului și retrimite ora. Opțiuni: `--oameni=300`, `--releu=192.168.1.20`, `--fara-istoric`. Adminul nu știe că sunt simulate; oprești cu Ctrl+C.
+**Mulțime simulată, separat de admin:** cu releul pornit, `npm run sim` pornește 180 de telefoane false care vorbesc exact protocolul telefoanelor adevărate: prezență pe zone cu sex, vârstă, distanța față de stand, banii cheltuiți azi și timpul în festival la 20 s, „primită” când vine o activare, iar o parte pornesc spre teren și trimit vizita după minutele cerute. Trimite și ultima oră de prezență, ca graficul din Live să fie plin. Deschide adminul înainte; dacă l-ai deschis după, apasă Enter în terminalul simulatorului și retrimite ora. Opțiuni: `--oameni=300`, `--releu=192.168.1.20`, `--fara-istoric`. Adminul nu știe că sunt simulate; oprești cu Ctrl+C.
 
 **Ce rămâne de demo:** sexul și vârsta fiecărui telefon sunt alese la întâmplare la prima pornire. Când telefonul nu e chiar în festival, poziția pornește de la intrare și „Merg acolo” îl mută la teren, ca demo-ul să meargă din sală.
 

@@ -33,7 +33,7 @@ export function OfferBadge({ st }: { st: OfferState }) {
   const t = useT()
   if (st === 'generic') return <SecondaryBadge>{t('Ofertă generică', 'Generic offer')}</SecondaryBadge>
   if (st === 'expired') return <StatusBadge dot="bg-muted-foreground">{t('Expirată', 'Expired')}</StatusBadge>
-  if (st === 'budget') return <StatusBadge dot="bg-warning">{t('Stele terminate', 'Out of stars')}</StatusBadge>
+  if (st === 'budget') return <StatusBadge dot="bg-warning">{t('Puncte terminate', 'Out of points')}</StatusBadge>
   if (st === 'used') return <StatusBadge dot="bg-success">{t('Folosită', 'Used')}</StatusBadge>
   return <StatusBadge dot="bg-success">{t('Activă', 'Active')}</StatusBadge>
 }
@@ -55,7 +55,7 @@ function HomeOffer({ o }: { o: Offer }) {
         leftFig: `${o.minutes} min`,
         leftLabel: t('Cât stai', 'Time to stay'),
         rightTop: st === 'used' ? t('Ai primit', 'You got') : t('Primești', 'You get'),
-        rightFig: t(`+${o.stars} stele`, `+${o.stars} stars`),
+        rightFig: t(`+${o.stars} puncte`, `+${o.stars} points`),
         rightNote: t('pe brățară, după vizită', 'on your wristband, after the visit'),
         rightMuted: st === 'expired' || st === 'budget',
       })}
@@ -108,7 +108,7 @@ export function HomeScreen() {
       <Gap h={30} />
       <div className="px-(--space-gutter-feed)">
         <h2 className="user-section-lg"><span className="text-primary">{t('Oferte', 'Offers')}</span> {t('pentru tine', 'for you')}</h2>
-        <p className="user-body-sm mt-[5.5px] text-muted-foreground">{!offersOn ? t('Ofertele sunt oprite. Nu mai primești notificări de la branduri. Gașca și chatul rămân.', 'Offers are off. You no longer get notifications from brands. Your crew and chat stay.') : t('Vin de la brandurile din festival. Stelele ajung pe brățară.', 'From the brands at the festival. Stars go on your wristband.')}</p>
+        <p className="user-body-sm mt-[5.5px] text-muted-foreground">{!offersOn ? t('Ofertele sunt oprite. Nu mai primești notificări de la branduri. Gașca și chatul rămân.', 'Offers are off. You no longer get notifications from brands. Your crew and chat stay.') : t('Vin de la brandurile din festival. Punctele ajung pe brățară.', 'From the brands at the festival. Points go on your wristband.')}</p>
       </div>
       <Gap h={12} />
       {!offersOn ? (
@@ -132,7 +132,7 @@ export function HomeScreen() {
       <div className="flex flex-col gap-[14.5px] px-(--space-gutter)">
         <Action tone="sky" icon={<Users />} title={t('Găsește-ți gașca', 'Find your crew')} body={t('Vezi în ce zonă sunt prietenii tăi și scrie-le, chiar și când nu ai semnal.', 'See which zone your friends are in and message them, even with no signal.')} label={t('Deschide gașca', 'Open crew')} onClick={() => setTab('gasca')} />
         <Action tone="violet" icon={<MapPin />} title={t('Harta festivalului', 'Festival map')} body={t('Zone, standuri și scene, toate într-un loc.', 'Zones, booths and stages, all in one place.')} label={t('Deschide harta', 'Open map')} onClick={() => setTab('map')} />
-        <Action tone="yellow" icon={<Star />} title={t('Stelele tale', 'Your stars')} body={t('Vezi câte stele ai pe brățară și unde le poți cheltui.', 'See how many stars are on your wristband and where to spend them.')} label={t('Vezi stelele', 'See stars')} onClick={() => setTab('profile')} />
+        <Action tone="yellow" icon={<Star />} title={t('Punctele tale', 'Your points')} body={t('Vezi câte puncte ai pe brățară și unde le poți cheltui.', 'See how many points are on your wristband and where to spend them.')} label={t('Vezi punctele', 'See points')} onClick={() => setTab('profile')} />
       </div>
     </Phone>
   )

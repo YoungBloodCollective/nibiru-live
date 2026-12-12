@@ -1,13 +1,15 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Offer } from '../intranet/protocol'
+import type { Offer, Profile } from '../intranet/protocol'
 import type { ZoneId } from '../intranet/zones'
 
 export const ACTIVATION_BUDGET = 10_000
 export const NOTIF_LIMIT = 5
 export const HOME_ZONE: ZoneId = 'promenade'
 
-export interface RealCounts { received: number; conversions: number; visitAt: number[] }
+export interface RealCounts { received: number; receivedAt: number[]; visitAt: number[] }
+
+export interface Seen { sx?: 'f' | 'm'; ab?: number; sb?: number; tb?: number }
 
 export interface AdminOffer {
   offer: Offer
@@ -15,17 +17,23 @@ export interface AdminOffer {
   budget: number
   endedAt?: number
   real: RealCounts
+  seen: Record<string, Seen>
 }
+
+export interface Stay { from: number; to: number }
 
 interface AdminState {
   day: string
   notifUsed: number
   offers: AdminOffer[]
   realVisits: { at: number; min: number; sid?: string }[]
+  stays: Record<string, Stay[]>
   selected: string | null
   rollDay(): void
   addOffer(o: AdminOffer): void
+  removeOffer(id: string): void
   patchOffer(id: string, f: (o: AdminOffer) => AdminOffer): void
+  setStays(sid: string, list: Stay[]): void
   select(id: string | null): void
   addRealVisit(at: number, min: number, sid?: string): void
 }
@@ -42,22 +50,25 @@ export const useAdmin = create<AdminState>()(
       notifUsed: 0,
       offers: [],
       realVisits: [],
+      stays: {},
       selected: null,
       rollDay: () => {
         const today = dayKey()
         if (get().day === today) return
-        set({ day: today, notifUsed: 0, offers: [], realVisits: [], selected: null })
+        set({ day: today, notifUsed: 0, offers: [], realVisits: [], stays: {}, selected: null })
       },
       addOffer: o => set({ offers: [o, ...get().offers], notifUsed: get().notifUsed + 1, selected: o.offer.id }),
+      removeOffer: id => set({ offers: get().offers.filter(o => o.offer.id !== id), selected: get().selected === id ? null : get().selected }),
+      setStays: (sid, list) => set({ stays: { ...get().stays, [sid]: list.slice(-20) } }),
       patchOffer: (id, f) => set({ offers: get().offers.map(o => (o.offer.id === id ? f(o) : o)) }),
       select: selected => set({ selected }),
       addRealVisit: (at, min, sid) => set({ realVisits: [...get().realVisits, { at, min, sid }].slice(-2000) }),
     }),
-    { name: 'nibiru-live:admin:v2', partialize: ({ day, notifUsed, offers, realVisits, selected }) => ({ day, notifUsed, offers, realVisits, selected }) },
+    { name: 'nibiru-live:admin:v3', partialize: ({ day, notifUsed, offers, realVisits, stays, selected }) => ({ day, notifUsed, offers, realVisits, stays, selected }) },
   ),
 )
 
-export interface Ping { sid: string; zone: ZoneId | null; at: number; sx?: 'f' | 'm'; ab?: number }
+export interface Ping extends Profile { sid: string; at: number }
 
 interface LiveState {
   pings: Ping[]

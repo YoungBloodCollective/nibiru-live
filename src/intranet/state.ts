@@ -19,6 +19,8 @@ interface IntranetState {
   sent: Record<string, boolean>
   seenZones: ZoneId[]
   demo: { age: number; sex: 'f' | 'm' }
+  wallet: { day: string; lei: number }
+  arrived: { day: string; at: number }
   bannerClosed: Record<string, boolean>
   offerOpen: string | null
   crewView: CrewView
@@ -29,6 +31,8 @@ interface IntranetState {
   setIncognito(v: boolean): void
   setBgZones(v: boolean): void
   upsertOffer(o: Offer): boolean
+  removeOffer(id: string): void
+  today(now: number): { lei: number; at: number }
   addDwell(id: string, sec: number): number
   addVisit(v: Visit): void
   markSent(key: string): void
@@ -57,6 +61,8 @@ export const useIntranet = create<IntranetState>()(
       sent: {},
       seenZones: [],
       demo: { age: 18 + Math.floor(Math.random() * 14), sex: Math.random() < 0.5 ? 'f' : 'm' },
+      wallet: { day: '', lei: 0 },
+      arrived: { day: '', at: 0 },
       bannerClosed: {},
       offerOpen: null,
       crewView: 'zones',
@@ -71,6 +77,19 @@ export const useIntranet = create<IntranetState>()(
         if (cur && cur.rev >= o.rev) return false
         set({ offers: { ...get().offers, [o.id]: o } })
         return true
+      },
+      removeOffer: id => {
+        if (!get().offers[id]) return
+        set({ offers: Object.fromEntries(Object.entries(get().offers).filter(([k]) => k !== id)), offerOpen: get().offerOpen === id ? null : get().offerOpen })
+      },
+      today: now => {
+        const d = new Date(now)
+        const day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
+        let { wallet, arrived } = get()
+        if (wallet.day !== day) wallet = { day, lei: Math.round(Math.random() < 0.2 ? Math.random() * 40 : 40 + Math.random() * 380) }
+        if (arrived.day !== day) arrived = { day, at: now }
+        if (wallet !== get().wallet || arrived !== get().arrived) set({ wallet, arrived })
+        return { lei: wallet.lei, at: arrived.at }
       },
       addDwell: (id, sec) => {
         const v = (get().dwell[id] ?? 0) + sec
@@ -88,7 +107,7 @@ export const useIntranet = create<IntranetState>()(
     }),
     {
       name: `nibiru-live:intranet${PROFIL ? `:${PROFIL}` : ''}`,
-      partialize: s => ({ consent: s.consent, offersOn: s.offersOn, incognito: s.incognito, bgZones: s.bgZones, stars: s.stars, visits: s.visits, offers: s.offers, dwell: s.dwell, sent: s.sent, seenZones: s.seenZones, demo: s.demo, bannerClosed: s.bannerClosed }),
+      partialize: s => ({ consent: s.consent, offersOn: s.offersOn, incognito: s.incognito, bgZones: s.bgZones, stars: s.stars, visits: s.visits, offers: s.offers, dwell: s.dwell, sent: s.sent, seenZones: s.seenZones, demo: s.demo, wallet: s.wallet, arrived: s.arrived, bannerClosed: s.bannerClosed }),
     },
   ),
 )

@@ -21,12 +21,6 @@ export function zoneOf(p: XZ | null): ZoneId | null {
   return nearestZone(p)
 }
 
-export function nextZones(z: ZoneId): ZoneId[] {
-  const at = ZONE_BY_ID[z].at
-  const others = ZONES.filter(o => o.id !== z).sort((a, b) => Math.hypot(a.at[0] - at[0], a.at[1] - at[1]) - Math.hypot(b.at[0] - at[0], b.at[1] - at[1]))
-  return [z, others[0].id]
-}
-
 export function zoneName(z: ZoneId | null, lang: 'ro' | 'en') {
   return z ? ZONE_BY_ID[z][lang] : lang === 'en' ? 'No zone' : 'Fără zonă'
 }
@@ -44,8 +38,15 @@ export const PLACES: Record<string, Place> = {
   'nib-146': placeFor('nib-146', ['nib-146', 'nib-147']),
 }
 
-export function atPlace(p: XZ | null, place: Place, margin = 12) {
-  if (!p) return false
-  if (place.rings.some(r => pointInPolygon(p, r))) return true
-  return Math.hypot(p[0] - place.center[0], p[1] - place.center[1]) <= margin + 14
+export const STAND = PLACES['nib-146']
+
+export function distTo(p: XZ | null, place: Place) {
+  if (!p) return null
+  if (place.rings.some(r => pointInPolygon(p, r))) return 0
+  return Math.hypot(p[0] - place.center[0], p[1] - place.center[1])
+}
+
+export function atPlace(p: XZ | null, place: Place, margin = 20) {
+  const d = distTo(p, place)
+  return d !== null && d <= margin
 }

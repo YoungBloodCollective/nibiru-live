@@ -12,6 +12,7 @@ const BTN_V = {
   secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
   outline: 'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
   ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
+  destructive: 'bg-destructive text-white hover:bg-destructive/90',
 }
 const SVG4 = "[&_svg:not([class*='size-'])]:size-4"
 const BTN_S = {

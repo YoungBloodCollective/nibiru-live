@@ -53,19 +53,18 @@ export function StatCard({ name, value, unit, trend, foot }: { name: ReactNode; 
 
 export type View = 'a1' | 'a2' | 'a3'
 const NAV: [View, typeof Radio, string, string][] = [
-  ['a1', Radio, 'Live', 'Live'],
-  ['a2', Ticket, 'Ofertă nouă', 'New offer'],
+  ['a1', Radio, 'Live Dashboard', 'Live Dashboard'],
+  ['a2', Ticket, 'Activare', 'Activation'],
   ['a3', ChartColumn, 'Rezultate', 'Results'],
 ]
 
-export function AdminShell({ active, onNav, crumb, right, title, context, children }: { active: View; onNav(v: View): void; crumb: ReactNode; right?: ReactNode; title: ReactNode; context: ReactNode; children: ReactNode }) {
+export function AdminShell({ active, onNav, crumb, right, title, context, tools, children }: { active: View; onNav(v: View): void; crumb: ReactNode; right?: ReactNode; title: ReactNode; context: ReactNode; tools?: ReactNode; children: ReactNode }) {
   const t = useT()
   return (
     <div className="flex min-h-screen bg-background">
       <aside className="flex w-(--size-sidebar) shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
-        <div className="flex h-(--size-topbar) items-center gap-2 border-b border-sidebar-border px-5"><span className="admin-heading">{t('Intranetul festivalului', 'Festival intranet')}</span></div>
-        <div className="px-5 pt-5 pb-2"><p className="admin-caption text-muted-foreground">{t('Activare', 'Activation')}</p><p className="admin-label">{t('Terenul de padel BT', 'BT padel court')}</p></div>
-        <nav aria-label={t('Panou', 'Dashboard')} className="grid gap-1 px-3 py-2">
+        <div className="flex h-(--size-topbar) items-center gap-2 border-b border-sidebar-border px-5"><span className="admin-heading">Orbita Nibiru</span></div>
+        <nav aria-label={t('Panou', 'Dashboard')} className="grid gap-1 px-3 py-4">
           {NAV.map(([id, Icon, ro, en]) => (
             <a key={id} href={`#${id}`} onClick={e => { e.preventDefault(); onNav(id) }} aria-current={id === active ? 'page' : undefined} className="admin-label flex h-9 items-center gap-2.5 rounded-md px-3 text-sidebar-foreground outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-sidebar-ring/50 aria-[current=page]:bg-sidebar-primary aria-[current=page]:text-sidebar-primary-foreground"><Icon className="size-4" aria-hidden />{t(ro, en)}</a>
           ))}
@@ -74,11 +73,11 @@ export function AdminShell({ active, onNav, crumb, right, title, context, childr
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-(--size-topbar) shrink-0 items-center justify-between border-b bg-background px-(--space-admin-pad)">
-          <nav aria-label={t('Ești aici', 'You are here')} className="admin-body flex items-center gap-2 text-muted-foreground">{t('Terenul de padel BT', 'BT padel court')} <ChevronRight className="size-4" aria-hidden /> <span className="admin-label text-foreground">{crumb}</span></nav>
+          <nav aria-label={t('Ești aici', 'You are here')} className="admin-body flex items-center gap-2 text-muted-foreground">BT <ChevronRight className="size-4" aria-hidden /> <span className="admin-label text-foreground">{crumb}</span></nav>
           <div className="flex items-center gap-3">{right}</div>
         </header>
         <main className="flex-1 bg-sunken p-(--space-admin-pad)">
-          <div className="mb-(--space-admin-pad)"><h1 className="admin-title">{title}</h1><p className="admin-body text-muted-foreground">{context}</p></div>
+          <div className="mb-(--space-admin-gap) flex flex-wrap items-end justify-between gap-4"><div><h1 className="admin-title">{title}</h1><p className="admin-body text-muted-foreground">{context}</p></div>{tools}</div>
           {children}
         </main>
       </div>
@@ -96,8 +95,8 @@ export function FunnelRow({ name, def, width, value, pct, last, extra }: { name:
   )
 }
 
-export function BarChart({ values, labels, highlight, compare, max, aria }: { values: (number | null)[]; labels: string[]; highlight: number; compare?: number[]; max: number; aria: string }) {
-  const W = 560, H = 220, L = 34, R = 552, B = 204, T = 14
+export function BarChart({ values, labels, highlight, compare, max, aria, h = 220 }: { values: (number | null)[]; labels: string[]; highlight: number; compare?: number[]; max: number; aria: string; h?: number }) {
+  const W = 560, H = h, L = 34, R = 552, B = h - 16, T = 14
   const step = (R - L) / values.length
   const bw = step * 0.56
   const y = (v: number) => B - ((B - T) * v) / max
@@ -142,7 +141,7 @@ export function Legend({ items }: { items: ['bar' | 'hl' | 'line', string][] }) 
   )
 }
 
-const TG = 'inline-flex h-9 w-auto min-w-0 shrink-0 items-center justify-center gap-2 rounded-none border border-l-0 border-input bg-transparent px-3 text-sm font-medium whitespace-nowrap shadow-none transition-[color,box-shadow] outline-none first:rounded-l-md first:border-l last:rounded-r-md hover:bg-accent hover:text-accent-foreground focus:z-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
+const TG = 'inline-flex h-8 w-auto min-w-0 shrink-0 items-center justify-center gap-2 rounded-none border border-l-0 border-input bg-transparent px-3 text-sm font-medium whitespace-nowrap shadow-none transition-[color,box-shadow] outline-none first:rounded-l-md first:border-l last:rounded-r-md hover:bg-accent hover:text-accent-foreground focus:z-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
 
 export function ToggleGroup({ label, options, chosen, disabled, onChoose }: { label: string; options: string[]; chosen: number; disabled?: boolean; onChoose(i: number): void }) {
   return (
@@ -172,10 +171,51 @@ export function Field({ id, label, value, help, error, disabled, maxLength, inpu
 
 export function MeterRow({ label, value, of }: { label: string; value: number | null; of: number }) {
   return (
-    <div className="grid grid-cols-[72px_1fr_32px] items-center gap-3">
+    <div className="grid grid-cols-[84px_1fr_32px] items-center gap-3">
       <span className="admin-caption text-muted-foreground">{label}</span>
       <span className="h-2 rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: `${value == null || !of ? 0 : Math.round((value / of) * 100)}%` }} /></span>
       <span className="admin-caption text-right tabular-nums">{value ?? '—'}</span>
+    </div>
+  )
+}
+
+export function Slider({ id, label, value, steps, unit, onChange }: { id: string; label: string; value: number; steps: readonly number[]; unit: string; onChange(v: number): void }) {
+  const i = Math.max(0, steps.indexOf(value))
+  return (
+    <div className="flex items-center gap-3">
+      <input id={id} type="range" aria-label={label} aria-valuetext={`${value} ${unit}`} min={0} max={steps.length - 1} step={1} value={i} onChange={e => onChange(steps[Number(e.target.value)])} className="h-2 w-44 cursor-pointer accent-(--color-primary)" />
+      <span className="admin-label w-16 tabular-nums">{value} {unit}</span>
+    </div>
+  )
+}
+
+export function TextArea({ id, label, value, help, maxLength, disabled, onChange }: { id: string; label: string; value: string; help?: ReactNode; maxLength: number; disabled?: boolean; onChange(v: string): void }) {
+  return (
+    <div className="grid gap-2">
+      <label data-slot="label" htmlFor={id} className={LABEL}>{label}</label>
+      <textarea id={id} value={value} rows={2} maxLength={maxLength} disabled={disabled} onChange={e => onChange(e.target.value)} className={cx(INPUT, 'h-auto min-h-16 resize-none py-2')} />
+      {help && <p className="text-sm text-muted-foreground">{help}</p>}
+    </div>
+  )
+}
+
+export function Split({ items, aria, of }: { items: { label: string; value: number | null; tone: string }[]; aria: string; of?: number }) {
+  const total = of ?? items.reduce((s, x) => s + (x.value ?? 0), 0)
+  return (
+    <div className="grid gap-3">
+      <div className="flex h-3 overflow-hidden rounded-full bg-muted" role="img" aria-label={aria}>{total > 0 && items.map(x => x.value ? <span key={x.label} className={x.tone} style={{ width: `${(x.value / total) * 100}%` }} /> : null)}</div>
+      <div className="flex flex-wrap gap-x-6 gap-y-1">{items.map(x => <span key={x.label} className="admin-caption inline-flex items-center gap-1.5"><span className={cx('size-2.5 rounded-[2px]', x.tone)} />{x.label}<span className="admin-label tabular-nums">{x.value == null ? '—' : total ? `${Math.round((x.value / total) * 100)}%` : '0%'}</span><span className="text-muted-foreground tabular-nums">{x.value == null ? '' : `(${x.value})`}</span></span>)}</div>
+    </div>
+  )
+}
+
+export function PairRow({ label, f, m, of }: { label: string; f: number | null; m: number | null; of: number }) {
+  const w = (v: number | null) => `${v == null || !of ? 0 : Math.round((v / of) * 100)}%`
+  return (
+    <div className="grid grid-cols-[64px_1fr_64px] items-center gap-3">
+      <span className="admin-caption text-muted-foreground">{label}</span>
+      <span className="grid gap-1"><span className="h-2 rounded-full bg-muted"><span className="block h-full rounded-full bg-chart-3" style={{ width: w(f) }} /></span><span className="h-2 rounded-full bg-muted"><span className="block h-full rounded-full bg-chart-1" style={{ width: w(m) }} /></span></span>
+      <span className="admin-caption text-right tabular-nums">{f ?? '—'} · {m ?? '—'}</span>
     </div>
   )
 }

@@ -47,7 +47,7 @@ export function Consent() {
         <ul className="flex flex-col gap-3 px-(--space-gutter)">
           <Lost ok>{t('Primești oferte generice', 'You get generic offers')}</Lost>
           <Lost ok={false}>{t('Nu vezi gașca pe zone', 'You don’t see your crew by zone')}</Lost>
-          <Lost ok={false}>{t('Nu primești stele la standuri', 'You don’t get stars at booths')}</Lost>
+          <Lost ok={false}>{t('Nu primești puncte la standuri', 'You don’t get points at booths')}</Lost>
         </ul>
         <Gap h={27} />
         <div className="px-(--space-gutter)">
@@ -73,7 +73,7 @@ export function Consent() {
       <ul className="flex flex-col gap-3 px-(--space-gutter)">
         <Benefit icon={<Users aria-hidden />}>{t('Vezi în ce zonă e fiecare din gașcă', 'See which zone each friend is in')}</Benefit>
         <Benefit icon={<MessageCircle aria-hidden />}>{t('Chat care merge și fără internet', 'Chat that works without internet')}</Benefit>
-        <Benefit icon={<Star aria-hidden />}>{t('Stele când stai la standuri', 'Stars when you spend time at booths')}</Benefit>
+        <Benefit icon={<Star aria-hidden />}>{t('Puncte când stai la standuri', 'Points when you spend time at booths')}</Benefit>
       </ul>
       <Gap h={24} />
       <div className="px-(--space-gutter)">
