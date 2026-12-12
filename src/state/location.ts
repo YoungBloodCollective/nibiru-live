@@ -90,8 +90,8 @@ function onFix(p: GeolocationPosition) {
   const raw = toLocal(p.coords.latitude, p.coords.longitude)
   lastRaw = raw
   const prev = useStore.getState().me.pos
-  const { pos } = placeFromFix(raw, p.coords.accuracy, prev, p.timestamp || Date.now())
-  useStore.getState().setMe({ pos: [Math.round(pos[0] * 10) / 10, Math.round(pos[1] * 10) / 10], acc: Math.round(p.coords.accuracy), source: 'gps', outside: false })
+  const { pos, relative } = placeFromFix(raw, p.coords.accuracy, prev, p.timestamp || Date.now())
+  useStore.getState().setMe({ pos: [Math.round(pos[0] * 10) / 10, Math.round(pos[1] * 10) / 10], acc: Math.round(p.coords.accuracy), source: 'gps', outside: false, real: !relative })
 }
 
 export function startTracking() {
@@ -111,7 +111,7 @@ export async function resumeTrackingIfAllowed() {
 export function moveMeTo(pos: XZ) {
   anchor = lastRaw ? { gps: lastRaw, map: pos } : null
   resetFilter()
-  useStore.getState().setMe({ pos, acc: 5, source: 'demo', outside: false })
+  useStore.getState().setMe({ pos, acc: 5, source: 'demo', outside: false, real: false })
   useStore.getState().fly(pos, 300)
 }
 

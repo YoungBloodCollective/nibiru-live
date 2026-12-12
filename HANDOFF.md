@@ -94,11 +94,20 @@ Un site deschis în browser nu poate vorbi direct cu alt telefon, de aceea pentr
 2. `ASC_KEY_ID=… ASC_ISSUER_ID=… TEAM_ID=… npm run ios:testflight`. Arhivează nesemnat, semnează în cloud cu cheia și urcă; numărul build-ului e data și ora. Apare în TestFlight în 10–30 de minute.
 3. Dacă arhivarea dă „Interface Builder can’t determine the type of LaunchScreen.storyboard”, oprește procesele blocate: `pkill -f ibtoold`.
 
-**Releul de pe laptop:** `npm run relay` pornește un nod în plus pe Mac (aceleași două căi), care ține mesajele și le trimite mai departe fără să le poată citi. `NIBIRU_DEBUG=1` arată fiecare invitație și legătură; `NIBIRU_LAN_ONLY=1` folosește doar WiFi-ul.
+**Releul de pe laptop:** `npm run relay` pornește un nod în plus pe Mac (aceleași două căi), care ține mesajele și le trimite mai departe fără să le poată citi. `NIBIRU_DEBUG=1` arată fiecare invitație și legătură; `NIBIRU_LAN_ONLY=1` folosește doar WiFi-ul. Releul ascultă și WebSocket pe portul 7790 (`NIBIRU_WS_PORT` îl schimbă), pe toate interfețele: pagina de admin (`http://localhost:5173/?admin`) se conectează singură la `ws://localhost:7790` și primește tot ce trece prin releu, inclusiv mesajele păstrate; o tabletă din același WiFi poate folosi IP-ul laptopului.
 
 **Rapoarte de crash:** cu telefonul pe cablu, `xcrun devicectl device copy from --device <UDID> --domain-type systemCrashLogs --source / --destination <dir>`; ale aplicației sunt `Retired/App-*.ips`. Lecția de pe 12 decembrie: nu opri și reporni `MCNearbyServiceBrowser` des, pentru că Multipeer cade în `_BrowserCancel`.
 
 **Permisiuni declarate** (`ios/App/App/Info.plist`): microfon, rețea locală, serviciile Bonjour `_nibiru-mesh._tcp`/`_udp` și `_nibiru-lan._tcp`, Bluetooth și locație. Service worker-ul PWA nu pornește în aplicația nativă.
+
+## Intranetul festivalului (ramura `feat/intranet-festival`)
+
+Implementarea machetei lui Octavian din `docs/intranet-ui/` (U1–U6 pe telefon, A1–A3 admin). Pașii de demo sunt în DEMO.md.
+- **Unde e:** `src/intranet/` (tema kitului, componentele, Acasă, Oferta, Profil, `crew/` pentru Gașcă) și `src/admin/` (Live, Ofertă nouă, Rezultat). Tailwind v4 scanează doar aceste două foldere; CSS-ul vechi stă în `@layer legacy`, ca să nu se bată cu kitul.
+- **Rute:** aplicația pornește pe noul aspect; `?clasic` păstrează vechiul aspect (și modul de prezentare îl folosește); `?admin` e pagina brandului.
+- **Protocol:** două tipuri noi, publice, în mesh: `offer` (de la admin, cu `rev` la fiecare schimbare de stare) și `evt` (de la telefoane, anonim: primită, vizită, conversie, oprit, prezență pe zonă). Adminul ține doar totaluri; sub 5 oameni cifra nu se arată.
+- **Vizita** se verifică pe telefon: stai în poligonul terenului de padel BT (`nib-146` + `nib-147`) cât cere oferta. La demo timpul merge de 60 de ori mai repede. Când telefonul nu e chiar în festival, acceptă orice ofertă și „Merg acolo” îl mută la teren.
+- **Simulat:** mulțimea din admin (`src/admin/sim.ts`) și conversiile. Telefoanele reale se adaugă peste.
 
 ## Integrare (§10.8)
 

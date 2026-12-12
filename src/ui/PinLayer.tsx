@@ -51,7 +51,7 @@ export function PinLayer() {
   return (
     <div className={`pin-layer ${tab !== 'map' && !desk ? 'pin-layer-dim' : ''}`} data-lod={lod} aria-label="Puncte pe hartă">
       {shown.map(p => <PoiPin key={p.id} poi={p} crowd={crowd.get(p.id)} />)}
-      {Object.values(friends).map(f => (
+      {Object.values(friends).filter(f => !f.hidden).map(f => (
         <div key={f.id} className="anchor" ref={anchorRef(`friend:${f.id}`, f.pos[0], 10, f.pos[1], f.vel && f.rx ? { vx: f.vel[0], vz: f.vel[1], t0: f.rx } : undefined)}>
           <button className={`friend ${Date.now() - f.ts > 5 * 60 * 1000 ? 'friend-stale' : ''}`} style={{ '--c': f.color } as React.CSSProperties} onClick={() => useStore.getState().fly(f.pos, 220)} aria-label={`${f.nick}, ${ago(f.ts)}`}>
             <span className="friend-av">{[...f.nick][0]?.toUpperCase()}</span>

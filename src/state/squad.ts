@@ -3,11 +3,12 @@ import { persist } from 'zustand/middleware'
 import type { XZ } from '../geo/geo'
 import type { Voice } from '../mesh/types'
 
-export interface Friend { id: string; nick: string; color: string; pos: XZ; acc: number; ts: number; hops: number; via?: string; vel?: XZ; rx?: number }
-export interface ChatMsg { id: string; from: string; nick: string; color: string; text: string; ts: number; mine: boolean; hops: number; pos?: XZ; place?: string; sentTo?: number; voice?: Voice }
+export interface Friend { id: string; nick: string; color: string; pos: XZ; acc: number; ts: number; hops: number; via?: string; vel?: XZ; rx?: number; hidden?: boolean }
+export interface ChatMsg { id: string; from: string; nick: string; color: string; text: string; ts: number; mine: boolean; hops: number; pos?: XZ; place?: string; sentTo?: number; voice?: Voice; to?: string }
 export interface Link { transport: string; id: string; name: string }
 
-const PROFIL = new URLSearchParams(location.search).get('profil')?.replace(/[^a-z0-9-]/gi, '').slice(0, 20) ?? ''
+const Q = new URLSearchParams(location.search)
+const PROFIL = Q.has('admin') ? 'admin' : Q.get('profil')?.replace(/[^a-z0-9-]/gi, '').slice(0, 20) ?? ''
 
 export const COLORS = ['#7dff4f', '#2ff3ff', '#ffb547', '#ff6fbf', '#b44de6', '#ffffff']
 
@@ -24,6 +25,7 @@ interface SquadState {
   setAutoplay(on: boolean): void
   setProfile(nick: string, color: string): void
   setSquad(s: SquadState['squad']): void
+  setSquadName(name: string): void
   upsertFriend(f: Friend): void
   removeFriend(id: string, ts: number): void
   addMessage(m: ChatMsg): void
@@ -53,6 +55,7 @@ export const useSquad = create<SquadState>()(
       setAutoplay: autoplay => set({ autoplay }),
       setProfile: (nick, color) => set({ profile: { id: get().profile?.id ?? rid(), nick, color } }),
       setSquad: squad => set({ squad, friends: {}, messages: [], unread: 0 }),
+      setSquadName: name => { const sq = get().squad; if (sq) set({ squad: { ...sq, name } }) },
       upsertFriend: f => {
         const cur = get().friends[f.id]
         if (cur && cur.ts > f.ts) return

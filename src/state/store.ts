@@ -6,7 +6,7 @@ import { festivalNow, setDemoClock } from '../data/lineup'
 import { post } from './bus'
 import { sink } from '../data/source'
 
-export type Tab = 'map' | 'now' | 'plan' | 'program' | 'gasca'
+export type Tab = 'map' | 'now' | 'plan' | 'program' | 'gasca' | 'home' | 'profile'
 
 export interface Reward { challengeId: string; poiId: string; label: string; code: string; win: boolean; ts: number }
 export interface Stamp { challengeId: string; poiId: string; ts: number }
@@ -17,6 +17,7 @@ export interface Me {
   pos: XZ | null
   acc: number
   source: 'gps' | 'demo' | 'none'
+  real?: boolean
   heading?: number
   outside?: boolean
 }

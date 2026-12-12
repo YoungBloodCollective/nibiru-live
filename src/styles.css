@@ -1,3 +1,4 @@
+@layer legacy {
 :root {
   --bg: #08031f;
   --bg-2: #17112e;
@@ -683,3 +684,4 @@ code { font-family: ui-monospace, Menlo, monospace; }
 .voice-bar span { display: block; height: 100%; width: 0; background: currentColor; }
 .voice-bar span.run { animation: voicebar linear forwards; }
 @keyframes voicebar { to { width: 100%; } }
+}

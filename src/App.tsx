@@ -23,6 +23,7 @@ import { Announce, useBus } from './ui/Announce'
 import { GascaPanel } from './ui/GascaPanel'
 import { startMesh } from './state/mesh'
 import { resumeTrackingIfAllowed } from './state/location'
+import { INTRANET, IntranetLayer } from './intranet/Shell'
 
 const NATIVE = Capacitor.isNativePlatform()
 const MapScene = lazy(() => import('./scene/MapScene').then(m => ({ default: m.MapScene })))
@@ -38,7 +39,7 @@ export function App() {
   const overlay = useStore(s => s.overlay)
   const info = useStore(s => s.info)
   const selected = useStore(s => s.selected)
-  const desk = useDesktop()
+  const desk = useDesktop() && !INTRANET
   const side = !desk || !selected
   useBus()
   useEffect(() => {
@@ -48,7 +49,7 @@ export function App() {
     return startRouting()
   }, [])
   return (
-    <div className={`app ${desk ? 'desk' : ''} ${POSTER !== null ? 'poster' : ''}`}>
+    <div className={`app ${desk && !INTRANET ? 'desk' : ''} ${INTRANET ? 'intranet' : ''} ${POSTER !== null ? 'poster' : ''}`}>
       <div className="stage">
         {HAS_GL ? (
           <MapFallback.Boundary>
@@ -59,20 +60,21 @@ export function App() {
         ) : <MapFallback />}
       </div>
       {HAS_GL && <PinLayer />}
-      <TopBar />
-      {desk && <Explore embedded />}
-      {(tab === 'map' || desk) && <MapOverlay />}
+      {(!INTRANET || tab === 'map') && <TopBar />}
+      {desk && !INTRANET && <Explore embedded />}
+      {(tab === 'map' || (desk && !INTRANET)) && <MapOverlay />}
       {side && tab === 'program' && <ProgramPanel />}
       {side && (tab === 'now' || (desk && tab === 'map')) && <NowPanel />}
       {side && tab === 'plan' && <PlanPanel />}
-      {side && tab === 'gasca' && <GascaPanel />}
+      {side && tab === 'gasca' && !INTRANET && <GascaPanel />}
+      {INTRANET && <IntranetLayer />}
       {overlay?.kind === 'challenge' && <ChallengeSheet key={overlay.poiId} poiId={overlay.poiId} />}
       {overlay?.kind === 'order' && <OrderSheet key={overlay.poiId} poiId={overlay.poiId} />}
       {(overlay?.kind === 'play' || overlay?.kind === 'board') && <ActivitySheet key={overlay.poiId + overlay.kind} poiId={overlay.poiId} view={overlay.kind} />}
       {info === 'about' && <AboutPanel />}
       {info === 'insights' && <InsightsPanel />}
       {HAS_GL && (tab === 'map' || desk) && !info && <a className="osm-attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>}
-      {!desk && <BottomNav />}
+      {!desk && !INTRANET && <BottomNav />}
       {!NATIVE && <UpdatePrompt />}
       <Announce />
       <Toast />
