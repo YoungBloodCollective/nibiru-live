@@ -21,15 +21,35 @@ function Projector() {
   const controls = useThree(s => s.controls) as unknown as { target: THREE.Vector3 } | null
   const v = useMemo(() => new THREE.Vector3(), [])
   const lastLod = useRef(-1)
-  useFrame(() => {
+  const shown = useMemo(() => new Map<string, { x: number; z: number }>(), [])
+  const lastT = useRef(0)
+  useFrame(({ clock }) => {
+    const dt = Math.min(0.2, clock.elapsedTime - lastT.current)
+    lastT.current = clock.elapsedTime
+    const k = 1 - Math.exp(-dt * 5)
     const d = controls ? camera.position.distanceTo(controls.target) : camera.position.length()
     const lod = levelFor(d * Math.max(1, Math.pow(900 / Math.max(320, size.width), 0.75)))
     if (lod !== lastLod.current) {
       lastLod.current = lod
       useStore.setState({ lod })
     }
-    for (const a of anchors.values()) {
-      v.set(a.x, a.y, a.z).project(camera)
+    for (const [id, a] of anchors) {
+      let ax = a.x
+      let az = a.z
+      if (id === 'me' || id.startsWith('friend:')) {
+        const ahead = a.t0 ? Math.min(4, Math.max(0, (Date.now() - a.t0) / 1000)) : 0
+        const tx = a.x + (a.vx ?? 0) * ahead
+        const tz = a.z + (a.vz ?? 0) * ahead
+        const s = shown.get(id)
+        if (!s || Math.hypot(s.x - tx, s.z - tz) > 400) shown.set(id, { x: tx, z: tz })
+        else {
+          s.x += (tx - s.x) * k
+          s.z += (tz - s.z) * k
+          ax = s.x
+          az = s.z
+        }
+      }
+      v.set(ax, a.y, az).project(camera)
       const x = (v.x * 0.5 + 0.5) * size.width
       const y = (-v.y * 0.5 + 0.5) * size.height
       const hidden = v.z > 1 || x < -80 || x > size.width + 80 || y < TOP_SAFE || y > size.height - BOTTOM_SAFE

@@ -146,7 +146,7 @@ code { font-family: ui-monospace, Menlo, monospace; }
 .btn-small { min-height: 34px; padding: 6px 11px; font-size: 13px; }
 .btn-block { width: 100%; }
 
-.bottomnav { position: absolute; z-index: 40; left: 0; right: 0; bottom: 0; height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(8, 8, 12, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+.bottomnav { position: absolute; z-index: 40; left: 0; right: 0; bottom: 0; height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(8, 8, 12, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
 .bottomnav button { position: relative; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
 .bottomnav button.on { color: var(--neon); }
 .nav-ico { font-size: 20px; line-height: 1; }
@@ -163,6 +163,7 @@ code { font-family: ui-monospace, Menlo, monospace; }
 .member { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); border-radius: 999px; padding: 4px 12px 4px 4px; flex: none; text-align: left; }
 .member span:last-child { display: flex; flex-direction: column; line-height: 1.1; }
 .member small { font-size: 10.5px; color: var(--muted); }
+.member-away { opacity: 0.45; border-style: dashed; }
 .messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px 0; min-height: 0; }
 .msg { max-width: 82%; align-self: flex-start; background: rgba(255, 255, 255, 0.07); border-left: 3px solid var(--c); border-radius: 4px 14px 14px 14px; padding: 7px 11px; }
 .msg-mine { align-self: flex-end; background: var(--neon); color: #12052a; border-left: 0; border-radius: 14px 4px 14px 14px; }
@@ -664,3 +665,21 @@ code { font-family: ui-monospace, Menlo, monospace; }
 .pres-slide-close { position: absolute; top: 14px; right: 18px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.5); font-size: 24px; line-height: 1; }
 .now-news { margin-bottom: 10px; }
 .now-announce { --c: var(--cyan); }
+
+.gasca-more { flex: none; max-height: 42vh; overflow-y: auto; border-top: 1px solid var(--line); padding: 10px 0 8px; display: flex; flex-direction: column; gap: 6px; }
+.gasca-more .quick { flex-wrap: wrap; }
+.panel-chat .composer { margin-top: 4px; }
+.head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+.leave-confirm { flex: none; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--neon); background: rgba(255, 160, 209, 0.08); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 14px; }
+.leave-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.muted.center { color: var(--muted); text-align: center; font-size: 13px; }
+
+.voice-btn { flex: none; min-width: 104px; background: rgba(255, 160, 209, 0.14); border-color: var(--neon); color: var(--neon); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.voice-btn.voice-on { background: #ff4b6e; border-color: transparent; color: #fff; animation: pulse 1.2s infinite; }
+.voice-play { display: flex; align-items: center; gap: 8px; border: 0; background: none; color: inherit; padding: 4px 0; min-width: 160px; font-weight: 700; font-size: 13px; }
+.voice-ico { width: 0; height: 0; border-left: 11px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; flex: none; }
+.voice-ico.on { width: 11px; height: 13px; border: 0; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
+.voice-bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(127, 127, 127, 0.35); overflow: hidden; }
+.voice-bar span { display: block; height: 100%; width: 0; background: currentColor; }
+.voice-bar span.run { animation: voicebar linear forwards; }
+@keyframes voicebar { to { width: 100%; } }

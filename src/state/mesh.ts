@@ -1,0 +1,128 @@
+import { deriveSquad, type SquadKey } from '../mesh/crypto'
+import { MeshNode } from '../mesh/node'
+import { BroadcastTransport } from '../mesh/transports/broadcast'
+import { MultipeerTransport, multipeerAvailable } from '../mesh/transports/multipeer'
+import { SimTransport } from '../mesh/transports/sim'
+import type { AnnBody, ChatBody, LocBody, Voice } from '../mesh/types'
+import { playVoice } from './voice'
+import { nearestPlace } from '../data/venue'
+import { dist, type XZ } from '../geo/geo'
+import { useSquad } from './squad'
+import { useStore } from './store'
+import { startTracking, velocity } from './location'
+
+let node: MeshNode | null = null
+let squadKey: SquadKey | null = null
+let last = { at: 0, pos: null as XZ | null, v: [0, 0] as XZ }
+
+export const meshNode = () => node
+
+export async function startMesh() {
+  const profile = useSquad.getState().profile
+  if (node || !profile) return
+  node = new MeshNode({ id: profile.id, nick: profile.nick }, {
+    onDeliver: ({ env, body }) => {
+      const sq = useSquad.getState()
+      if (env.k === 'loc') {
+        const b = body as LocBody
+        if (b.left) return sq.removeFriend(env.from, env.ts)
+        const vel: XZ | undefined = typeof b.vx === 'number' && typeof b.vz === 'number' && Math.hypot(b.vx, b.vz) < 8 ? [b.vx, b.vz] : undefined
+        sq.upsertFriend({ id: env.from, nick: env.nick, color: b.color, pos: [b.x, b.z], acc: b.acc, ts: env.ts, hops: env.hops ?? 1, vel, rx: Date.now() })
+      } else if (env.k === 'chat') {
+        const b = body as ChatBody
+        const pos = typeof b.x === 'number' && typeof b.z === 'number' ? ([b.x, b.z] as XZ) : undefined
+        const voice = b.voice && typeof b.voice.b64 === 'string' && b.voice.b64.length < 400_000 ? b.voice : undefined
+        sq.addMessage({ id: env.id, from: env.from, nick: env.nick, color: b.color, text: b.text, ts: env.ts, mine: false, hops: env.hops ?? 1, pos, place: b.place, voice })
+        if (voice && sq.autoplay && Date.now() - env.ts < 60_000) void playVoice(env.id, voice)
+        if (useStore.getState().tab !== 'gasca') useStore.getState().showToast(`${env.nick}: ${b.text}`)
+      } else if (env.k === 'ann') {
+        const b = body as AnnBody
+        if (typeof b?.text === 'string') useStore.getState().addAnnouncement(b.text.slice(0, 140), env.ts)
+      }
+    },
+    onLinks: links => useSquad.getState().setLinks(links),
+    onStatus: (t, state, detail) => useSquad.getState().setTransport(t, state, detail),
+  })
+  await applySquad()
+  await node.addTransport(new BroadcastTransport(profile.id, profile.nick, node))
+  if (multipeerAvailable()) await node.addTransport(new MultipeerTransport(profile.nick, node))
+  if (useSquad.getState().simFriends) await setSimFriends(true)
+  useStore.subscribe((s, prev) => { if (s.me.pos !== prev.me.pos) void beacon(false) })
+  window.setInterval(() => void beacon(false), 1000)
+}
+
+export async function applySquad() {
+  const sq = useSquad.getState().squad
+  squadKey = sq ? await deriveSquad(sq.code) : null
+  if (sq) startTracking()
+  node?.setSquad(squadKey)
+  last = { at: 0, pos: null, v: [0, 0] }
+  void beacon(true)
+}
+
+export async function leaveSquad() {
+  const profile = useSquad.getState().profile
+  if (node && squadKey && profile) {
+    const pos = useStore.getState().me.pos ?? [0, 0]
+    await node.publish('loc', { x: Math.round(pos[0]), z: Math.round(pos[1]), acc: 0, color: profile.color, left: true } satisfies LocBody)
+  }
+  useSquad.getState().leave()
+  await applySquad()
+}
+
+export async function setSimFriends(on: boolean) {
+  useSquad.getState().setSimFriends(on)
+  if (!node) return
+  if (on && !node.hasTransport('sim')) await node.addTransport(new SimTransport(() => squadKey, node))
+  if (!on && node.hasTransport('sim')) {
+    await node.removeTransport('sim')
+    const friends = Object.fromEntries(Object.entries(useSquad.getState().friends).filter(([id]) => !id.startsWith('sim-')))
+    useSquad.setState({ friends })
+  }
+}
+
+async function beacon(force: boolean) {
+  const pos = useStore.getState().me.pos
+  const profile = useSquad.getState().profile
+  if (!node || !squadKey || !profile || !pos) return
+  const since = Date.now() - last.at
+  const v = useStore.getState().me.source === 'gps' ? velocity() : ([0, 0] as XZ)
+  const horizon = Math.min(since, 4000) / 1000
+  const guess: XZ | null = last.pos ? [last.pos[0] + last.v[0] * horizon, last.pos[1] + last.v[1] * horizon] : null
+  const drift = guess ? dist(pos, guess) : Infinity
+  const turned = Math.hypot(v[0] - last.v[0], v[1] - last.v[1])
+  if (!force && (since < 1000 || (drift < 2.5 && turned < 0.6 && since < 15000))) return
+  last = { at: Date.now(), pos, v }
+  const r = (n: number) => Math.round(n * 10) / 10
+  await node.publish('loc', { x: r(pos[0]), z: r(pos[1]), acc: Math.round(useStore.getState().me.acc), color: profile.color, ...(v[0] || v[1] ? { vx: r(v[0]), vz: r(v[1]) } : {}) } satisfies LocBody)
+}
+
+export async function sendChat(text: string, withPlace = false) {
+  const sq = useSquad.getState()
+  const t = text.trim().slice(0, 500)
+  if (!node || !sq.profile || !t) return
+  const pos = withPlace ? useStore.getState().me.pos : null
+  const place = pos ? `Lângă ${nearestPlace(pos).name}` : undefined
+  const body: ChatBody = { text: t, color: sq.profile.color, ...(pos ? { x: Math.round(pos[0]), z: Math.round(pos[1]), place } : {}) }
+  const env = await node.publish('chat', body)
+  if (!env) return
+  sq.addMessage({ id: env.id, from: sq.profile.id, nick: sq.profile.nick, color: sq.profile.color, text: t, ts: env.ts, mine: true, hops: 0, sentTo: node.linkCount() || undefined, pos: pos ?? undefined, place })
+}
+
+export async function sendAnnouncement(text: string) {
+  const t = text.trim().slice(0, 140)
+  if (!node || !t) return false
+  const env = await node.publish('ann', { text: t } satisfies AnnBody, { public: true })
+  if (env) useStore.getState().showToast('Anunț trimis către telefoanele din apropiere.')
+  return !!env
+}
+
+export async function sendVoice(voice: Voice) {
+  const sq = useSquad.getState()
+  if (!node || !sq.profile || !voice.b64) return
+  const text = `Mesaj vocal, ${Math.max(1, Math.round(voice.ms / 1000))} s`
+  const body: ChatBody = { text, color: sq.profile.color, voice }
+  const env = await node.publish('chat', body, { ttl: 3 })
+  if (!env) return
+  sq.addMessage({ id: env.id, from: sq.profile.id, nick: sq.profile.nick, color: sq.profile.color, text, ts: env.ts, mine: true, hops: 0, sentTo: node.linkCount() || undefined, voice })
+}

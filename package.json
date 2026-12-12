@@ -12,16 +12,23 @@
     "qr": "node scripts/make-qr.mjs",
     "poster": "node scripts/make-poster.mjs",
     "slide": "node scripts/make-slide.mjs",
+    "ios": "npm run build && cap sync ios && cap open ios",
     "test": "vitest run src",
     "validate": "vitest run src/data/validate-data.test.ts",
-    "test:e2e": "npm run build && playwright test"
+    "test:e2e": "npm run build && playwright test",
+    "screens": "node scripts/screens.mjs",
+    "ios:install": "scripts/ios-install.sh",
+    "ios:testflight": "scripts/ios-testflight.sh",
+    "relay": "scripts/relay.sh"
   },
   "dependencies": {
+    "@capacitor/core": "^9.2.0",
     "@fontsource-variable/inter": "^5.3.1",
     "@fontsource/anton": "^5.3.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
+    "nibiru-multipeer-mesh": "file:native/multipeer-mesh",
     "postprocessing": "^6.39.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -29,6 +36,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
     "@playwright/test": "^1.65.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -11,3 +11,7 @@ android/.gradle
 data-raw/official-map.png
 test-results/
 playwright-report/
+exports/
+xcuserdata/
+.swiftpm/
+ios/App/CapApp-SPM/symlinks/

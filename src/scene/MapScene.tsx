@@ -1,4 +1,5 @@
-import { isDesktop } from '../ui/useDesktop'
+import { isDesktop, useDesktop } from '../ui/useDesktop'
+import { Capacitor } from '@capacitor/core'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { MapControls, PerformanceMonitor, Stars } from '@react-three/drei'
@@ -118,6 +119,26 @@ function CameraRig() {
   return null
 }
 
+const NATIVE_APP = Capacitor.isNativePlatform()
+
+function Ticker() {
+  const invalidate = useThree(s => s.invalidate)
+  const tab = useStore(s => s.tab)
+  const desk = useDesktop()
+  const fps = tab === 'map' || tab === 'program' || desk ? (NATIVE_APP ? 30 : 60) : 4
+  useEffect(() => {
+    let raf = 0
+    let last = 0
+    const loop = (t: number) => {
+      if (t - last >= 1000 / fps - 2) { last = t; invalidate() }
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [fps, invalidate])
+  return null
+}
+
 export function MapScene() {
   const select = useStore(s => s.select)
   const detected = useQuality()
@@ -130,6 +151,7 @@ export function MapScene() {
   const flat = mode === 'flat'
   return (
     <Canvas
+      frameloop="demand"
       shadows={detected === 'high' && !lite}
       dpr={Math.min(dpr, maxDpr)}
       camera={{ fov: 32, near: 10, far: 9000, position: [HOME.target[0] + HOME.dir[0] * HOME.dist, HOME.dir[1] * HOME.dist, HOME.target[1] + HOME.dir[2] * HOME.dist] }}
@@ -173,6 +195,7 @@ export function MapScene() {
         enableRotate={!flat}
         screenSpacePanning={false}
       />
+      <Ticker />
       <CameraRig />
       <ViewMode onMode={setMode} />
       <HomeFit />

@@ -1,0 +1,9 @@
+{
+  "name": "nibiru-multipeer-mesh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Capacitor iOS plugin: direct iPhone-to-iPhone links over Multipeer Connectivity (WiFi + Bluetooth, no internet).",
+  "main": "index.js",
+  "files": ["index.js", "ios/Sources", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" } }
+}
