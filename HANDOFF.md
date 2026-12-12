@@ -107,7 +107,7 @@ Implementarea machetei lui Octavian din `docs/intranet-ui/` (U1–U6 pe telefon,
 - **Rute:** aplicația pornește pe noul aspect; `?clasic` păstrează vechiul aspect (și modul de prezentare îl folosește); `?admin` e pagina brandului.
 - **Protocol:** două tipuri noi, publice, în mesh: `offer` (de la admin, cu `rev` la fiecare schimbare de stare) și `evt` (de la telefoane, anonim: primită, vizită, conversie, oprit, prezență pe zonă). Adminul ține doar totaluri; sub 5 oameni cifra nu se arată.
 - **Vizita** se verifică pe telefon: stai în poligonul terenului de padel BT (`nib-146` + `nib-147`) cât cere oferta. La demo timpul merge de 60 de ori mai repede. Când telefonul nu e chiar în festival, acceptă orice ofertă și „Merg acolo” îl mută la teren.
-- **Simulat:** mulțimea din admin (`src/admin/sim.ts`) și conversiile. Telefoanele reale se adaugă peste.
+- **Fără date simulate:** adminul numără doar telefoanele: prezența pe zone (cu sex și grupă de vârstă, la 20 s), primirile și vizitele. Pragul de confidențialitate e 5, iar `?prag=N` îl schimbă pentru demo. Conversiile nu au încă sursă reală, așa că nu apar.
 
 ## Integrare (§10.8)
 

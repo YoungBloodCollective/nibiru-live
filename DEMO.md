@@ -140,14 +140,16 @@ Aplicația pornește acum pe noul aspect: patru file jos (Acasă, Gașcă, Hart�
 - Fără telefoane: deschide în același browser `/?admin` și `/?profil=ana` în două taburi. Se văd între ele.
 
 **Pe scenă:**
-1. Adminul, „Ofertă nouă”: „Meci de padel”, 50 de stele, 20 de minute, zona mea, „Trimite”, apoi confirmă.
+1. Adminul, „Ofertă nouă”: „Meci de padel”, 50 de stele, 20 de minute, zona mea, „Trimite”, apoi confirmă. Live arată câte telefoane sunt acum în zona terenului.
    > „Brandul vede doar zone și totaluri. Sub 5 oameni nu primește nicio cifră.”
 2. Pe telefon apare oferta în Acasă. „Vezi oferta”, „Merg acolo”: harta arată terenul de padel BT.
 3. Telefonul stă la teren. La demo timpul merge de 60 de ori mai repede: 20 de minute trec în 20 de secunde. Pe ecranul ofertei se vede cât ai stat.
-4. Vizita e verificată: „+50 stele” apare singur, în Profil soldul crește, iar în admin, la „Rezultatul ofertei”, „Au venit” crește cu unu.
+4. Vizita e verificată: „+50 stele” apare singur, în Profil soldul crește, iar în admin, la „Rezultate”, „Au venit” crește cu unu.
    > „Nu scanezi nimic. Stelele vin pe brățară, iar brandul vede doar totalul.”
 
-**Ce e simulat:** mulțimea din admin (oamenii din zonă, cei care au primit oferta) e simulată, iar telefoanele reale se adaugă peste ea. Conversiile sunt simulate și marcate așa în admin. Când telefonul nu e chiar în festival, „Merg acolo” îl mută la teren și acceptă orice ofertă, ca demo-ul să meargă din sală.
+**Ce e real:** toate cifrele din admin vin de la telefoane: câți sunt în zonă, sex și vârstă, cine a primit oferta, cine a venit. Nu mai e nimic simulat. Sub 5 oameni adminul arată „—”; pentru demo-ul cu 3 telefoane deschideți adminul cu `?prag=1` (de exemplu `https://nibiru-admin.ybctech.ro/?prag=1`). Conversiile (plata cu brățara) nu există încă, așa că adminul nu le mai arată.
+
+**Ce rămâne de demo:** sexul și vârsta fiecărui telefon sunt alese la întâmplare la prima pornire. Când telefonul nu e chiar în festival, poziția pornește de la intrare și „Merg acolo” îl mută la teren, ca demo-ul să meargă din sală.
 
 ## Dacă ceva nu merge
 

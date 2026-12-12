@@ -31,9 +31,12 @@ export interface Evt {
   zone?: ZoneId | null
   sid?: string
   min?: number
+  sx?: 'f' | 'm'
+  ab?: number
 }
 
-export const PRIVACY_MIN = 5
+const PRAG = typeof location === 'undefined' ? NaN : Number(new URLSearchParams(location.search).get('prag'))
+export const PRIVACY_MIN = Number.isInteger(PRAG) && PRAG >= 1 ? PRAG : 5
 export const DEMO_SPEED = 60
 
 export function offerExpired(o: Offer, now = Date.now()) {

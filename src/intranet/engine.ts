@@ -72,8 +72,7 @@ function tick() {
     if (dwell < o.minutes * 60) continue
     st.addVisit({ offerId: o.id, brand: o.brand, title: o.title, place: o.place, zone: o.zone, at: Date.now(), minutes: o.minutes, stars: o.stars, pending: !isOnline(meshLinkCount()) })
     useStore.getState().showToast(`+${o.stars} ${useLangWord()} · ${o.brand}`)
-    void evt({ t: 'visit', offer: o.id, min: o.minutes }, `${o.id}:visit`)
-    if (Math.random() < 0.4) window.setTimeout(() => void evt({ t: 'conversion', offer: o.id }, `${o.id}:conversion`), 4000 + Math.random() * 6000)
+    void evt({ t: 'visit', offer: o.id, min: o.minutes, sid: SID }, `${o.id}:visit`)
   }
 }
 
@@ -85,7 +84,7 @@ function presence() {
   const st = useIntranet.getState()
   if (st.consent !== 'yes') return
   const z = zoneOf(useStore.getState().me.pos)
-  void publishPublic('evt', { t: 'here', zone: z, sid: SID } satisfies Evt)
+  void publishPublic('evt', { t: 'here', zone: z, sid: SID, sx: st.demo.sex, ab: ageBand(st.demo.age) } satisfies Evt)
 }
 
 export async function startIntranet() {
@@ -99,6 +98,7 @@ export async function startIntranet() {
   window.setInterval(tick, 1000)
   window.setInterval(presence, 20_000)
   window.setTimeout(presence, 3000)
+  useIntranet.subscribe((st, prev) => { if (st.consent === 'yes' && prev.consent !== 'yes') window.setTimeout(presence, 1500) })
 }
 
 export async function setOffersOn(on: boolean) {

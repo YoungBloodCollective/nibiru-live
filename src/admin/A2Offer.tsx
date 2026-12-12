@@ -5,10 +5,8 @@ import { AlertBox, Btn, cx, LABEL, StatusBadge } from '../intranet/kit'
 import { tNow, type Lang } from '../intranet/i18n'
 import { AGE_BANDS, PRIVACY_MIN, type Audience, type Sex } from '../intranet/protocol'
 import { NOTIF_LIMIT, useAdmin } from './store'
-import { AGE_SHARE, SEX_SHARE, gate } from './sim'
-import { budgetLeft, population, reachOf, sendOffer } from './engine'
+import { budgetLeft, gate, population, reachOf, sendOffer } from './engine'
 import { AdminShell, CARD, CardHeader, Field, hhmm, MeterRow, MultiToggle, StatCard, ToggleGroup, useFmt, type View } from './ui'
-import { DemoCaption } from './common'
 
 const AUD: Audience[] = ['mine', 'next', 'retarget', 'all']
 const SEXES: Sex[] = ['all', 'f', 'm']
@@ -44,7 +42,6 @@ export function whoText(audience: Audience, sex: Sex, ages: number[], lang: Lang
 export function A2Offer({ now, onNav }: { now: number; onNav(v: View): void }) {
   const { t, n, de, lang } = useFmt()
   const d = useDraft()
-  const simOn = useAdmin(s => s.simOn)
   const notifUsed = useAdmin(s => s.notifUsed)
   const offers = useAdmin(s => s.offers)
   const select = useAdmin(s => s.select)
@@ -55,11 +52,10 @@ export function A2Offer({ now, onNav }: { now: number; onNav(v: View): void }) {
   const sex = SEXES[d.sex]
   const generic = audience === 'all'
   const sentOffer = d.sentId ? offers.find(o => o.offer.id === d.sentId) : undefined
-  const live = reachOf({ audience, sex, ages: d.ages }, at, simOn)
+  const live = reachOf({ audience, sex, ages: d.ages }, at)
   const reach = sentOffer && d.step === 'sent' ? sentOffer.reach : live.total
   const minimum = d.step !== 'sent' && live.below
-  const zone = population('mine', at, simOn)
-  const zoneTotal = zone.sim + zone.real
+  const zoneTotal = population('mine', at).length
 
   const starsN = Number(d.stars)
   const minN = Number(d.minutes)
@@ -146,20 +142,15 @@ export function A2Offer({ now, onNav }: { now: number; onNav(v: View): void }) {
   )
 
   const poolWord = { mine: t('din zonă', 'in the zone'), next: t('din zona vecină', 'in the next zone'), retarget: t('care au trecut pe la teren', 'who passed by'), all: '' }[audience]
-  const fem = sex === 'm' ? 0 : sex === 'f' ? reach : Math.round(reach * SEX_SHARE.f)
-  const sumAges = d.ages.reduce((s, i) => s + AGE_SHARE[i], 0)
-  let ageLeft = reach
-  const ageRows = d.ages.map((i, k) => {
-    const v = k === d.ages.length - 1 ? ageLeft : Math.round((reach * AGE_SHARE[i]) / (sumAges || 1))
-    ageLeft -= v
-    return [AGE_BANDS[i], v] as const
-  })
+  const fem = live.people.filter(p => p.sx === 'f').length
+  const male = live.people.filter(p => p.sx === 'm').length
+  const ageRows = d.ages.map(i => [AGE_BANDS[i], live.people.filter(p => p.ab === i).length] as const)
   const breakdown = generic || minimum ? null : (
     <div data-slot="card" className={cx(CARD, 'gap-4')}>
       <CardHeader title={t('Publicul ales', 'Selected audience')} desc={t(`${n(reach)} din cei ${n(live.pool)} ${poolWord}`, `${n(reach)} of the ${n(live.pool)} ${poolWord}`)} />
       <div data-slot="card-content" className="grid gap-2 px-6">
         {sex !== 'm' && <MeterRow label={t('Femei', 'Women')} value={gate(fem)} of={reach} />}
-        {sex !== 'f' && <MeterRow label={t('Bărbați', 'Men')} value={gate(reach - fem)} of={reach} />}
+        {sex !== 'f' && <MeterRow label={t('Bărbați', 'Men')} value={gate(male)} of={reach} />}
         <div className="my-1 border-t" />
         {ageRows.map(([label, v]) => <MeterRow key={label} label={label} value={gate(v)} of={reach} />)}
       </div>
@@ -179,7 +170,7 @@ export function A2Offer({ now, onNav }: { now: number; onNav(v: View): void }) {
     <AdminShell active="a2" onNav={onNav} crumb={t('Ofertă nouă', 'New offer')}
       right={d.step === 'sent' && sentOffer ? <StatusBadge dot="bg-success">{t(`Trimisă la ${hhmm(sentOffer.offer.sentAt)}`, `Sent at ${hhmm(sentOffer.offer.sentAt)}`)}</StatusBadge> : undefined}
       title={t('Ofertă nouă', 'New offer')}
-      context={<>{zoneTotal < PRIVACY_MIN ? t('Terenul de padel BT · Promenadă · prea puțini oameni în zonă ca să afișăm cifra', 'BT padel court · Promenade · too few people in the zone to show the figure') : t(`Terenul de padel BT · Promenadă · ${n(zoneTotal)}${de(zoneTotal)} oameni în zonă acum`, `BT padel court · Promenade · ${n(zoneTotal)} people in the zone now`)} · <DemoCaption /></>}>
+      context={<>{zoneTotal < PRIVACY_MIN ? t('Terenul de padel BT · Promenadă · prea puțini oameni în zonă ca să afișăm cifra', 'BT padel court · Promenade · too few people in the zone to show the figure') : t(`Terenul de padel BT · Promenadă · ${n(zoneTotal)}${de(zoneTotal)} oameni în zonă acum`, `BT padel court · Promenade · ${n(zoneTotal)} people in the zone now`)}</>}>
       <div className="grid grid-cols-[minmax(0,600px)_minmax(0,320px)] gap-(--space-admin-gap)">{form}{side}</div>
     </AdminShell>
   )

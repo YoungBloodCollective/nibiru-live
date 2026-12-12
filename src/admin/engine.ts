@@ -3,9 +3,8 @@ import { useSquad } from '../state/squad'
 import { WsTransport } from '../mesh/transports/ws'
 import { DEMO_SPEED, PRIVACY_MIN, type Audience, type Evt, type Offer, type Sex } from '../intranet/protocol'
 import { nextZones, PLACES } from '../intranet/zones'
-import { ACTIVATION_BUDGET, HOME_ZONE, presentAt, useAdmin, useLive, type AdminOffer } from './store'
+import { ACTIVATION_BUDGET, HOME_ZONE, peopleAt, useAdmin, useLive, type AdminOffer, type Ping } from './store'
 import { RELAY_URL } from './host'
-import { offerSimConversions, offerSimVisits, seedOf, share, simFestival, simNextZone, simZone } from './sim'
 
 const MIN = 60_000
 let started = false
@@ -29,7 +28,7 @@ function onEvt(e: Evt) {
   live.touch()
   const now = Date.now()
   if (e.t === 'here') {
-    if (typeof e.sid === 'string') live.addPing({ sid: e.sid.slice(0, 32), zone: e.zone ?? null, at: now })
+    if (typeof e.sid === 'string') live.addPing({ sid: e.sid.slice(0, 32), zone: e.zone ?? null, at: now, sx: e.sx === 'f' || e.sx === 'm' ? e.sx : undefined, ab: typeof e.ab === 'number' ? e.ab : undefined })
     return
   }
   if (e.t === 'off') return live.optOut()
@@ -39,7 +38,7 @@ function onEvt(e: Evt) {
   if (e.t === 'conversion') ad.patchOffer(e.offer, o => ({ ...o, real: { ...o.real, conversions: o.real.conversions + 1 } }))
   if (e.t === 'visit') {
     ad.patchOffer(e.offer, o => ({ ...o, real: { ...o.real, visitAt: [...o.real.visitAt, now] } }))
-    ad.addRealVisit(now, typeof e.min === 'number' ? Math.min(240, Math.max(0, e.min)) : 0)
+    ad.addRealVisit(now, typeof e.min === 'number' ? Math.min(240, Math.max(0, e.min)) : 0, typeof e.sid === 'string' ? e.sid.slice(0, 32) : undefined)
   }
 }
 
@@ -47,17 +46,16 @@ export function offerEnd(a: AdminOffer) {
   return a.endedAt ?? (a.offer.until > 0 ? a.offer.until : Infinity)
 }
 
+export function gate(n: number) {
+  return n > 0 && n < PRIVACY_MIN ? null : n
+}
+
 export function funnel(a: AdminOffer, at: number) {
-  const o = a.offer
-  const elapsed = (Math.min(at, offerEnd(a)) - o.sentAt) / MIN
-  const simVisits = a.sim && o.stars > 0 ? offerSimVisits(seedOf(o.id), a.simReach, o.minutes, elapsed) : 0
-  const realVisits = a.real.visitAt.filter(x => x <= at).length
-  const came = simVisits + realVisits
+  const came = a.real.visitAt.filter(x => x <= at).length
   return {
-    received: a.simReach + a.real.received,
+    received: a.real.received,
     came,
-    conv: offerSimConversions(simVisits) + a.real.conversions,
-    spent: Math.min(came * o.stars, a.budget),
+    spent: Math.min(came * a.offer.stars, a.budget),
   }
 }
 
@@ -89,25 +87,30 @@ function tick() {
 
 export interface Target { audience: Audience; sex: Sex; ages: number[] }
 
-export function population(audience: Audience, at: number, simOn: boolean) {
+export function population(audience: Audience, at: number): Ping[] {
   const pings = useLive.getState().pings
-  const sim = !simOn ? 0 : audience === 'mine' ? simZone(at) : audience === 'next' ? simNextZone(at) : audience === 'retarget' ? Math.round(simZone(at) * 1.9) : simFestival(at)
-  const real = audience === 'mine' ? presentAt(pings, at) : audience === 'next' ? presentAt(pings, at, nextZones(HOME_ZONE)) : audience === 'all' ? presentAt(pings, at, 'any') : 0
-  return { sim, real: Math.max(0, real - useLive.getState().optedOut) }
+  if (audience === 'mine') return peopleAt(pings, at)
+  if (audience === 'next') return peopleAt(pings, at, nextZones(HOME_ZONE))
+  if (audience === 'retarget') return peopleAt(pings, at, [HOME_ZONE], 70 * MIN)
+  return peopleAt(pings, at, 'any')
 }
 
-export function reachOf(t: Target, at: number, simOn: boolean) {
-  const p = population(t.audience, at, simOn)
-  const k = share(t.sex, t.ages)
-  const sim = Math.round(p.sim * k)
-  const real = k > 0 ? p.real : 0
-  const total = sim + real
-  return { sim, real, total, pool: p.sim + p.real, below: total < PRIVACY_MIN }
+export function matches(p: Ping, t: Target) {
+  if (t.audience === 'all') return true
+  if (t.sex !== 'all' && p.sx !== t.sex) return false
+  return p.ab === undefined || t.ages.includes(p.ab)
+}
+
+export function reachOf(t: Target, at: number) {
+  const pool = population(t.audience, at)
+  const people = pool.filter(p => matches(p, t))
+  const total = people.length
+  return { people, total, pool: pool.length, below: total < PRIVACY_MIN }
 }
 
 function nextId() {
-  const ids = [...useAdmin.getState().offers.map(o => o.offer.id), ...useAdmin.getState().history.map(h => h.id)]
-  const max = Math.max(2038, ...ids.map(id => Number(id.slice(3)) || 0))
+  const ids = useAdmin.getState().offers.map(o => o.offer.id)
+  const max = Math.max(1000, ...ids.map(id => Number(id.slice(3)) || 0))
   return `OF-${Math.min(9999, max + 1 + Math.floor(Math.random() * 3))}`
 }
 
@@ -116,8 +119,7 @@ export interface Draft extends Target { title: string; stars: number; minutes: n
 export async function sendOffer(d: Draft) {
   await startAdmin()
   const now = Date.now()
-  const simOn = useAdmin.getState().simOn
-  const r = reachOf(d, now, simOn)
+  const r = reachOf(d, now)
   const generic = d.audience === 'all'
   const stars = generic ? 0 : d.stars
   const place = PLACES['nib-146']
@@ -139,7 +141,7 @@ export async function sendOffer(d: Draft) {
     speed: DEMO_SPEED,
     rev: 1,
   }
-  useAdmin.getState().addOffer({ offer, sim: simOn, simReach: r.sim, reach: r.total, budget: r.total * stars, real: { received: 0, conversions: 0, visitAt: [] } })
+  useAdmin.getState().addOffer({ offer, reach: r.total, budget: r.total * stars, real: { received: 0, conversions: 0, visitAt: [] } })
   await publishPublic('offer', offer)
   return offer
 }

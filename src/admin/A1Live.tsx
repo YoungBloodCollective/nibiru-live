@@ -3,9 +3,8 @@ import { AlertBox, Btn, BrandBadge, cx, StatusBadge } from '../intranet/kit'
 import { PRIVACY_MIN } from '../intranet/protocol'
 import { useSquad } from '../state/squad'
 import { presentAt, useAdmin, useLive } from './store'
-import { simAvgSec, simTodayHour, simYesterdayHour, simZone, YESTERDAY_AVG_SEC } from './sim'
-import { AdminShell, BarChart, CARD, CARD_HEADER, CardHeader, hhmm, Legend, StatCard, Trend, useFmt, type View } from './ui'
-import { DemoCaption, festivalDay } from './common'
+import { AdminShell, BarChart, CARD, CARD_HEADER, CardHeader, hhmm, Legend, StatCard, useFmt, type View } from './ui'
+import { festivalDay } from './common'
 
 const HOUR = 3_600_000
 const STEP5 = 300_000
@@ -16,7 +15,6 @@ const niceMax = (v: number, step: number) => Math.max(step, Math.ceil((v * 1.25)
 
 export function A1Live({ now, onNav }: { now: number; onNav(v: View): void }) {
   const { t, n } = useFmt()
-  const simOn = useAdmin(s => s.simOn)
   const realVisits = useAdmin(s => s.realVisits)
   const pings = useLive(s => s.pings)
   const lastEvtAt = useLive(s => s.lastEvtAt)
@@ -29,35 +27,24 @@ export function A1Live({ now, onNav }: { now: number; onNav(v: View): void }) {
   const at = lost ? lostAt : stale ? lastEvtAt : Math.floor(now / 5000) * 5000
   const ago = Math.min(5, Math.round((now - at) / 1000) + 1)
 
-  const zoneAt = (x: number) => (simOn ? simZone(x) : 0) + presentAt(pings, x)
+  const zoneAt = (x: number) => presentAt(pings, x)
   const zoneNow = zoneAt(at)
   const lastB = Math.floor(at / STEP5) * STEP5
   const series = Array.from({ length: 12 }, (_, k) => (k === 11 ? zoneNow : zoneAt(lastB - (10 - k) * STEP5)))
   const hourAgo = zoneAt(at - HOUR)
 
   const hourStart = Math.floor(at / HOUR) * HOUR
-  const frac = (at - hourStart) / HOUR
   const realIn = (from: number, to: number) => realVisits.filter(v => v.at >= from && v.at < to && v.at <= at)
   const hours = Array.from({ length: 12 }, (_, i) => hourStart + (i - 9) * HOUR)
-  const today = hours.map((h, i) => {
-    if (i > 9) return null
-    const hr = new Date(h).getHours()
-    const sim = simOn ? (i === 9 ? Math.round(simTodayHour(hr) * frac) : simTodayHour(hr)) : 0
-    return sim + realIn(h, h + HOUR).length
-  })
-  const yesterday = hours.map(h => simYesterdayHour(new Date(h).getHours()))
-  const visits = today.reduce<number>((s, v) => s + (v ?? 0), 0)
-  const real = realIn(hours[0], at + 1)
-  const simVisits = visits - real.length
-  const yVisits = yesterday.slice(0, 9).reduce((s, v) => s + v, 0) + Math.round(yesterday[9] * frac)
-  const simUnique = Math.round(simVisits * 0.886)
-  const unique = simUnique + real.length
-  const avgSec = visits ? (simVisits * simAvgSec(at) + real.reduce((s, v) => s + v.min * 60, 0)) / visits : 0
+  const today = hours.map((h, i) => (i > 9 ? null : realIn(h, h + HOUR).length))
+  const real = realVisits.filter(v => v.at <= at)
+  const visits = real.length
+  const unique = new Set(real.map((v, i) => v.sid ?? `v${i}`)).size
+  const avgSec = visits ? real.reduce((s, v) => s + v.min * 60, 0) / visits : 0
 
-  const nodata = !simOn && zoneNow === 0 && visits === 0
+  const nodata = zoneNow === 0 && visits === 0
   const small = !nodata && zoneNow < PRIVACY_MIN
   const hideVisits = visits < PRIVACY_MIN
-  const pct = (a: number, b: number) => (b ? Math.round(((a - b) / b) * 100) : 0)
   const signed = (x: number, s = '') => `${x >= 0 ? '+' : '−'}${Math.abs(x)}${s}`
 
   const liveBadge = connected && !lost && !stale && !nodata ? <BrandBadge>Live</BrandBadge> : null
@@ -91,13 +78,13 @@ export function A1Live({ now, onNav }: { now: number; onNav(v: View): void }) {
   const hl = 9
   const chartCard = (
     <div data-slot="card" className={cx(CARD, 'gap-4')}>
-      <CardHeader title={t('Vizite verificate pe oră', 'Verified visits per hour')} desc={t('Azi față de ieri', 'Today vs. yesterday')} />
+      <CardHeader title={t('Vizite verificate pe oră', 'Verified visits per hour')} desc={t('Azi, ultimele 10 ore', 'Today, last 10 hours')} />
       <div data-slot="card-content" className="grid gap-3 px-6">
         {visits === 0 ? <p className="flex h-[220px] items-center justify-center text-sm text-muted-foreground">{t('Graficul apare după prima vizită verificată.', 'The chart appears after the first verified visit.')}</p>
           : hideVisits ? <p className="flex h-[220px] items-center justify-center text-sm text-muted-foreground">{t('Prea puține vizite ca să afișăm graficul. Apare când trec de prag.', 'Too few visits to show the chart. It appears once they pass the threshold.')}</p>
           : <>
-            <Legend items={simOn ? [['bar', t('Azi', 'Today')], ['hl', t('Ora în curs', 'Current hour')], ['line', t('Ieri', 'Yesterday')]] : [['bar', t('Azi', 'Today')], ['hl', t('Ora în curs', 'Current hour')]]} />
-            <BarChart values={today} compare={simOn ? yesterday : undefined} labels={hours.map((h, i) => (i % 2 ? '' : String(new Date(h).getHours())))} highlight={hl} max={niceMax(Math.max(...today.map(v => v ?? 0), ...(simOn ? yesterday : [])), 20)} aria={t(`Vizite verificate pe oră, azi față de ieri. Ora în curs: ${today[hl]}.`, `Verified visits per hour, today vs. yesterday. Current hour: ${today[hl]}.`)} />
+            <Legend items={[['bar', t('Azi', 'Today')], ['hl', t('Ora în curs', 'Current hour')]]} />
+            <BarChart values={today} labels={hours.map((h, i) => (i % 2 ? '' : String(new Date(h).getHours())))} highlight={hl} max={niceMax(Math.max(...today.map(v => v ?? 0)), 4)} aria={t(`Vizite verificate pe oră, azi. Ora în curs: ${today[hl]}.`, `Verified visits per hour, today. Current hour: ${today[hl]}.`)} />
           </>}
       </div>
     </div>
@@ -105,21 +92,19 @@ export function A1Live({ now, onNav }: { now: number; onNav(v: View): void }) {
 
   const noVisits = visits === 0
   const below = t('sub pragul de afișare', 'below the display threshold')
-  const dv = visits - yVisits
-  const da = Math.round(avgSec - YESTERDAY_AVG_SEC)
   const stats = (
     <div className="mt-(--space-admin-gap) grid grid-cols-3 gap-(--space-admin-gap)">
-      <StatCard name={t('Vizite verificate azi', 'Verified visits today')} value={noVisits || hideVisits ? DASH : n(visits)} trend={!noVisits && !hideVisits && simOn ? <Trend text={`${signed(pct(visits, yVisits), '%')}`} up={dv >= 0} /> : undefined}
-        foot={noVisits ? t('încă nicio vizită', 'no visits yet') : hideVisits ? below : simOn ? (dv >= 0 ? t(`cu ${n(dv)} peste ieri la aceeași oră`, `${n(dv)} more than yesterday at this hour`) : t(`cu ${n(-dv)} sub ieri la aceeași oră`, `${n(-dv)} fewer than yesterday at this hour`)) : t('doar telefoanele reale', 'real phones only')} />
-      <StatCard name={t('Vizitatori unici', 'Unique visitors')} value={noVisits || hideVisits ? DASH : n(unique)} trend={!noVisits && !hideVisits && simOn ? <Trend text={`${signed(pct(unique, Math.round(yVisits * 0.886)), '%')}`} up={unique >= Math.round(yVisits * 0.886)} /> : undefined}
-        foot={noVisits ? t('încă niciun vizitator', 'no visitors yet') : hideVisits ? below : t(`${n(visits - unique)} au venit de două ori`, `${n(visits - unique)} came twice`)} />
-      <StatCard name={t('Timp mediu petrecut', 'Average time spent')} value={noVisits || hideVisits ? DASH : mss(avgSec)} unit={noVisits || hideVisits ? undefined : 'min'} trend={!noVisits && !hideVisits && simOn ? <Trend text={`${da >= 0 ? '+' : '−'}${mss(Math.abs(da))}`} up={da >= 0} /> : undefined}
-        foot={noVisits ? t('apare după prima vizită', 'appears after the first visit') : hideVisits ? below : simOn ? t(`ieri la aceeași oră: ${mss(YESTERDAY_AVG_SEC)}`, `yesterday at this hour: ${mss(YESTERDAY_AVG_SEC)}`) : t('doar telefoanele reale', 'real phones only')} />
+      <StatCard name={t('Vizite verificate azi', 'Verified visits today')} value={noVisits || hideVisits ? DASH : n(visits)}
+        foot={noVisits ? t('încă nicio vizită', 'no visits yet') : hideVisits ? below : t('confirmate de telefoane, la teren', 'confirmed by phones, at the court')} />
+      <StatCard name={t('Vizitatori unici', 'Unique visitors')} value={noVisits || hideVisits ? DASH : n(unique)}
+        foot={noVisits ? t('încă niciun vizitator', 'no visitors yet') : hideVisits ? below : visits > unique ? t(`${n(visits - unique)} au venit de mai multe ori`, `${n(visits - unique)} came more than once`) : t('fiecare a venit o dată', 'each came once')} />
+      <StatCard name={t('Timp mediu petrecut', 'Average time spent')} value={noVisits || hideVisits ? DASH : mss(avgSec)} unit={noVisits || hideVisits ? undefined : 'min'}
+        foot={noVisits ? t('apare după prima vizită', 'appears after the first visit') : hideVisits ? below : t('cât a cerut oferta vizitată', 'as long as the visited offer required')} />
     </div>
   )
 
   return (
-    <AdminShell active="a1" onNav={onNav} crumb="Live" right={right} title={t('Terenul de padel BT', 'BT padel court')} context={<>{t(`Promenadă · ${festivalDay('ro')} · deschis până la 22:00`, `Promenade · ${festivalDay('en')} · open until 22:00`)} · <DemoCaption /></>}>
+    <AdminShell active="a1" onNav={onNav} crumb="Live" right={right} title={t('Terenul de padel BT', 'BT padel court')} context={<>{t(`Promenadă · ${festivalDay('ro')} · deschis până la 22:00`, `Promenade · ${festivalDay('en')} · open until 22:00`)}</>}>
       {lost && <AlertBox icon={<WifiOff />} destructive className="mb-(--space-admin-gap)" title={t('Rețea pierdută', 'Connection lost')} text={t(`Cifrele sunt cele de la ${hhmm(at)}. Se actualizează singure când revine rețeaua.`, `These are the figures from ${hhmm(at)}. They update on their own once the connection is back.`)} />}
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-(--space-admin-gap)">{liveCard}{chartCard}</div>
       {stats}
