@@ -19,7 +19,8 @@ export function offerDist(o: Offer) {
 
 export function isNear(o: Offer, d: number | null) {
   const pos = gpsPos()
-  return (d !== null && d <= NEAR_M) || (o.audience === 'mine' && !!pos && zoneOf(pos) === o.zone)
+  if (o.audience === 'mine') return !!pos && zoneOf(pos) === o.zone
+  return d !== null && d <= NEAR_M
 }
 
 export function useTick(ms = 15000) {
@@ -136,7 +137,7 @@ export function HomeScreen() {
         </div></div>
       ) : near.length ? (
         <div className="flex gap-(--space-grid) overflow-x-auto pl-(--space-gutter-feed) pr-(--space-gutter-feed) [scrollbar-width:none]">
-          {near.map(({ o, d }, i) => <Poster key={o.id} tone={i % 2 ? 'bg-tone-sky' : 'bg-tone-violet'} zone={zoneName(o.zone, lang)} big={[o.brand, d < 15 ? t('aici', 'here') : d > NEAR_M ? t('în zona ta', 'in your zone') : t(`la ${Math.round(d / 10) * 10} m`, `${Math.round(d / 10) * 10} m away`)]} title={o.title} date={o.prize ? t(`Premii: ${o.prize}`, `Prizes: ${o.prize}`) : o.place.ro} tag={offerState(o) === 'used' ? t('Ai fost', 'Visited') : undefined} onOpen={() => useIntranet.getState().openOffer(o.id)} />)}
+          {near.map(({ o, d }, i) => <Poster key={o.id} tone={i % 2 ? 'bg-tone-sky' : 'bg-tone-violet'} zone={zoneName(o.zone, lang)} big={[o.brand, o.audience === 'mine' ? t('în zona ta', 'in your zone') : d < 15 ? t('aici', 'here') : t(`la ${Math.round(d / 10) * 10} m`, `${Math.round(d / 10) * 10} m away`)]} title={o.title} date={o.prize ? t(`Premii: ${o.prize}`, `Prizes: ${o.prize}`) : o.place.ro} tag={offerState(o) === 'used' ? t('Ai fost', 'Visited') : undefined} onOpen={() => useIntranet.getState().openOffer(o.id)} />)}
         </div>
       ) : (
         <div className="px-(--space-gutter-feed)"><div className="rounded-xl border border-dashed border-border-strong/60 px-[14px] py-[18px]"><p className="user-body-sm text-muted-foreground">{t('Nicio activare în jurul tău acum. Când treci pe lângă un stand cu activare, apare aici.', 'No activations around you right now. When you pass a booth with one, it shows up here.')}</p></div></div>
