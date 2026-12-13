@@ -9,13 +9,18 @@ import { Btn, CardButton, cx, FOCUS, Gap, IconBtn, OfferCard, PageButton, Phone,
 import { useIntranet } from './state'
 import { eligible, offerState, setOffersOn, type OfferState } from './engine'
 import type { Offer } from './protocol'
-import { distTo, PLACES, STAND, zoneName } from './zones'
+import { distTo, PLACES, STAND, zoneName, zoneOf } from './zones'
 
 export const NEAR_M = 200
 
 export function offerDist(o: Offer) {
   const me = useStore.getState().me
   return me.real ? distTo(me.pos, PLACES[o.poiId] ?? STAND) : null
+}
+
+export function isNear(o: Offer, d: number | null) {
+  const me = useStore.getState().me
+  return (d !== null && d <= NEAR_M) || (o.audience === 'mine' && me.real && zoneOf(me.pos) === o.zone)
 }
 
 export function useTick(ms = 15000) {
@@ -97,7 +102,7 @@ export function HomeScreen() {
   const t = useT()
   useTick()
   const offers = useOffers().filter(o => offerState(o) !== 'expired')
-  const near = offers.map(o => ({ o, d: offerDist(o) })).filter((x): x is { o: Offer; d: number } => x.d !== null && x.d <= NEAR_M).sort((a, b) => a.d - b.d)
+  const near = offers.map(o => ({ o, d: offerDist(o) ?? Infinity })).filter(x => isNear(x.o, x.d)).sort((a, b) => a.d - b.d)
   const rest = offers.filter(o => !near.some(x => x.o.id === o.id))
   const lang = useLang(s => s.lang)
   const offersOn = useIntranet(s => s.offersOn)
@@ -132,7 +137,7 @@ export function HomeScreen() {
         </div></div>
       ) : near.length ? (
         <div className="flex gap-(--space-grid) overflow-x-auto pl-(--space-gutter-feed) pr-(--space-gutter-feed) [scrollbar-width:none]">
-          {near.map(({ o, d }, i) => <Poster key={o.id} tone={i % 2 ? 'bg-tone-sky' : 'bg-tone-violet'} zone={zoneName(o.zone, lang)} big={[o.brand, d < 15 ? t('aici', 'here') : t(`la ${Math.round(d / 10) * 10} m`, `${Math.round(d / 10) * 10} m away`)]} title={o.title} date={o.prize ? t(`Premii: ${o.prize}`, `Prizes: ${o.prize}`) : o.place.ro} tag={offerState(o) === 'used' ? t('Ai fost', 'Visited') : undefined} onOpen={() => useIntranet.getState().openOffer(o.id)} />)}
+          {near.map(({ o, d }, i) => <Poster key={o.id} tone={i % 2 ? 'bg-tone-sky' : 'bg-tone-violet'} zone={zoneName(o.zone, lang)} big={[o.brand, d < 15 ? t('aici', 'here') : d > NEAR_M ? t('în zona ta', 'in your zone') : t(`la ${Math.round(d / 10) * 10} m`, `${Math.round(d / 10) * 10} m away`)]} title={o.title} date={o.prize ? t(`Premii: ${o.prize}`, `Prizes: ${o.prize}`) : o.place.ro} tag={offerState(o) === 'used' ? t('Ai fost', 'Visited') : undefined} onOpen={() => useIntranet.getState().openOffer(o.id)} />)}
         </div>
       ) : (
         <div className="px-(--space-gutter-feed)"><div className="rounded-xl border border-dashed border-border-strong/60 px-[14px] py-[18px]"><p className="user-body-sm text-muted-foreground">{t('Nicio activare în jurul tău acum. Când treci pe lângă un stand cu activare, apare aici.', 'No activations around you right now. When you pass a booth with one, it shows up here.')}</p></div></div>
