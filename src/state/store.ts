@@ -6,6 +6,8 @@ import { festivalNow, setDemoClock } from '../data/lineup'
 import { post } from './bus'
 import { sink } from '../data/source'
 
+export interface ChatPing { nick: string; color?: string; text: string; peer: string | null; nonce: number }
+
 export type Tab = 'map' | 'now' | 'plan' | 'program' | 'gasca' | 'home' | 'profile'
 
 export interface Reward { challengeId: string; poiId: string; label: string; code: string; win: boolean; ts: number }
@@ -33,6 +35,7 @@ interface State {
   flyTo: { pos: XZ; zoom?: number; nonce: number } | null
   lod: number
   toast: { text: string; nonce: number } | null
+  chatPing: ChatPing | null
   lite: boolean
   favSets: string[]
   rewards: Reward[]
@@ -50,6 +53,8 @@ interface State {
   addAnnouncement(text: string, ts: number): void
   dismissAnnouncement(): void
   showToast(text: string): void
+  showChatPing(p: Omit<ChatPing, 'nonce'>): void
+  hideChatPing(): void
   setTab(t: Tab): void
   select(s: State['selected']): void
   setRoute(r: State['route']): void
@@ -91,6 +96,7 @@ export const useStore = create<State>()(
       flyTo: null,
       lod: 1,
       toast: null,
+      chatPing: null,
       lite: false,
       favSets: [],
       rewards: [],
@@ -108,6 +114,8 @@ export const useStore = create<State>()(
       addAnnouncement: (text, ts) => set({ announcements: [{ text, ts, clock: festivalNow().minutes }, ...get().announcements].slice(0, 5) }),
       dismissAnnouncement: () => set({ announceSeen: get().announcements[0]?.ts ?? 0 }),
       showToast: text => set({ toast: { text, nonce: Math.random() } }),
+      showChatPing: p => set({ chatPing: { ...p, nonce: Math.random() } }),
+      hideChatPing: () => set({ chatPing: null }),
       setTab: tab => set(tab === get().tab ? { tab, info: null } : { tab, overlay: null, info: null, ...(tab === 'map' ? {} : { selected: null }) }),
       select: selected => set(selected ? { selected, tab: 'map', info: null } : { selected }),
       setRoute: route => set({ route }),

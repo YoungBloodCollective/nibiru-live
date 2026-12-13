@@ -24,6 +24,7 @@ import { GascaPanel } from './ui/GascaPanel'
 import { startMesh } from './state/mesh'
 import { resumeTrackingIfAllowed } from './state/location'
 import { INTRANET, IntranetLayer } from './intranet/Shell'
+import { ChatBanner } from './intranet/ChatBanner'
 
 const NATIVE = Capacitor.isNativePlatform()
 const MapScene = lazy(() => import('./scene/MapScene').then(m => ({ default: m.MapScene })))
@@ -85,6 +86,7 @@ export function App() {
       {!NATIVE && <UpdatePrompt />}
       <Announce />
       <Toast />
+      <ChatBanner />
       <FavReminder />
     </div>
   )

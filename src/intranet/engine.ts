@@ -1,3 +1,4 @@
+import { openChat } from './ChatBanner'
 import { chatForChannel, meshLinkCount, onPublic, publishPublic, setHidden, startMesh } from '../state/mesh'
 import { useStore } from '../state/store'
 import { useSquad } from '../state/squad'
@@ -150,10 +151,7 @@ async function drainNative() {
   }
   if (open && st.offers[open]) { useStore.getState().setTab('home'); st.openOffer(open) }
   const kind = chat ? chatForChannel(chat.ch) : null
-  if (chat && kind) {
-    useStore.getState().setTab('gasca')
-    st.setCrewView('chat', kind === 'dm' ? chat.from : null)
-  }
+  if (chat && kind) openChat(kind === 'dm' ? chat.from : null)
 }
 
 export async function setBgZones(on: boolean): Promise<ZoneAuth | null> {

@@ -4,7 +4,7 @@ import { BroadcastTransport } from '../mesh/transports/broadcast'
 import { MultipeerTransport, multipeerAvailable } from '../mesh/transports/multipeer'
 import { SimTransport } from '../mesh/transports/sim'
 import { CloudTransport } from '../mesh/transports/cloud'
-import { HAS_NATIVE, Native } from '../native'
+import { HAS_NATIVE, Native, haptic } from '../native'
 import { useLang } from '../intranet/i18n'
 import type { AnnBody, ChatBody, Envelope, Kind, LocBody, Voice } from '../mesh/types'
 import { playVoice } from './voice'
@@ -78,7 +78,8 @@ export async function startMesh() {
         if (b.to && b.to !== sq.profile?.id) return
         sq.addMessage({ id: env.id, from: env.from, nick: env.nick, color: b.color, text: b.text, ts: env.ts, mine: false, hops: env.hops ?? 1, pos, place: b.place, voice, to: b.to, peer: b.to ? env.from : undefined })
         if (voice && sq.autoplay && Date.now() - env.ts < 60_000) void playVoice(env.id, voice)
-        if (useStore.getState().tab !== 'gasca') useStore.getState().showToast(`${env.nick}: ${b.text}`)
+        const here = useIntranetChat()
+        if (useStore.getState().tab !== 'gasca' || (here !== null && here !== 'inbox')) pingChat(env.nick, b.color, b.text, voice, null)
       } else if (env.k === 'ann') {
         const b = body as AnnBody
         if (typeof b?.text === 'string') useStore.getState().addAnnouncement(b.text.slice(0, 140), env.ts)
@@ -182,7 +183,12 @@ function onPairChat(env: Envelope, b: ChatBody, code: string) {
   if (voice && sq.autoplay && Date.now() - env.ts < 60_000) void playVoice(env.id, voice)
   const here = useIntranetChat()
   const open = useStore.getState().tab === 'gasca' && (here === env.from || here === 'inbox')
-  if (!open) useStore.getState().showToast(`${env.nick}: ${b.text}`)
+  if (!open) pingChat(env.nick, b.color, b.text, voice, env.from)
+}
+
+function pingChat(nick: string, color: string | undefined, text: string, voice: unknown, peer: string | null) {
+  useStore.getState().showChatPing({ nick, color, text: voice && !text ? useLang.getState().lang === 'en' ? 'Voice message' : 'Mesaj vocal' : text, peer })
+  haptic('light')
 }
 
 let chatOpen: () => string | null = () => null
