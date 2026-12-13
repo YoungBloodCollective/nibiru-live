@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Orbita Nibiru</title>
+<style>
+@font-face { font-family: 'Inter V'; src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter V'; src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root { --pink: #ffa0d1; --sky: #ade2ff; --violet: #a88bdf; --yellow: #fdd269; --ink: #000; --card: #111; --line: #2c2c2c; --muted: #b4b4b4; --paper: #fff; --paper-muted: #6f6f6f; --paper-line: #e5e5e5; }
+@page { size: 1920px 1080px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #000; }
+body { font-family: 'Inter V', Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.slide { width: 1920px; height: 1080px; position: relative; overflow: hidden; page-break-after: always; break-after: page; padding: 84px 104px; display: flex; flex-direction: column; }
+.dark { background: var(--ink); color: #fff; }
+.light { background: var(--paper); color: #000; }
+.top { display: flex; justify-content: space-between; align-items: center; font-size: 20px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.top .brand { color: var(--pink); }
+.light .top .brand { color: #000; }
+.top .sec { color: var(--muted); }
+.light .top .sec { color: var(--paper-muted); }
+.foot { position: absolute; left: 104px; right: 104px; bottom: 56px; display: flex; justify-content: space-between; font-size: 18px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+.light .foot { color: var(--paper-muted); border-color: var(--paper-line); }
+.foot b { color: #fff; }
+.light .foot b { color: #000; }
+.kicker { font-size: 22px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pink); margin-top: 56px; }
+.light .kicker { color: #000; }
+.light .kicker span { background: var(--pink); padding: 2px 10px; border-radius: 6px; }
+h1 { font-weight: 900; font-size: 72px; line-height: 1.04; letter-spacing: -0.02em; margin-top: 18px; }
+h1 em { font-style: normal; color: var(--pink); }
+.light h1 em { color: #000; background: var(--pink); padding: 0 12px; border-radius: 10px; }
+.lead { font-size: 27px; line-height: 1.4; color: var(--muted); margin-top: 20px; max-width: 1400px; }
+.light .lead { color: var(--paper-muted); }
+.phone { width: 300px; border-radius: 46px; border: 9px solid #1d1d1d; box-shadow: 0 0 0 2px #3a3a3a, 0 30px 80px rgba(255,160,209,.12); overflow: hidden; background: #000; flex-shrink: 0; }
+.phone img { width: 100%; display: block; }
+.shot { border-radius: 18px; overflow: hidden; border: 1px solid var(--paper-line); box-shadow: 0 24px 70px rgba(0,0,0,.14); background: #fff; }
+.dark .shot { border-color: #333; box-shadow: 0 24px 70px rgba(0,0,0,.6); }
+.shot img { width: 100%; display: block; }
+.cap { font-size: 19px; font-weight: 700; color: var(--pink); margin-top: 14px; text-align: center; }
+.light .cap { color: #000; }
+.note { font-size: 16px; color: var(--muted); }
+.light .note { color: var(--paper-muted); }
+.pill { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 10px 22px; font-weight: 800; font-size: 20px; }
+.blob { position: absolute; border-radius: 50%; opacity: .16; z-index: 0; }
+.slide > :not(.blob) { position: relative; z-index: 1; }
+.foot { position: absolute !important; }
+.crop { overflow: hidden; }
+.crop img { width: 100%; display: block; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 36px 38px; }
+.light .card { background: #fafafa; border-color: var(--paper-line); }
+.label { font-size: 18px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.card h3 { font-size: 34px; line-height: 1.15; font-weight: 800; margin-top: 16px; }
+.card p { font-size: 22px; line-height: 1.45; color: var(--muted); margin-top: 14px; }
+.light .card p { color: var(--paper-muted); }
+ul.dots { list-style: none; margin-top: 26px; }
+ul.dots li { font-size: 23px; line-height: 1.4; color: #d6d6d6; padding-left: 30px; position: relative; margin-top: 14px; }
+ul.dots li::before { content: ''; position: absolute; left: 0; top: 11px; width: 12px; height: 12px; border-radius: 50%; background: var(--c, var(--pink)); }
+.light ul.dots li { color: #333; }
+.row { display: flex; gap: 28px; }
+.grow { flex: 1; }
+</style>
+</head>
+<body>
+
+<section class="slide dark">
+  <div class="blob" style="width:900px;height:900px;right:-260px;top:-320px;background:var(--violet)"></div>
+  <div class="blob" style="width:520px;height:520px;left:-220px;bottom:-260px;background:var(--pink)"></div>
+  <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Hackathon pitch · 2026</span></div>
+  <div class="row" style="flex:1;align-items:center;gap:80px">
+    <div class="grow">
+      <div style="font-weight:900;font-size:150px;line-height:.95;letter-spacing:-0.035em;color:var(--pink)">ORBITA<br>NIBIRU</div>
+      <div style="font-weight:900;font-size:64px;line-height:1.08;margin-top:40px;letter-spacing:-0.02em">Un festival conectat.<br>Chiar și <span style="color:var(--sky)">fără internet.</span></div>
+      <p class="lead" style="max-width:1050px">Funcții noi pentru aplicația Nibiru: gașca și chatul merg pe rețeaua locală a festivalului, fără internet, iar sponsorii lansează activări pe date în timp real.</p>
+    </div>
+    <div class="row" style="gap:26px;align-items:flex-end">
+      <div class="phone" style="width:270px;transform:translateY(40px)"><img src="img/c-chat.png"></div>
+      <div class="phone"><img src="img/p-banner.png"></div>
+    </div>
+  </div>
+  <div class="foot"><span>Repo <b>github.com/YoungBloodCollective/nibiru-live</b></span><span>Admin live <b>nibiru-admin.ybctech.ro</b></span></div>
+</section>
+
+<section class="slide dark">
+  <div class="blob" style="width:700px;height:700px;right:-260px;top:-300px;background:var(--violet)"></div>
+  <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Problema</span></div>
+  <div class="kicker">01 · Problema</div>
+  <h1>100.000 de oameni.<br>Un singur punct slab: <em>comunicarea.</em></h1>
+  <div class="row" style="margin-top:56px;gap:32px">
+    <div class="card grow">
+      <div class="label" style="color:var(--pink)">Festivalierii</div>
+      <h3>Rețeaua mobilă cade exact când e cea mai aglomerată.</h3>
+      <ul class="dots"><li>Mesajele nu pleacă</li><li>Prietenii nu se mai găsesc</li><li>Informația nu mai ajunge</li></ul>
+    </div>
+    <div class="card grow">
+      <div class="label" style="color:var(--sky)">Sponsorii și vendorii</div>
+      <h3>Rulează campanii fără să știe cine e lângă stand acum.</h3>
+      <ul class="dots" style="--c:var(--sky)"><li>Campanii generice, netargetate</li><li>Nicio cifră live despre public</li><li>Festivalul are date, dar nu le monetizează</li></ul>
+    </div>
+  </div>
+  <div class="foot"><span>Hackathon pitch · 2026</span><b>01</b></div>
+</section>
+
+<section class="slide dark">
+  <div class="blob" style="width:700px;height:700px;right:-260px;top:-300px;background:var(--sky)"></div>
+  <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Soluția</span></div>
+  <div class="kicker">02 · Soluția</div>
+  <h1>O rețea locală a festivalului.<br><em>Fără internet.</em></h1>
+  <p class="lead">Telefoanele se conectează la rețeaua locală a festivalului și vorbesc între ele direct. Nu e nevoie de internet mobil și nici de un Wi-Fi cu internet.</p>
+  <div class="row" style="margin-top:48px;gap:0;align-items:stretch">
+    <div class="card grow"><div class="label" style="color:var(--yellow)">Infrastructură</div><h3>Rețea locală, fără internet</h3><p>Wi-Fi local dedicat festivalului și legături directe între telefoane.</p></div>
+    <div style="width:70px;display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--pink);font-weight:900">→</div>
+    <div class="card grow"><div class="label" style="color:var(--pink)">Pentru festivalieri</div><h3>Gașca și chatul</h3><p>Grup, mesaje private și notificări, oriunde în festival.</p></div>
+    <div style="width:70px;display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--pink);font-weight:900">→</div>
+    <div class="card grow" style="border-color:var(--pink);background:#1a0f16"><div class="label" style="color:var(--sky)">Pentru sponsori</div><h3>Activări pe date live</h3><p>Cine e lângă stand acum, activări targetate, rezultate imediat.</p></div>
+  </div>
+  <p style="font-size:24px;font-weight:700;margin-top:40px">Nu am refăcut harta: Nibiru are deja una bună. Am construit funcțiile care îi lipsesc aplicației.</p>
+  <div class="foot"><span>Hackathon pitch · 2026</span><b>02</b></div>
+</section>
+
+<section class="slide dark">
+  <div class="blob" style="width:760px;height:760px;right:-300px;top:-320px;background:var(--pink)"></div>
+  <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Produsul · 1 din 2</span></div>
+  <div class="row" style="flex:1;gap:70px;margin-top:20px">
+    <div style="width:700px">
+      <div class="kicker">03 · Produsul</div>
+      <h1 style="font-size:66px">Gașca și chatul,<br><em>fără internet.</em></h1>
+      <ul class="dots" style="margin-top:34px">
+        <li>Îți faci gașca cu un cod sau un QR și vezi în ce zonă e fiecare</li>
+        <li>Mesaje pe grup și 1:1, criptate: le văd doar cei din conversație</li>
+        <li>Mesajele trec din telefon în telefon prin rețeaua locală</li>
+        <li>Notificare sus pe ecran pentru fiecare mesaj nou</li>
+        <li>Când apare internetul: sincronizare prin cloud și push cu aplicația închisă</li>
+      </ul>
+      <div class="row" style="margin-top:44px;gap:14px;align-items:center;font-size:20px;font-weight:800">
+        <span class="pill" style="background:var(--pink);color:#000">Telefon</span>
+        <span style="color:var(--pink)">⟷</span>
+        <span class="pill" style="border:2px solid var(--sky);color:var(--sky)">Rețeaua locală a festivalului</span>
+        <span style="color:var(--pink)">⟷</span>
+        <span class="pill" style="background:var(--pink);color:#000">Telefon</span>
+      </div>
+      <p class="note" style="margin-top:14px;font-size:18px">Fără internet mobil. Fără Wi-Fi cu internet.</p>
+    </div>
+    <div class="row grow" style="gap:26px;justify-content:flex-end;align-items:flex-start;margin-top:30px">
+      <div><div class="phone" style="width:262px"><img src="img/c-inbox.png"></div><div class="cap">Gașca și mesajele</div></div>
+      <div><div class="phone" style="width:262px"><img src="img/c-chat.png"></div><div class="cap">Chat de grup</div></div>
+      <div><div class="phone" style="width:262px"><img src="img/c-banner.png"></div><div class="cap">Mesaj privat, notificat</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Capturi din aplicația reală</span><b>03</b></div>
+</section>
+
+<section class="slide light">
+  <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Produsul · 2 din 2</span></div>
+  <div class="kicker"><span>03 · Produsul</span></div>
+  <h1 style="font-size:56px">Sponsorii văd cine e lângă stand<br>și lansează <em>activări targetate.</em></h1>
+  <div class="row" style="margin-top:32px;gap:36px;align-items:flex-start;justify-content:center">
+    <div style="width:752px">
+      <div class="shot crop" style="height:470px"><img src="img/a-live0.png"></div>
+      <div class="cap">1 · Live: câți oameni sunt în zonă, sex și vârstă</div>
+    </div>
+    <div style="width:752px">
+      <div class="shot crop" style="height:470px"><img src="img/a-new.png"></div>
+      <div class="cap">2 · Activare nouă: alegi publicul și vezi reach-ul înainte de lansare</div>
+    </div>
+  </div>
+  <p style="margin-top:18px;font-size:21px;color:#333;text-align:center"><b>Filtre:</b> zonă sau rază, sex, vârstă, cât a cheltuit azi, de cât timp e în festival</p>
+  <div class="foot"><span>Date anonime și agregate, ascunse sub 5 oameni · publicul din demo e simulat</span><b>04</b></div>
+</section>
+
+<section class="slide dark">
+  <div class="blob" style="width:760px;height:760px;right:-300px;top:-320px;background:var(--sky)"></div>
+  <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Produsul · 2 din 2</span></div>
+  <div class="row" style="flex:1;gap:70px;margin-top:20px">
+    <div style="width:640px">
+      <div class="kicker">03 · Produsul</div>
+      <h1 style="font-size:62px">În câteva secunde,<br><em>pe telefon.</em></h1>
+      <ul class="dots" style="margin-top:34px;--c:var(--sky)">
+        <li>Activarea apare sus pe ecran, cu logo-ul brandului</li>
+        <li>„Lângă tine” dacă ești în zona sau raza ei, altfel „pentru tine”</li>
+        <li>Vizita la stand se verifică singură, după cât timp stai</li>
+        <li>Sponsorul vede live câți au primit-o și câți au venit</li>
+      </ul>
+    </div>
+    <div class="row grow" style="gap:34px;justify-content:flex-end;align-items:center">
+      <div><div class="phone" style="width:270px"><img src="img/p-banner.png"></div><div class="cap">Activarea, notificată</div></div>
+      <div style="width:820px"><div class="shot crop" style="height:513px"><img src="img/a-activ.png"></div><div class="cap" style="color:var(--sky)">Activarea live, în admin</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Capturi din aplicația reală · publicul din admin e simulat</span><b>05</b></div>
+</section>
+
+<section class="slide dark">
+  <div class="blob" style="width:700px;height:700px;right:-260px;top:-300px;background:var(--violet)"></div>
+  <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Business</span></div>
+  <div class="kicker">04 · Modelul de business</div>
+  <h1>Al treilea stream de <em>revenue.</em></h1>
+  <p class="lead">Pe lângă bilete și vânzări, festivalul vinde sponsorilor și vendorilor acces la date în timp real despre participanți.</p>
+  <div class="row" style="margin-top:46px;gap:44px;align-items:flex-start">
+    <div style="width:760px;display:flex;flex-direction:column;gap:18px">
+      <div class="card row" style="align-items:center;gap:30px;padding:28px 36px"><span style="font-size:52px;font-weight:900;color:var(--muted)">01</span><div><div style="font-size:32px;font-weight:800">Bilete</div><div class="note" style="font-size:21px">Stream tradițional</div></div></div>
+      <div class="card row" style="align-items:center;gap:30px;padding:28px 36px"><span style="font-size:52px;font-weight:900;color:var(--muted)">02</span><div><div style="font-size:32px;font-weight:800">Vânzări în festival</div><div class="note" style="font-size:21px">Food, bar, merch</div></div></div>
+      <div class="card row" style="align-items:center;gap:30px;padding:28px 36px;border:2px solid var(--pink);background:#1a0f16"><span style="font-size:52px;font-weight:900;color:var(--pink)">03</span><div><div style="font-size:32px;font-weight:800">Date real-time pentru sponsori</div><div class="note" style="font-size:21px;color:#e5c7d7">Plătesc ca să vadă publicul din jurul standului și să-l targeteze</div></div></div>
+    </div>
+    <div class="grow">
+      <div class="card" style="padding:34px 38px">
+        <div class="label" style="color:var(--sky)">Ce vinde festivalul</div>
+        <ul class="dots" style="--c:var(--sky);margin-top:10px">
+          <li>Licență + implementare pentru organizator</li>
+          <li>Pachete pentru sponsori: activări targetate și rezultate</li>
+          <li>Date anonime și agregate, cu acordul participantului</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+  <div class="foot"><span>Hackathon pitch · 2026</span><b>06</b></div>
+</section>
+
+<section class="slide dark">
+  <div class="blob" style="width:700px;height:700px;right:-260px;top:-300px;background:var(--yellow)"></div>
+  <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Next steps</span></div>
+  <div class="kicker">05 · Next steps</div>
+  <h1>Nu e doar un concept. <em>Rulează deja.</em></h1>
+  <p class="lead">Aplicația e pe iPhone (TestFlight) și pe web, iar adminul e live. Următorii pași:</p>
+  <div class="row" style="margin-top:50px;gap:26px">
+    <div class="card grow"><div style="font-size:46px;font-weight:900;color:var(--pink)">1</div><h3>Pilot la festival</h3><p>Rețea locală dedicată, testată sub mulțime reală.</p></div>
+    <div class="card grow"><div style="font-size:46px;font-weight:900;color:var(--sky)">2</div><h3>Integrare în Nibiru</h3><p>Gașca și activările, ca module în aplicația existentă.</p></div>
+    <div class="card grow"><div style="font-size:46px;font-weight:900;color:var(--violet)">3</div><h3>Date reale</h3><p>Profilul vine din onboarding și din brățările de plată.</p></div>
+    <div class="card grow"><div style="font-size:46px;font-weight:900;color:var(--yellow)">4</div><h3>Primii sponsori</h3><p>Activări plătite, măsurate cu vizite verificate.</p></div>
+  </div>
+  <div class="card" style="margin-top:36px;border:2px solid var(--pink);background:#1a0f16;padding:28px 38px"><span style="font-size:28px;font-weight:800">Propunere: pilotăm platforma la Nibiru și o validăm în condiții reale.</span></div>
+  <div class="foot"><span>Hackathon pitch · 2026</span><b>07</b></div>
+</section>
+
+<section class="slide dark">
+  <div class="blob" style="width:900px;height:900px;right:-260px;top:-320px;background:var(--pink)"></div>
+  <div class="blob" style="width:520px;height:520px;left:-220px;bottom:-260px;background:var(--sky)"></div>
+  <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Hackathon pitch · 2026</span></div>
+  <div class="row" style="flex:1;align-items:center;gap:80px">
+    <div class="grow">
+      <div style="font-weight:900;font-size:170px;line-height:1;letter-spacing:-0.035em;color:var(--pink)">Mulțumim!</div>
+      <div style="font-weight:900;font-size:64px;margin-top:24px">Întrebări?</div>
+      <p class="lead">Aplicația rulează: codul și panoul pentru sponsori sunt la linkurile de mai jos.</p>
+    </div>
+    <div class="phone" style="width:300px"><img src="img/p-home.png"></div>
+  </div>
+  <div class="foot"><span>Repo <b>github.com/YoungBloodCollective/nibiru-live</b></span><span>Admin live <b>nibiru-admin.ybctech.ro</b></span></div>
+</section>
+
+</body>
+</html>
