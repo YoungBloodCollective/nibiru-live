@@ -11,7 +11,7 @@ import { eligible, offerState, setOffersOn, type OfferState } from './engine'
 import type { Offer } from './protocol'
 import { distTo, PLACES, STAND, zoneName, zoneOf } from './zones'
 
-export const NEAR_M = 300
+export const NEAR_M = 500
 
 export function offerDist(o: Offer) {
   const me = useStore.getState().me
