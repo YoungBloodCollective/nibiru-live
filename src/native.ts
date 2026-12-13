@@ -1,4 +1,6 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
+import { FRAMED } from './mobile/host'
+import { simGeo } from './mobile/simGeo'
 
 export type ZoneAuth = 'always' | 'whenInUse' | 'denied' | 'notDetermined'
 export interface ZoneEvent { zone: string; kind: 'enter' | 'exit'; at: number }
@@ -52,10 +54,11 @@ const nativeGeo = {
 let nextWatch = 1
 const watches = new Map<number, Promise<PluginListenerHandle>[]>()
 
-export const GEO: Pick<Geolocation, 'getCurrentPosition' | 'watchPosition' | 'clearWatch'> | null = HAS_NATIVE ? nativeGeo : typeof navigator !== 'undefined' && 'geolocation' in navigator ? navigator.geolocation : null
+export const GEO: Pick<Geolocation, 'getCurrentPosition' | 'watchPosition' | 'clearWatch'> | null = HAS_NATIVE ? nativeGeo : FRAMED ? simGeo : typeof navigator !== 'undefined' && 'geolocation' in navigator ? navigator.geolocation : null
 
 export async function geoGranted() {
   if (HAS_NATIVE) return Native.zonesStatus().then(s => s.auth === 'always' || s.auth === 'whenInUse', () => false)
+  if (FRAMED) return true
   const st = await navigator.permissions?.query({ name: 'geolocation' as PermissionName })
   return st?.state === 'granted'
 }
