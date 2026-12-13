@@ -152,7 +152,7 @@ export function OfferCard(o: OfferCardProps) {
   return (
     <article className="rounded-xl border border-border bg-card p-[14px]">
       <div className="flex items-center gap-[15px]">
-        <div className={cx('flex h-[118px] w-[84.5px] shrink-0 items-end rounded-sm p-2 text-brand-foreground', o.tone || 'bg-tone-sky')}><span className="font-heading text-[15px] leading-[15px] font-black uppercase">{o.thumb}</span></div>
+        <div className="flex h-[118px] w-[84.5px] shrink-0 items-center justify-center rounded-sm bg-white"><img src="/brands/bt.png" alt={o.thumb} className="h-[60px] w-auto" /></div>
         <div className="min-w-0">
           {o.badge && <p className="mb-[7px]">{o.badge}</p>}
           <h3 className="user-card-title-lg">{o.title}</h3>
