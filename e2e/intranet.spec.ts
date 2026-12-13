@@ -22,7 +22,7 @@ test('telefon la teren: oferta de la admin, vizita verificată, punctele în pro
   await admin.getByRole('button', { name: 'Creează activare nouă' }).click()
   await expect(admin.getByTestId('reach')).toHaveText('1', { timeout: 30_000 })
   await admin.getByLabel('Numele activării').fill('Meci de padel')
-  await admin.getByLabel('Minute minime').fill('1')
+  await admin.getByLabel('Timp minim la stand').fill('1')
   await admin.getByRole('button', { name: 'Lansează activarea' }).click()
   await admin.getByRole('button', { name: 'Lansează acum' }).click()
   await expect(admin.getByRole('heading', { name: 'Activare live' })).toBeVisible()

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ChartColumn, ChevronRight, Radio, Ticket, TrendingDown, TrendingUp } from 'lucide-react'
+import { ChartColumn, Check, ChevronRight, Radio, Ticket, TrendingDown, TrendingUp } from 'lucide-react'
 import { Avatar, cx, INPUT, LABEL } from '../intranet/kit'
 import { useLang, useT, num, type Lang } from '../intranet/i18n'
 
@@ -141,31 +141,55 @@ export function Legend({ items }: { items: ['bar' | 'hl' | 'line', string][] }) 
   )
 }
 
-const TG = 'inline-flex h-8 w-auto min-w-0 shrink-0 items-center justify-center gap-2 rounded-none border border-l-0 border-input bg-transparent px-3 text-sm font-medium whitespace-nowrap shadow-none transition-[color,box-shadow] outline-none first:rounded-l-md first:border-l last:rounded-r-md hover:bg-accent hover:text-accent-foreground focus:z-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
+const SEG = 'inline-flex h-7 min-w-0 items-center justify-center rounded-[5px] px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow] outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm'
 
-export function ToggleGroup({ label, options, chosen, disabled, onChoose }: { label: string; options: string[]; chosen: number; disabled?: boolean; onChoose(i: number): void }) {
+export function ToggleGroup({ label, options, chosen, disabled, full, onChoose }: { label: string; options: string[]; chosen: number; disabled?: boolean; full?: boolean; onChoose(i: number): void }) {
   return (
-    <div role="radiogroup" aria-label={label} data-slot="toggle-group" className="flex w-fit items-center rounded-md">
-      {options.map((o, i) => <button key={o} type="button" role="radio" data-state={i === chosen ? 'on' : 'off'} aria-checked={i === chosen} disabled={disabled} onClick={() => onChoose(i)} className={TG}>{o}</button>)}
+    <div role="radiogroup" aria-label={label} data-slot="toggle-group" className={cx('items-center gap-0.5 rounded-md bg-muted p-[3px]', full ? 'grid auto-cols-fr grid-flow-col' : 'inline-flex w-fit')}>
+      {options.map((o, i) => <button key={o} type="button" role="radio" data-state={i === chosen ? 'on' : 'off'} aria-checked={i === chosen} disabled={disabled} onClick={() => onChoose(i)} className={SEG}>{o}</button>)}
     </div>
   )
 }
 
-export function MultiToggle({ label, options, chosen, disabled, onToggle }: { label: string; options: readonly string[]; chosen: number[]; disabled?: boolean; onToggle(i: number): void }) {
+const CHIP = 'inline-flex h-8 items-center gap-1.5 rounded-full border border-input bg-background px-3 text-sm font-medium whitespace-nowrap text-foreground transition-colors outline-none data-[state=off]:hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[state=on]:border-foreground data-[state=on]:bg-foreground data-[state=on]:text-background [&>svg]:size-3.5'
+
+export function FilterChips({ label, options, chosen, allLabel, disabled, onChange }: { label: string; options: readonly string[]; chosen: number[]; allLabel: string; disabled?: boolean; onChange(v: number[]): void }) {
+  const all = options.map((_, i) => i)
+  const isAll = chosen.length === 0 || chosen.length === options.length
+  const pick = (i: number) => {
+    if (isAll) return onChange([i])
+    const next = chosen.includes(i) ? chosen.filter(x => x !== i) : [...chosen, i].sort((a, b) => a - b)
+    onChange(next.length === 0 || next.length === options.length ? all : next)
+  }
   return (
-    <div role="group" aria-label={label} data-slot="toggle-group" className="flex w-fit items-center rounded-md">
-      {options.map((o, i) => <button key={o} type="button" data-state={chosen.includes(i) ? 'on' : 'off'} aria-pressed={chosen.includes(i)} disabled={disabled} onClick={() => onToggle(i)} className={TG}>{o}</button>)}
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      <button type="button" data-state={isAll ? 'on' : 'off'} aria-pressed={isAll} disabled={disabled} onClick={() => onChange(all)} className={CHIP}>{isAll && <Check aria-hidden />}{allLabel}</button>
+      {options.map((o, i) => { const on = !isAll && chosen.includes(i); return <button key={o} type="button" data-state={on ? 'on' : 'off'} aria-pressed={on} disabled={disabled} onClick={() => pick(i)} className={CHIP}>{on && <Check aria-hidden />}{o}</button> })}
     </div>
   )
 }
 
-export function Field({ id, label, value, help, error, disabled, maxLength, inputMode, onChange }: { id: string; label: string; value: string; help?: ReactNode; error?: ReactNode; disabled?: boolean; maxLength?: number; inputMode?: 'numeric'; onChange(v: string): void }) {
+export const HELP = 'admin-caption text-muted-foreground'
+export const ERR = 'admin-caption text-destructive'
+
+export function FieldShell({ id, label, aside, help, error, children }: { id?: string; label: ReactNode; aside?: ReactNode; help?: ReactNode; error?: ReactNode; children: ReactNode }) {
   return (
     <div className="grid gap-2">
-      <label data-slot="label" htmlFor={id} className={LABEL}>{label}</label>
-      <input data-slot="input" id={id} type="text" value={value} maxLength={maxLength} inputMode={inputMode} aria-invalid={error ? true : undefined} disabled={disabled} onChange={e => onChange(e.target.value)} className={INPUT} />
-      {error ? <p className="text-sm text-destructive">{error}</p> : help ? <p className="text-sm text-muted-foreground">{help}</p> : null}
+      <div className="flex items-baseline justify-between gap-3">{id ? <label data-slot="label" htmlFor={id} className={LABEL}>{label}</label> : <p data-slot="label" className={LABEL}>{label}</p>}{aside && <span className={cx(HELP, 'tabular-nums')}>{aside}</span>}</div>
+      {children}
+      {error ? <p className={ERR}>{error}</p> : help ? <p className={HELP}>{help}</p> : null}
     </div>
+  )
+}
+
+export function Field({ id, label, value, help, error, disabled, maxLength, inputMode, suffix, aside, type = 'text', onChange }: { id: string; label: string; value: string; help?: ReactNode; error?: ReactNode; disabled?: boolean; maxLength?: number; inputMode?: 'numeric'; suffix?: string; aside?: ReactNode; type?: 'text' | 'time'; onChange(v: string): void }) {
+  return (
+    <FieldShell id={id} label={label} aside={aside} help={help} error={error}>
+      <div className="relative">
+        <input data-slot="input" id={id} type={type} value={value} maxLength={maxLength} inputMode={inputMode} aria-invalid={error ? true : undefined} disabled={disabled} onChange={e => onChange(e.target.value)} className={cx(INPUT, suffix && 'pr-16')} />
+        {suffix && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground">{suffix}</span>}
+      </div>
+    </FieldShell>
   )
 }
 
@@ -189,13 +213,11 @@ export function Slider({ id, label, value, steps, unit, onChange }: { id: string
   )
 }
 
-export function TextArea({ id, label, value, help, maxLength, disabled, onChange }: { id: string; label: string; value: string; help?: ReactNode; maxLength: number; disabled?: boolean; onChange(v: string): void }) {
+export function TextArea({ id, label, value, help, maxLength, disabled, aside, onChange }: { id: string; label: string; value: string; help?: ReactNode; maxLength: number; disabled?: boolean; aside?: ReactNode; onChange(v: string): void }) {
   return (
-    <div className="grid gap-2">
-      <label data-slot="label" htmlFor={id} className={LABEL}>{label}</label>
+    <FieldShell id={id} label={label} aside={aside} help={help}>
       <textarea id={id} value={value} rows={2} maxLength={maxLength} disabled={disabled} onChange={e => onChange(e.target.value)} className={cx(INPUT, 'h-auto min-h-16 resize-none py-2')} />
-      {help && <p className="text-sm text-muted-foreground">{help}</p>}
-    </div>
+    </FieldShell>
   )
 }
 
