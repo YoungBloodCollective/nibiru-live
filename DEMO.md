@@ -161,6 +161,13 @@ Aplicația pornește acum pe noul aspect: patru file jos (Acasă, Gașcă, Hart�
 3. Fără cameră: Ana apasă „Trimite linkul”, iar Radu deschide linkul.
    > „Mesajele 1:1 au cheia lor. Nici gașca, nici organizatorul nu le pot citi.”
 
+## Al patrulea din gașcă (prin internet)
+
+1. Trei telefoane din gașcă sunt pe același WiFi. Unul singur are internet (date mobile).
+2. Al patrulea e departe, are internet și e în aceeași gașcă.
+3. Cine e pe WiFi fără internet scrie în gașcă: mesajul ajunge la al patrulea prin telefonul cu internet. Răspunsul lui vine înapoi pe același drum.
+   > „Ajunge să aibă unul singur internet. Ceilalți intră în conversație prin el, iar mesajele rămân criptate tot drumul.”
+
 ## Dacă ceva nu merge
 
 | Problemă | Ce faci |

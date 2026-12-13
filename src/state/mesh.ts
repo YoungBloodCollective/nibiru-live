@@ -3,6 +3,8 @@ import { MeshNode } from '../mesh/node'
 import { BroadcastTransport } from '../mesh/transports/broadcast'
 import { MultipeerTransport, multipeerAvailable } from '../mesh/transports/multipeer'
 import { SimTransport } from '../mesh/transports/sim'
+import { CloudTransport } from '../mesh/transports/cloud'
+import { HAS_NATIVE } from '../native'
 import type { AnnBody, ChatBody, Envelope, Kind, LocBody, Voice } from '../mesh/types'
 import { playVoice } from './voice'
 import { nearestPlace } from '../data/venue'
@@ -91,6 +93,11 @@ export async function startMesh() {
   useSquad.subscribe(() => void applyContacts())
   await node.addTransport(new BroadcastTransport(profile.id, profile.nick, node))
   if (multipeerAvailable()) await node.addTransport(new MultipeerTransport(profile.nick, node))
+  if (CLOUD_URL) {
+    cloud = new CloudTransport(CLOUD_URL, node)
+    await node.addTransport(cloud)
+    syncCloud()
+  }
   if (useSquad.getState().simFriends) await setSimFriends(true)
   useStore.subscribe((s, prev) => { if (s.me.pos !== prev.me.pos) void beacon(false) })
   window.setInterval(() => void beacon(false), 1000)
@@ -113,6 +120,7 @@ export async function applySquad() {
   squadKey = sq ? await deriveSquad(sq.code) : null
   if (sq) startTracking()
   node?.setSquad(squadKey)
+  syncCloud()
   last = { at: 0, pos: null, v: [0, 0] }
   void beacon(true)
 }
@@ -136,6 +144,15 @@ export async function applyContacts() {
   const keys = await Promise.all(codes.map(pairKey))
   chans = new Map(keys.map((k, i) => [k.ch, codes[i]]))
   node?.setChannels(keys)
+  syncCloud()
+}
+
+export const CLOUD_DEFAULT = 'wss://nibiru-relay.azurewebsites.net'
+const CLOUD_URL = new URLSearchParams(location.search).get('cloud') ?? (HAS_NATIVE || !['localhost', '127.0.0.1'].includes(location.hostname) ? CLOUD_DEFAULT : null)
+let cloud: CloudTransport | null = null
+
+function syncCloud() {
+  cloud?.setChannels([...(squadKey ? [squadKey.ch] : []), ...chans.keys()])
 }
 
 function onPairChat(env: Envelope, b: ChatBody, code: string) {
