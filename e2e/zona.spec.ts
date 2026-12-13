@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-test.use({ geolocation: { latitude: 43.96344000448589, longitude: 28.644796368698817, accuracy: 5 }, permissions: ['geolocation'] })
+test.use({ geolocation: { latitude: 43.9626369180597, longitude: 28.645370921834832, accuracy: 5 }, permissions: ['geolocation'] })
 
-test('activare pe zona The Fool: telefonul din The Fool o vede la „lângă tine”, deși e la 234 m de stand', async ({ context }, info) => {
+test('activare pe zona The Fool: telefonul din The Fool o vede la „lângă tine”, deși e la 334 m de stand', async ({ context }, info) => {
   test.skip(info.project.name !== 'mobil', 'telefonul e pe mobil')
   const phone = await context.newPage()
   const admin = await context.newPage()

@@ -10,7 +10,7 @@ import type { AnnBody, ChatBody, Envelope, Kind, LocBody, Voice } from '../mesh/
 import { playVoice } from './voice'
 import { nearestPlace } from '../data/venue'
 import { dist, type XZ } from '../geo/geo'
-import { COLORS, useSquad } from './squad'
+import { COLORS, isFreshMsg, useSquad } from './squad'
 import { useStore } from './store'
 import { startTracking, velocity } from './location'
 
@@ -76,10 +76,11 @@ export async function startMesh() {
         const pos = typeof b.x === 'number' && typeof b.z === 'number' ? ([b.x, b.z] as XZ) : undefined
         const voice = b.voice && typeof b.voice.b64 === 'string' && b.voice.b64.length < 400_000 ? b.voice : undefined
         if (b.to && b.to !== sq.profile?.id) return
+        const fresh = isFresh(env, b.to ? env.from : 'crew')
         sq.addMessage({ id: env.id, from: env.from, nick: env.nick, color: b.color, text: b.text, ts: env.ts, mine: false, hops: env.hops ?? 1, pos, place: b.place, voice, to: b.to, peer: b.to ? env.from : undefined })
         if (voice && sq.autoplay && Date.now() - env.ts < 60_000) void playVoice(env.id, voice)
         const here = useIntranetChat()
-        if (useStore.getState().tab !== 'gasca' || (here !== null && here !== 'inbox')) pingChat(env.nick, b.color, b.text, voice, null)
+        if (fresh && (useStore.getState().tab !== 'gasca' || (here !== null && here !== 'inbox'))) pingChat(env.nick, b.color, b.text, voice, null)
       } else if (env.k === 'ann') {
         const b = body as AnnBody
         if (typeof b?.text === 'string') useStore.getState().addAnnouncement(b.text.slice(0, 140), env.ts)
@@ -179,11 +180,17 @@ function onPairChat(env: Envelope, b: ChatBody, code: string) {
   if (sq.invites.includes(code)) sq.setInvites(sq.invites.filter(c => c !== code))
   if (b.hello) return
   const voice = b.voice && typeof b.voice.b64 === 'string' && b.voice.b64.length < 400_000 ? b.voice : undefined
+  const fresh = isFresh(env, env.from)
   sq.addMessage({ id: env.id, from: env.from, nick: env.nick, color: b.color, text: b.text, ts: env.ts, mine: false, hops: env.hops ?? 1, voice, peer: env.from })
   if (voice && sq.autoplay && Date.now() - env.ts < 60_000) void playVoice(env.id, voice)
   const here = useIntranetChat()
   const open = useStore.getState().tab === 'gasca' && (here === env.from || here === 'inbox')
-  if (!open) pingChat(env.nick, b.color, b.text, voice, env.from)
+  if (fresh && !open) pingChat(env.nick, b.color, b.text, voice, env.from)
+}
+
+function isFresh(env: Envelope, conv: string) {
+  const sq = useSquad.getState()
+  return isFreshMsg(sq.messages, sq.readAt, env, conv)
 }
 
 function pingChat(nick: string, color: string | undefined, text: string, voice: unknown, peer: string | null) {

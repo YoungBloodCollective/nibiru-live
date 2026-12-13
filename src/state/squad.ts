@@ -45,6 +45,10 @@ interface SquadState {
 
 export const convOf = (m: ChatMsg) => m.peer ?? 'crew'
 
+export function isFreshMsg(messages: Pick<ChatMsg, 'id'>[], readAt: Record<string, number>, m: { id: string; ts: number }, conv: string, now = Date.now()) {
+  return now - m.ts < 30 * 60_000 && m.ts > (readAt[conv] ?? 0) && !messages.some(x => x.id === m.id)
+}
+
 function countUnread(messages: ChatMsg[], readAt: Record<string, number>) {
   return messages.filter(m => !m.mine && m.ts > (readAt[convOf(m)] ?? 0)).length
 }

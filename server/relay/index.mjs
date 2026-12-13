@@ -9,6 +9,7 @@ const MAX_BYTES = 600_000
 const MAX_SUBS = 32
 const RATE = 40
 const CH = /^[0-9a-f]{16}$/
+const FRESH_MS = 2 * 60_000
 
 export function startRelay({ port = Number(process.env.PORT) || 8080, send = apnsFromEnv(), file = process.env.PUSH_FILE } = {}) {
   const push = pushRegistry({ file, send, log: m => console.log(m) })
@@ -52,7 +53,7 @@ export function startRelay({ port = Number(process.env.PORT) || 8080, send = apn
       c.store.push({ id: m.id, ts: m.ts, data })
       if (c.store.length > KEEP) c.store.splice(0, c.store.length - KEEP)
       for (const peer of c.subs) if (peer !== ws && peer.readyState === 1) peer.send(data)
-      void push.notify(m)
+      if (Date.now() - m.ts < FRESH_MS) void push.notify(m)
     })
     ws.on('close', () => { for (const ch of ws.subs) chans.get(ch)?.subs.delete(ws); push.gone(ws) })
   })

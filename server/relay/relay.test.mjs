@@ -75,3 +75,23 @@ test('apns: JWT ES256 semnat corect cu cheia echipei', async () => {
   assert.equal(Buffer.from(sig, 'base64url').length, 64)
   assert.ok(verify('sha256', Buffer.from(`${h}.${c}`), { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(sig, 'base64url')))
 })
+
+test('push: un mesaj vechi retrimis la reconectare nu mai dă notificare', async () => {
+  const sent = []
+  const r = await startRelay({ port: 0, send: async m => { sent.push(m); return { status: 200 } } })
+  const url = `ws://127.0.0.1:${r.port}`
+  const ana = await open(url), bogdan = await open(url)
+  ana.send(JSON.stringify({ sub: [CH] }))
+  bogdan.send(JSON.stringify({ sub: [CH], push: { token: 'b'.repeat(64), topic: 'ro.ybctech.nibirulive.beta', id: 'bogdan1', lang: 'ro', kinds: { [CH]: 'crew' } } }))
+  await wait(50)
+  bogdan.close()
+  await wait(50)
+  ana.send(env('vechi', CH, { from: 'ana1', nick: 'Ana', ts: Date.now() - 10 * 60_000 }))
+  await wait(100)
+  assert.equal(sent.length, 0)
+  ana.send(env('nou', CH, { from: 'ana1', nick: 'Ana' }))
+  await wait(100)
+  assert.equal(sent.length, 1)
+  ana.close()
+  await r.close()
+})
