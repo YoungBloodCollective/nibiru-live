@@ -30,6 +30,7 @@ export default defineConfig({
         globIgnores: ['pitch/circuit.png'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/demo/],
       },
     }),
   ],

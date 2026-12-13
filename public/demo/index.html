@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat prin Wi-Fi local, fără internet</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    background: #0a1220; color: #e8eef9; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; gap: 14px;
+  }
+  h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; text-align: center; }
+  h1 span { color: #4fd1ff; }
+  .stage { display: flex; gap: 20px; width: 100%; max-width: 1280px; align-items: stretch; }
+  .map {
+    flex: 1; min-width: 0; background: #101c30; border: 1px solid #22344f;
+    border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  canvas { width: 100%; height: auto; display: block; }
+  .steps { display: flex; gap: 10px; padding: 12px 14px; border-top: 1px solid #22344f; flex-wrap: wrap; }
+  .step {
+    flex: 1; min-width: 180px; font-size: 13px; line-height: 1.35; color: #b9c7de;
+    background: #16263f; border-radius: 10px; padding: 9px 11px; transition: all .3s;
+    border: 1px solid transparent;
+  }
+  .step b { color: #fff; }
+  .step.on { border-color: #4fd1ff; background: #17324f; color: #e8eef9; }
+  .phone {
+    width: 330px; flex-shrink: 0; background: #05090f; border: 3px solid #2b3b55;
+    border-radius: 34px; padding: 10px; display: flex; flex-direction: column;
+  }
+  .screen { flex: 1; background: #0f1a2b; border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; min-height: 520px; }
+  .statusbar { display: flex; justify-content: space-between; font-size: 11px; padding: 8px 16px 4px; color: #9fb0cb; }
+  .statusbar .no { color: #ff6b6b; font-weight: 600; }
+  .head { padding: 8px 16px 12px; border-bottom: 1px solid #1f3049; }
+  .head .t { font-size: 16px; font-weight: 700; }
+  .head .s { font-size: 12px; color: #5fe0a0; margin-top: 2px; }
+  .chat { flex: 1; overflow: hidden; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+  .msg { max-width: 82%; padding: 8px 11px; border-radius: 14px; font-size: 13.5px; line-height: 1.35; animation: pop .28s ease-out; }
+  .msg .who { font-size: 11px; font-weight: 700; margin-bottom: 2px; }
+  .msg.them { align-self: flex-start; background: #1b2c47; border-bottom-left-radius: 4px; }
+  .msg.me { align-self: flex-end; background: #1f6feb; border-bottom-right-radius: 4px; }
+  .msg .meta { font-size: 10px; opacity: .7; text-align: right; margin-top: 2px; }
+  .sys { align-self: center; font-size: 11px; color: #8fa2c0; background: #16243a; padding: 4px 10px; border-radius: 20px; }
+  .input { margin: 0 12px 12px; padding: 10px 14px; border-radius: 20px; background: #16243a; color: #6f83a3; font-size: 13px; }
+  @keyframes pop { from { transform: translateY(8px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (max-width: 860px) { .stage { flex-direction: column; } .phone { width: 100%; } .screen { min-height: 360px; } }
+</style>
+</head>
+<body>
+  <h1>Chat între oameni din aceeași rețea <span>Wi-Fi</span> — fără internet</h1>
+  <div class="stage">
+    <div class="map">
+      <canvas id="c" width="900" height="620"></canvas>
+      <div class="steps">
+        <div class="step" id="s1"><b>1.</b> Telefonul trimite mesajul prin Wi-Fi către router.</div>
+        <div class="step" id="s2"><b>2.</b> Routerul îl dă mai departe tuturor din rețeaua locală (LAN).</div>
+        <div class="step" id="s3"><b>3.</b> Mesajul ajunge pe telefoane. Nimic nu iese în internet.</div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>Wi-Fi: „Festival-LAN”</span><span class="no">fără internet</span></div>
+        <div class="head">
+          <div class="t">Chat local</div>
+          <div class="s">● 4 persoane în rețea</div>
+        </div>
+        <div class="chat" id="chat"></div>
+        <div class="input">Scrie un mesaj…</div>
+      </div>
+    </div>
+  </div>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = 900, H = 620;
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+const chatEl = document.getElementById('chat');
+const steps = [1, 2, 3].map(n => document.getElementById('s' + n));
+
+const ROUTER = { x: 450, y: 310 };
+const HS = [120, 310, 500], VS = [150, 450, 750];
+const people = [
+  { name: 'Ana (tu)', short: 'Ana', color: '#ff6b9d', off: 60,  path: [[150,120],[750,120],[750,310],[150,310]] },
+  { name: 'Mihai',    short: 'Mihai', color: '#ffb84d', off: 300, path: [[450,500],[450,120],[150,120],[150,500]] },
+  { name: 'Ioana',    short: 'Ioana', color: '#5fe0a0', off: 520, path: [[750,500],[150,500],[150,310],[750,310]] },
+  { name: 'Vlad',     short: 'Vlad', color: '#b48cff', off: 900, path: [[750,120],[750,500],[450,500],[450,120]] }
+];
+const script = [
+  [1, 'Salut! Merge chatul fără net?'],
+  [0, 'Da, suntem toți pe același Wi-Fi 🙌'],
+  [2, 'Eu sunt lângă scena mare'],
+  [3, 'Vin și eu, 2 minute'],
+  [0, 'Ne vedem la intrare!'],
+  [1, 'Zero date mobile folosite 😎']
+];
+
+people.forEach(p => {
+  p.segs = []; p.total = 0;
+  for (let i = 0; i < p.path.length; i++) {
+    const a = p.path[i], b = p.path[(i + 1) % p.path.length];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    p.segs.push({ a, b, len }); p.total += len;
+  }
+  p.flash = -9; p.say = null; p.x = 0; p.y = 0;
+});
+function place(p, t) {
+  let d = (p.off + t * 38) % p.total;
+  for (const s of p.segs) {
+    if (d <= s.len) {
+      const k = d / s.len;
+      p.x = s.a[0] + (s.b[0] - s.a[0]) * k;
+      p.y = s.a[1] + (s.b[1] - s.a[1]) * k;
+      return;
+    }
+    d -= s.len;
+  }
+}
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+function drawMap() {
+  ctx.fillStyle = '#13233a'; ctx.fillRect(0, 0, W, H);
+  const xs = [0, ...VS, W], ys = [0, ...HS, H];
+  const tints = ['#17304a', '#173a3a', '#1c2f52', '#1a3a44'];
+  let n = 0;
+  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) {
+    const x = xs[i] + (i ? 30 : 8), y = ys[j] + (j ? 30 : 8);
+    const w = xs[i + 1] - (i < xs.length - 2 ? 30 : 8) - x, h = ys[j + 1] - (j < ys.length - 2 ? 30 : 8) - y;
+    ctx.fillStyle = tints[n++ % tints.length]; rr(x, y, w, h, 10); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.05)';
+    if (w > 120 && h > 80) { rr(x + 14, y + 14, w * .38, h * .36, 5); ctx.fill(); rr(x + w * .55, y + h * .5, w * .34, h * .34, 5); ctx.fill(); }
+  }
+  ctx.strokeStyle = '#243a5c'; ctx.lineWidth = 44; ctx.lineCap = 'butt';
+  HS.forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); });
+  VS.forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); });
+  ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 2; ctx.setLineDash([10, 12]);
+  HS.forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); });
+  VS.forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); });
+  ctx.setLineDash([]);
+}
+
+function drawInternet() {
+  const gx = 838, gy = 52;
+  ctx.strokeStyle = 'rgba(255,107,107,.55)'; ctx.lineWidth = 2.5; ctx.setLineDash([7, 7]);
+  ctx.beginPath(); ctx.moveTo(ROUTER.x + 30, ROUTER.y - 22); ctx.lineTo(gx - 26, gy + 20); ctx.stroke(); ctx.setLineDash([]);
+  const mx = (ROUTER.x + 30 + gx - 26) / 2, my = (ROUTER.y - 22 + gy + 20) / 2;
+  ctx.fillStyle = '#13233a'; ctx.beginPath(); ctx.arc(mx, my, 15, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(mx - 8, my - 8); ctx.lineTo(mx + 8, my + 8); ctx.moveTo(mx + 8, my - 8); ctx.lineTo(mx - 8, my + 8); ctx.stroke();
+  ctx.fillStyle = '#0f1a2b'; ctx.strokeStyle = '#5b6f8f'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(gx, gy, 24, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(gx, gy, 10, 24, 0, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(gx - 24, gy); ctx.lineTo(gx + 24, gy); ctx.stroke();
+  ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(gx - 19, gy - 19); ctx.lineTo(gx + 19, gy + 19); ctx.stroke();
+  ctx.fillStyle = '#ff8f8f'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('INTERNET', gx, gy + 42);
+}
+
+function drawWaves(t) {
+  ctx.strokeStyle = 'rgba(79,209,255,.35)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 8]);
+  ctx.beginPath(); ctx.arc(ROUTER.x, ROUTER.y, 400, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  for (let i = 0; i < 5; i++) {
+    const k = ((t * 0.32) + i / 5) % 1;
+    ctx.strokeStyle = `rgba(79,209,255,${(1 - k) * 0.55})`; ctx.lineWidth = 3 - k * 2;
+    ctx.beginPath(); ctx.arc(ROUTER.x, ROUTER.y, 24 + k * 376, 0, 7); ctx.stroke();
+  }
+}
+
+function drawRouter(t) {
+  const { x, y } = ROUTER;
+  ctx.fillStyle = '#0d1727'; ctx.strokeStyle = '#4fd1ff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, 38, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#dfe9f7'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 14, y + 2); ctx.lineTo(x - 19, y - 20); ctx.moveTo(x + 14, y + 2); ctx.lineTo(x + 19, y - 20); ctx.stroke();
+  ctx.fillStyle = '#dfe9f7'; rr(x - 23, y, 46, 17, 5); ctx.fill();
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = Math.sin(t * 9 + i * 2) > 0 ? '#22c55e' : '#7a8aa3';
+    ctx.beginPath(); ctx.arc(x - 11 + i * 11, y + 8.5, 2.6, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = '#4fd1ff'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('ROUTER Wi-Fi', x, y + 56);
+}
+
+function drawPerson(p, t, i) {
+  const { x, y } = p, sw = Math.sin(t * 9 + i) * 5;
+  const f = t - p.flash;
+  if (f < 0.9) {
+    ctx.strokeStyle = `rgba(95,224,160,${1 - f / 0.9})`; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y - 8, 16 + f * 30, 0, 7); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y + 12, 11, 4, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#0b1220'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 3, y + 2); ctx.lineTo(x - 3 + sw, y + 12); ctx.moveTo(x + 3, y + 2); ctx.lineTo(x + 3 - sw, y + 12); ctx.stroke();
+  ctx.fillStyle = p.color; rr(x - 8, y - 14, 16, 18, 6); ctx.fill();
+  ctx.fillStyle = '#ffe0c2'; ctx.beginPath(); ctx.arc(x, y - 21, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = '#0b1220'; rr(x + 7, y - 12, 6, 10, 1.5); ctx.fill();
+  ctx.fillStyle = '#4fd1ff'; ctx.fillRect(x + 8, y - 11, 4, 7);
+  ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center';
+  const lw = ctx.measureText(p.short).width + 12;
+  ctx.fillStyle = 'rgba(8,14,24,.8)'; rr(x - lw / 2, y + 17, lw, 17, 8); ctx.fill();
+  ctx.fillStyle = p.color; ctx.fillText(p.short, x, y + 29.5);
+  if (p.say && t - p.say.t < 2.2) {
+    const a = Math.min(1, (2.2 - (t - p.say.t)) * 3);
+    ctx.globalAlpha = a; ctx.font = '600 12px sans-serif';
+    const txt = p.say.text.length > 24 ? p.say.text.slice(0, 23) + '…' : p.say.text;
+    const bw = ctx.measureText(txt).width + 16;
+    const bx = Math.max(6, Math.min(W - bw - 6, x - bw / 2));
+    ctx.fillStyle = '#fff'; rr(bx, y - 58, bw, 22, 9); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - 5, y - 37); ctx.lineTo(x + 5, y - 37); ctx.lineTo(x, y - 30); ctx.fill();
+    ctx.fillStyle = '#0b1220'; ctx.textAlign = 'left'; ctx.fillText(txt, bx + 8, y - 43);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function dot(x, y, color) {
+  ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 14;
+  ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
+}
+function link(ax, ay, bx, by, color) {
+  ctx.strokeStyle = color; ctx.globalAlpha = .35; ctx.lineWidth = 2; ctx.setLineDash([5, 6]);
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+}
+
+function bubble(from, text) {
+  const d = document.createElement('div');
+  const me = from === 0;
+  d.className = 'msg ' + (me ? 'me' : 'them');
+  if (!me) { const w = document.createElement('div'); w.className = 'who'; w.style.color = people[from].color; w.textContent = people[from].short; d.appendChild(w); }
+  d.appendChild(document.createTextNode(text));
+  if (me) { const m = document.createElement('div'); m.className = 'meta'; m.textContent = 'se trimite…'; d.appendChild(m); }
+  chatEl.appendChild(d);
+  while (chatEl.children.length > 7) chatEl.removeChild(chatEl.firstChild);
+  return d;
+}
+function sys(text) { const d = document.createElement('div'); d.className = 'sys'; d.textContent = text; chatEl.appendChild(d); }
+function setStep(n) { steps.forEach((s, i) => s.classList.toggle('on', i === n)); }
+
+let packet = null, idx = 0, nextAt = 1.2;
+const UP = 0.8, DOWN = 0.8;
+sys('Conectat la rețeaua locală · fără internet');
+
+function frame(ms) {
+  const t = ms / 1000;
+  people.forEach(p => place(p, t));
+  if (!packet && t >= nextAt) {
+    if (idx >= script.length) { idx = 0; chatEl.innerHTML = ''; sys('Conectat la rețeaua locală · fără internet'); }
+    const [from, text] = script[idx++];
+    packet = { from, text, t0: t, el: from === 0 ? bubble(0, text) : null };
+    people[from].say = { t, text };
+  }
+  drawMap(); drawWaves(t); drawInternet();
+  if (packet) {
+    const p = people[packet.from], e = t - packet.t0, col = p.color;
+    if (e < UP) {
+      setStep(0);
+      const k = ease(e / UP);
+      link(p.x, p.y - 8, ROUTER.x, ROUTER.y, col);
+      dot(p.x + (ROUTER.x - p.x) * k, p.y - 8 + (ROUTER.y - p.y + 8) * k, col);
+    } else if (e < UP + DOWN) {
+      setStep(1);
+      const k = ease((e - UP) / DOWN);
+      people.forEach((q, j) => {
+        if (j === packet.from) return;
+        link(ROUTER.x, ROUTER.y, q.x, q.y - 8, col);
+        dot(ROUTER.x + (q.x - ROUTER.x) * k, ROUTER.y + (q.y - 8 - ROUTER.y) * k, col);
+      });
+    } else {
+      setStep(2);
+      people.forEach((q, j) => { if (j !== packet.from) q.flash = t; });
+      if (packet.el) packet.el.querySelector('.meta').textContent = '✓✓ livrat prin LAN';
+      else bubble(packet.from, packet.text);
+      packet = null; nextAt = t + 1.5;
+    }
+  }
+  drawRouter(t);
+  people.forEach((p, i) => drawPerson(p, t, i));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
