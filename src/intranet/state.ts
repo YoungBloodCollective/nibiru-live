@@ -32,6 +32,9 @@ interface IntranetState {
   setBgZones(v: boolean): void
   upsertOffer(o: Offer): boolean
   removeOffer(id: string): void
+  gone: Record<string, number>
+  rosterAt: number
+  applyRoster(list: [string, number][], at: number): void
   today(now: number): { lei: number; at: number }
   addDwell(id: string, sec: number): number
   addVisit(v: Visit): void
@@ -57,6 +60,8 @@ export const useIntranet = create<IntranetState>()(
       bgZones: false,
       visits: [],
       offers: {},
+      gone: {},
+      rosterAt: 0,
       dwell: {},
       sent: {},
       seenZones: [],
@@ -74,14 +79,25 @@ export const useIntranet = create<IntranetState>()(
       setIncognito: incognito => set({ incognito }),
       setBgZones: bgZones => set({ bgZones }),
       upsertOffer: o => {
+        if (get().gone[o.id] === o.sentAt) return false
         const cur = get().offers[o.id]
-        if (cur && cur.rev >= o.rev) return false
+        if (cur && (cur.sentAt === o.sentAt ? cur.rev >= o.rev : cur.sentAt > o.sentAt)) return false
         set({ offers: { ...get().offers, [o.id]: o } })
         return true
       },
       removeOffer: id => {
-        if (!get().offers[id]) return
-        set({ offers: Object.fromEntries(Object.entries(get().offers).filter(([k]) => k !== id)), offerOpen: get().offerOpen === id ? null : get().offerOpen })
+        const cur = get().offers[id]
+        if (!cur) return
+        set({ offers: Object.fromEntries(Object.entries(get().offers).filter(([k]) => k !== id)), gone: { ...get().gone, [id]: cur.sentAt }, offerOpen: get().offerOpen === id ? null : get().offerOpen })
+      },
+      applyRoster: (list, at) => {
+        if (at <= get().rosterAt) return
+        const keep = new Set(list.map(([id, sentAt]) => `${id}:${sentAt}`))
+        const drop = Object.values(get().offers).filter(o => o.sentAt < at && !keep.has(`${o.id}:${o.sentAt}`))
+        const gone = { ...get().gone }
+        for (const o of drop) gone[o.id] = o.sentAt
+        const offerOpen = get().offerOpen
+        set({ rosterAt: at, gone, offers: Object.fromEntries(Object.entries(get().offers).filter(([, o]) => !drop.includes(o))), offerOpen: offerOpen && drop.some(o => o.id === offerOpen) ? null : offerOpen })
       },
       today: now => {
         const d = new Date(now)
@@ -109,7 +125,7 @@ export const useIntranet = create<IntranetState>()(
     }),
     {
       name: `nibiru-live:intranet${PROFIL ? `:${PROFIL}` : ''}`,
-      partialize: s => ({ consent: s.consent, offersOn: s.offersOn, incognito: s.incognito, bgZones: s.bgZones, visits: s.visits, offers: s.offers, dwell: s.dwell, sent: s.sent, seenZones: s.seenZones, demo: s.demo, wallet: s.wallet, arrived: s.arrived, bannerClosed: s.bannerClosed }),
+      partialize: s => ({ consent: s.consent, offersOn: s.offersOn, incognito: s.incognito, bgZones: s.bgZones, visits: s.visits, offers: s.offers, gone: s.gone, rosterAt: s.rosterAt, dwell: s.dwell, sent: s.sent, seenZones: s.seenZones, demo: s.demo, wallet: s.wallet, arrived: s.arrived, bannerClosed: s.bannerClosed }),
     },
   ),
 )

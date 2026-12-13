@@ -22,7 +22,9 @@ export async function startAdmin() {
   if (n) await addMeshTransport(new WsTransport(RELAY_URL, n))
   useSquad.subscribe(s => useLive.getState().setRelay(s.transports.ws?.state === 'on'))
   for (const a of useAdmin.getState().offers) if (isLive(a, Date.now())) void publishPublic('offer', a.offer)
+  void sendRoster()
   window.setInterval(tick, 2000)
+  window.setInterval(sendRoster, 30_000)
 }
 
 const num = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max ? v : undefined)
@@ -116,6 +118,10 @@ export function isLive(a: AdminOffer, now: number) {
 
 export function liveActivation(offers: AdminOffer[], now: number) {
   return offers.find(a => isLive(a, now))
+}
+
+function sendRoster() {
+  return publishPublic('offer', { id: 'roster', roster: useAdmin.getState().offers.map(a => [a.offer.id, a.offer.sentAt]), at: Date.now() })
 }
 
 function tick() {

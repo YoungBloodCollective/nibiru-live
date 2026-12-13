@@ -65,9 +65,18 @@ async function evt(e: Evt, once?: string) {
   await publishPublic('evt', e)
 }
 
-function onOffer(o: Offer) {
+type Roster = { id: 'roster'; roster: [string, number][]; at: number }
+
+function onOffer(raw: unknown) {
+  const r = raw as Roster | null
+  if (r && r.id === 'roster' && Array.isArray(r.roster) && typeof r.at === 'number') return useIntranet.getState().applyRoster(r.roster.filter(x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'number'), r.at)
+  let o = raw as Offer
   if (!o || typeof o.id !== 'string' || typeof o.title !== 'string') return
-  if (o.status === 'deleted') return useIntranet.getState().removeOffer(o.id)
+  if (o.status === 'deleted') {
+    const cur = useIntranet.getState().offers[o.id]
+    if (cur && cur.sentAt !== o.sentAt) return
+    return useIntranet.getState().removeOffer(o.id)
+  }
   o = { ...o, desc: typeof o.desc === 'string' && o.desc.trim() ? o.desc.trim().slice(0, 140) : undefined, prize: typeof o.prize === 'string' ? o.prize.trim().slice(0, PRIZE_MAX) : '', minutes: typeof o.minutes === 'number' && o.minutes > 0 ? o.minutes : VISIT_MIN }
   if (offerExpired(o) && !useIntranet.getState().offers[o.id]) return
   const fresh = useIntranet.getState().upsertOffer(o)
@@ -186,7 +195,7 @@ export async function startIntranet() {
   if (started) return
   started = true
   onPublic((env, body) => {
-    if (env.k === 'offer') onOffer(body as Offer)
+    if (env.k === 'offer') onOffer(body)
   })
   await startMesh()
   if (useIntranet.getState().incognito) void setHidden(true)

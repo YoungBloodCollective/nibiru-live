@@ -140,6 +140,7 @@ function connect() {
     try { env = JSON.parse(typeof e.data === 'string' ? e.data : '') } catch { return }
     if (env?.k !== 'offer' || !env.body) return
     const o = env.body
+    if (o.id === 'roster') return
     const prev = offers.get(o.id)
     if (!prev || (o.rev ?? 0) >= (prev.rev ?? 0)) offers.set(o.id, o)
     onOffer(o)
