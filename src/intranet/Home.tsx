@@ -76,9 +76,9 @@ function HomeOffer({ o }: { o: Offer }) {
 
 function Poster({ tone, zone, big, title, date, tag, onOpen }: { tone: string; zone: string; big: [string, string]; title: string; date: string; tag?: string; onOpen(): void }) {
   return (
-    <button type="button" onClick={onOpen} className={cx('w-[224px] shrink-0 overflow-hidden rounded-[18.5px] border border-foreground bg-card text-left', FOCUS)}>
-      <div className={cx('flex aspect-[224/317] flex-col justify-end gap-1 border-b border-foreground p-4 text-brand-foreground', tone)}><span className="user-label uppercase">{zone}</span><span className="font-heading text-[24px] leading-[27px] font-black uppercase">{big[0]}<br />{big[1]}</span></div>
-      <div className="px-[15px] pt-[12px] pb-[15px]"><h3 className="user-poster-title-sm line-clamp-2 min-h-[33px]">{title}</h3><p className="user-caption mt-[5px] text-muted-foreground">{date}</p><p className="mt-[9px]"><span data-slot="badge" className="user-caption inline-flex h-[23.5px] w-fit items-center rounded-[4px] bg-primary px-2 whitespace-nowrap text-primary-foreground">{tag ?? zone}</span></p></div>
+    <button type="button" onClick={onOpen} className={cx('w-[164px] shrink-0 overflow-hidden rounded-[16px] border border-foreground bg-card text-left', FOCUS)}>
+      <div className="relative flex h-[132px] items-start justify-center border-b border-foreground bg-white pt-[14px]"><img src="/brands/bt.png" alt={big[0]} className="h-[80px] w-auto" /><span className={cx('user-caption absolute bottom-[8px] left-[10px] rounded-[4px] px-[6px] py-[1px] font-semibold text-brand-foreground uppercase', tone)}>{big[1]}</span></div>
+      <div className="px-[12px] pt-[10px] pb-[12px]"><h3 className="user-poster-title-sm line-clamp-2 min-h-[33px]">{title}</h3><p className="user-caption mt-[5px] line-clamp-2 text-muted-foreground">{date}</p><p className="mt-[9px]"><span data-slot="badge" className="user-caption inline-flex h-[23.5px] w-fit items-center rounded-[4px] bg-primary px-2 whitespace-nowrap text-primary-foreground">{tag ?? zone}</span></p></div>
     </button>
   )
 }

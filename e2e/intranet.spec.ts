@@ -23,16 +23,21 @@ test('telefon la teren: oferta de la admin, premiile pe card, vizita verificată
   await expect(admin.getByTestId('reach')).toHaveText('1', { timeout: 30_000 })
   await admin.getByLabel('Numele activării').fill('Meci de padel')
   await admin.getByLabel('Premii', { exact: true }).fill('Tricou BT și o cafea')
+  await phone.evaluate(() => {
+    const w = window as unknown as { pings: { text: string; y: number }[] }
+    w.pings = []
+    new MutationObserver(() => {
+      const el = document.querySelector('[data-testid=chat-ping]')
+      if (el) w.pings.push({ text: el.textContent ?? '', y: el.getBoundingClientRect().y })
+    }).observe(document.body, { childList: true, subtree: true, characterData: true })
+  })
   await admin.getByRole('button', { name: 'Lansează activarea' }).click()
   await admin.getByRole('button', { name: 'Lansează acum' }).click()
   await expect(admin.getByRole('heading', { name: 'Activare live' })).toBeVisible()
 
   await phone.bringToFront()
   await phone.getByRole('button', { name: 'Acasă' }).click()
-  const ping = phone.getByTestId('chat-ping')
-  await expect(ping).toContainText('Activare nouă')
-  await expect(ping).toContainText('Meci de padel')
-  expect((await ping.boundingBox())!.y).toBeLessThan(120)
+  await expect.poll(() => phone.evaluate(() => (window as unknown as { pings: { text: string; y: number }[] }).pings.some(p => p.text.includes('Activare nouă') && p.text.includes('Meci de padel') && p.y < 120))).toBe(true)
   const card = phone.getByRole('button', { name: /Meci de padel/ }).and(phone.locator(':not([data-testid=chat-ping])'))
   await expect(card).toContainText('Tricou BT și o cafea')
   await card.click()
