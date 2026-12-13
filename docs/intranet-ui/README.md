@@ -22,6 +22,8 @@ python3 -m http.server 4357 --directory docs/intranet-ui/mock
 
 Apoi `http://localhost:4357`. Din bara din stânga alegi ecranul, starea și limba; „Toate” pune toate stările unui ecran una lângă alta. Un ecran singur se deschide cu `screen.html#u3-list-ro` (ecran, stare, limbă).
 
+La U2 se poate apăsa: „+ Nouă” deschide fereastra cu numele, „Creează gașca” duce la pagina găștii, iar o atingere în afara ferestrei o închide. Legăturile sunt elemente cu `data-go="stare"`.
+
 Are nevoie de internet: Tailwind, pictogramele Lucide și fonturile vin de pe CDN.
 
 ## Ecranele
@@ -34,7 +36,7 @@ Două suprafețe, niciodată amestecate pe același ecran:
 | Ecran | Ce face omul | Stări |
 |---|---|---|
 | U1 · Intrare și acord | Pornește locația sau refuză, știind ce pierde | prima deschidere, acceptat, refuzat, fără rețea, se trimite când revii |
-| U2 · Fă-ți gașca | Intră într-o gașcă sau face una nouă | fără gașcă, gașcă nouă (popup cu numele), gașcă creată cu cod QR, cod de bilet greșit, fără rețea, se trimite când revii |
+| U2 · Fă-ți gașca | Intră într-o gașcă sau face una nouă | fără gașcă, gașcă nouă (fereastra cu numele), pagina găștii doar cu tine (goală, cu cod QR), pagina găștii cu oameni, cod de bilet greșit, fără rețea, se trimite când revii |
 | U3 · Gașca pe zone | Vede în ce zonă e fiecare | listă, hartă, gașcă goală, eu în incognito, prieten în incognito, prieten în afara rețelei, eu în afara rețelei, se trimite când revii |
 | U4 · Chat | Scrie găștii din două atingeri | grup, unu-la-unu, în așteptare fără rețea, eșuat cu reîncercare |
 | U5 · Ofertă primită | Decide dacă merge la stand | card în Acasă, pagina ofertei (activă, expirată, buget terminat, deja folosită), oferte oprite, generică, fără rețea, se trimite când revii |
@@ -66,7 +68,7 @@ Brieful din `handoff/brief/ui-brief-ecrane.md` a rămas cum a fost scris. Unde d
 - **Brandul din exemplu e BT**, cu oferta „Participi la meciul de padel organizat de BT și primești 50 de stele”. Terenurile de padel și standul BT există în `nibiru.json` (`nib-146`, `nib-147`, `nib-148`).
 - **Oferta vine ca un card în Acasă**, nu pe Hartă. De acolo se deschide pagina ofertei, cu o bucată de hartă.
 - **Harta** e cea din acest repo, redesenată neutru, în griuri. În pagina ofertei doar locul ofertei e colorat.
-- **Gașca**: acțiunea principală e „Intră în gașcă” (numele găștii sau poză cu codul ei). Gașca nouă e butonul „Nouă” din dreapta sus: popup cu numele, apoi cod QR al găștii. Membrii se pot adăuga și după codul sau poza biletului.
+- **Gașca**: acțiunea principală e „Intră în gașcă” (numele găștii sau poză cu codul ei). Gașca nouă e butonul „Nouă” din dreapta sus: popup cu numele, apoi cod QR al găștii. Membrii se pot adăuga și după codul sau poza biletului. Pagina găștii arată oamenii din ea, fiecare cu starea lui: în gașcă, nou intrat, în așteptare (adăugat după bilet, dar n-a deschis încă aplicația).
 - **Fără „ne vedem aici”** și fără setarea de locație cu trei opțiuni. În loc e un comutator **Mod incognito**; implicit ești vizibil pentru gașca ta.
 - **Chat**: titlul e numele găștii, iar fiecare om are culoarea lui.
 - **Profil**: pagină de profil clasică, cu avatar, stele, setări și o intrare spre locurile unde cheltui stelele.
@@ -77,7 +79,7 @@ Brieful din `handoff/brief/ui-brief-ecrane.md` a rămas cum a fost scris. Unde d
 
 - Toate cifrele, numele prietenilor, gașca „Astronauții”, oferta BT și ofertele din tabel.
 - Codul QR e un desen: nu se scanează.
-- Pagina Acasă e compusă din tiparele kitului. Nu am avut o captură a paginii reale.
+- Pagina Acasă e compusă din tiparele kitului (ofertă, carusel de afișe, trei carduri de acțiune). Nu am avut o captură a paginii reale.
 - Bara de jos are patru file (Acasă, Gașcă, Hartă, Profil). Filele reale ale aplicației Nibiru nu le știm.
 - „Promenadă” ca zonă a terenului de padel nu e verificată pe hartă.
 

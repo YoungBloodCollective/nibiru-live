@@ -53,7 +53,7 @@ RENDER.u1 = (state) => {
 /* ---------------- U2 · Fă-ți gașca ---------------- */
 // Două căi: intri într-o gașcă (nume sau poză cu codul ei) sau faci una nouă (butonul principal).
 RENDER.u2 = (state) => {
-  const created = state === 'created' || state === 'wrong' || state === 'offline' || state === 'queued';
+  const created = state === 'created' || state === 'members' || state === 'wrong' || state === 'offline' || state === 'queued';
 
   if (created) {
     const wrong = state === 'wrong' ? `<div class="grid gap-2">
@@ -61,35 +61,45 @@ RENDER.u2 = (state) => {
         <input id="cod" data-slot="input" type="text" value="NB-4471-K" aria-invalid="true" aria-describedby="cod-err" class="${INPUT} dark:border-border-strong">
         <p id="cod-err" class="text-sm text-destructive">${t('Cod greșit. Verifică-l și scrie-l din nou.', 'Wrong code. Check it and type it again.')}</p>
       </div>` : '';
+    // Pagina găștii: cine e în ea. „Doar tu” e starea goală; „cu oameni” arată prin ce trece fiecare om.
+    const full = state === 'members';
+    const person = (av, name, meta, badge = '') => `<li class="flex items-center gap-3 border-t border-border py-[10px] first:border-t-0">${av}<div class="min-w-0 flex-1"><p class="user-btn truncate">${name}</p><p class="user-meta text-muted-foreground">${meta}</p></div>${badge}</li>`;
+    const me = person(avatar('AP', 'size-10'), t('Tu', 'You'), t('ai făcut gașca', 'you started the crew'));
+    const others = person(personAvatar('MA', 'size-10'), 'Mara', t('în gașcă de azi, 19:40', 'in the crew since today, 19:40'))
+      + person(personAvatar('VL', 'size-10'), 'Vlad', t('a intrat acum 1 min, cu codul găștii', 'joined 1 min ago, with the crew code'), statusBadge('bg-success', t('Nou', 'New')))
+      + person(personAvatar('IO', 'size-10'), 'Ioana', t('adăugată după bilet; n-a deschis încă aplicația', 'added by ticket; hasn’t opened the app yet'), statusBadge('bg-warning', t('În așteptare', 'Pending')));
+    const people = `<div class="px-(--space-gutter-feed)"><h2 class="user-section-sm">${t('Oameni în <span class="text-primary">gașcă</span>', 'People in the <span class="text-primary">crew</span>')} (${full ? 4 : 1})</h2><ul class="mt-2 rounded-xl border border-border bg-card px-[14px]">${me}${full ? others : ''}</ul>${full ? '' : `<p class="user-body-sm mt-[10px] text-muted-foreground">${t('Încă nu a intrat nimeni. Arată codul de mai sus prietenilor sau adaugă-i după bilet.', 'No one has joined yet. Show friends the code above or add them by ticket.')}</p>`}</div>`;
+    const codeRow = `<div class="px-(--space-gutter-feed)"><div class="flex items-center gap-3 rounded-xl border border-border bg-card px-[14px] py-3"><span class="flex size-[35px] shrink-0 items-center justify-center rounded-sm border border-border bg-muted">${ic('qr-code', 'size-5')}</span><div class="min-w-0 flex-1"><p class="user-btn">${t('Codul găștii', 'Crew code')}</p><p class="user-meta text-muted-foreground">${t('Cine îl fotografiază intră direct.', 'Anyone who photographs it joins directly.')}</p></div>${btn(t('Arată', 'Show'), { v: 'outline', s: 'pill', cls: 'dark:border-border-strong', attrs: 'data-go="created"' })}</div></div>`;
     return phone(`${detailHeader(CREW())}${gap(14)}
-    <p class="user-body-sm px-(--space-gutter) text-muted-foreground">${t('Gașca e făcută. Arată codul prietenilor sau adaugă-i tu. Sunteți 1 din 12.', 'Your crew is set up. Show friends the code or add them yourself. You’re 1 of 12.')}</p>${gap(16)}
+    <p class="user-body-sm px-(--space-gutter) text-muted-foreground">${full ? t('Sunteți 4 din 12. Mai poți adăuga 8 oameni.', 'You’re 4 of 12. You can add 8 more people.') : t('Gașca e făcută. Arată codul prietenilor sau adaugă-i tu. Sunteți 1 din 12.', 'Your crew is set up. Show friends the code or add them yourself. You’re 1 of 12.')}</p>${gap(16)}
+    ${full ? people + gap(14) + codeRow + gap(24) : ''}
     ${state === 'offline' ? netAlert('offline', t('Codul găștii se vede și acum. Membrii noi apar când revii.', 'The crew code still shows. New members appear when you’re back.')) + gap(16) : ''}
     ${state === 'queued' ? netAlert('queued', t(`Gașca „${CREW()}” se creează atunci când revii în rețea.`, `“${CREW()}” is created once you’re back online.`)) + gap(16) : ''}
-    <div class="px-(--space-gutter-feed)"><div class="flex flex-col items-center rounded-xl border border-border bg-card p-[14px] text-center">
+    ${full ? '' : `<div class="px-(--space-gutter-feed)"><div class="flex flex-col items-center rounded-xl border border-border bg-card p-[14px] text-center">
       ${qrMock()}
       <p class="user-card-title mt-3">${CREW()}</p>
       <p class="user-meta text-muted-foreground">${t('Codul găștii. Cine îl fotografiază intră direct.', 'The crew code. Anyone who photographs it joins directly.')}</p>
       ${btn(`${ic('share-2', 'size-4')} ${t('Trimite codul', 'Share the code')}`, { v: 'outline', s: 'pill', cls: 'mt-3 dark:border-border-strong' })}
-    </div></div>${gap(24)}
+    </div></div>${gap(24)}${people}${gap(24)}`}
     <div class="px-(--space-gutter-feed)"><h2 class="user-section-sm">${t('Adaugă <span class="text-primary">membri</span>', 'Add <span class="text-primary">members</span>')}</h2></div>${gap(10)}
     <div class="flex flex-col gap-[10.5px] px-(--space-gutter)">
       ${fieldCard('ticket', t('Cod de bilet', 'Ticket code'), t('Scrie codul prietenului', 'Type your friend’s code'))}
       ${wrong}
       ${fieldCard('camera', t('Poză cu biletul', 'Photo of the ticket'), t('Fotografiază biletul lui', 'Photograph their ticket'))}
     </div>${gap(14.5)}
-    <div class="px-(--space-gutter)">${pageButton(t('Vezi gașca', 'See your crew'))}</div>`, { tab: 'crew' });
+    <div class="px-(--space-gutter)">${pageButton(t('Vezi gașca pe zone', 'See crew by zone'))}</div>`, { tab: 'crew' });
   }
 
   const naming = state === 'name';
   // Acțiunea principală stă jos, deasupra barei.
   const cta = `<div class="absolute inset-x-0 bottom-(--size-tabbar) bg-background px-(--space-gutter) pt-3 pb-4">${pageButton(t('Intră în gașcă', 'Join crew'), { arrow: false })}</div>`;
   // Gașca nouă e un buton mic, în colțul din dreapta sus; deschide popup-ul cu numele.
-  const newBtn = btn(`${ic('plus', 'size-4')} ${t('Nouă', 'New')}`, { v: 'outline', s: 'pill', cls: 'dark:border-border-strong', attrs: `aria-label="${t('Gașcă nouă', 'New crew')}"` });
+  const newBtn = btn(`${ic('plus', 'size-4')} ${t('Nouă', 'New')}`, { v: 'outline', s: 'pill', cls: 'dark:border-border-strong', attrs: `data-go="name" aria-label="${t('Gașcă nouă', 'New crew')}"` });
   const bottom = cta + (!naming ? '' : sheet(`
     <h2 class="user-card-title-lg">${t('Cum se numește gașca?', 'What’s your crew called?')}</h2>
     <p class="user-body-sm mt-[7px] text-muted-foreground">${t('Prietenii o găsesc după nume sau după codul ei.', 'Friends find it by name or by its code.')}</p>
     <div class="mt-4 grid gap-2"><label for="nume-nou" class="${LABEL}">${t('Numele găștii', 'Crew name')}</label><input id="nume-nou" data-slot="input" type="text" value="${CREW()}" class="${INPUT} dark:border-border-strong"></div>
-    <div class="mt-[14.5px]">${pageButton(t('Creează gașca', 'Create crew'), { arrow: false })}</div>`));
+    <div class="mt-[14.5px]">${pageButton(t('Creează gașca', 'Create crew'), { arrow: false, attrs: 'data-go="created"' })}</div>`));
 
   return phone(`${detailHeader(t('Gașca ta', 'Crew'), newBtn)}${gap(14)}
   <p class="user-body-sm px-(--space-gutter) text-muted-foreground">${t('Intri în gașca prietenilor tăi. Dacă nu au una, faci tu una nouă, din butonul de sus. O gașcă are între 2 și 12 oameni.', 'Join your friends’ crew. If they don’t have one, start a new one from the button above. A crew has 2 to 12 people.')}</p>${gap(28)}
