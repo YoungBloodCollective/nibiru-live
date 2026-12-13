@@ -76,7 +76,7 @@ export function Inbox() {
         </div>
         <Count n={unreadOf('crew')} />
       </div>
-      <Btn s="pill-lg" className="mt-[14px] w-full" onClick={() => setCrewView('chat')}><MessageCircle className="size-5" /> {t('Scrie gășcii', 'Message your crew')}</Btn>
+      <Btn s="pill-lg" className="mt-[14px] w-full" onClick={() => setCrewView('chat')}><MessageCircle className="size-5" /> {t('Scrie în gașcă', 'Message your crew')}</Btn>
     </section>
   ) : (
     <section className="rounded-xl border border-dashed border-border-strong/60 p-[14px]">
@@ -127,9 +127,9 @@ export function Inbox() {
           <Sheet onClose={() => setAdding(false)}>
             <h2 className="user-card-title-lg">{t('Adaugă', 'Add')}</h2>
             <div className="mt-2">
-              <AddRow icon={<QrCode />} title={t('Contact nou', 'New contact')} help={t('Vă scrieți 1:1, prin QR sau link', 'Chat one-to-one, by QR code or link')} onClick={() => { setAdding(false); setCrewView('contact') }} />
+              <AddRow icon={<QrCode />} title={t('Vorbiți în privat', 'Talk in private')} help={t('Vă scrieți 1:1, prin QR sau link', 'Chat one-to-one, by QR code or link')} onClick={() => { setAdding(false); setCrewView('contact') }} />
               {squad
-                ? <AddRow icon={<Users />} title={t('Adaugă în gașcă', 'Add to your crew')} help={t('Arată codul găștii', 'Show the crew code')} onClick={() => { setAdding(false); setCrewView('setup') }} />
+                ? <AddRow icon={<Users />} title={t('Arată codul de acces', 'Show the access code')} help={t('Cine îl fotografiază intră în gașcă', 'Anyone who scans it joins your crew')} onClick={() => { setAdding(false); setCrewView('setup') }} />
                 : <AddRow icon={<Users />} title={t('Fă-ți gașca sau intră într-una', 'Start a crew or join one')} help={t('Cu un cod sau cu QR-ul găștii', 'With a code or the crew QR code')} onClick={() => { setAdding(false); setCrewView('join') }} />}
             </div>
           </Sheet>

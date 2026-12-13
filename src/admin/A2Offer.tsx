@@ -4,7 +4,8 @@ import { BellOff, Plus, Rocket, Sparkles, Square, Trash2 } from 'lucide-react'
 import { AlertBox, Btn, BrandBadge, cx, INPUT } from '../intranet/kit'
 import { tNow } from '../intranet/i18n'
 import { AGE_BANDS, AROUND_M, PRIVACY_MIN, PRIZE_MAX, RADII, VISIT_MIN, SPEND_BANDS, TIME_BANDS, type Audience, type Other, type Sex } from '../intranet/protocol'
-import { NOTIF_LIMIT, useAdmin, useLive, type AdminOffer } from './store'
+import { HOME_ZONE, NOTIF_LIMIT, useAdmin, useLive, type AdminOffer } from './store'
+import { ZONES, ZONE_BY_ID, type ZoneId } from '../intranet/zones'
 import { aroundStand, deleteActivation, endActivation, funnel, gate, liveActivation, reachOf, sendActivation, targetOf, untilOf, type Duration } from './engine'
 import { Breakdown, whoText } from './audience'
 import { Notes } from './notes'
@@ -18,8 +19,8 @@ const STEP5 = 5 * MIN
 const DASH = '—'
 const ALL = (n: number) => Array.from({ length: n }, (_, i) => i)
 
-interface Form { creating: boolean; confirm: boolean; title: string; desc: string; prize: string; dur: number; durMin: string; durAt: string; aud: number; radius: number; sex: number; ages: number[]; spend: number[]; time: number[]; other: number }
-const fresh = (): Form => ({ creating: false, confirm: false, title: tNow('Meci de padel cu BT', 'Padel match with BT'), desc: tNow('Joci un meci la terenul BT, cu rachete de la noi.', 'Play a match at the BT court, rackets on us.'), prize: tNow('Tricou BT și o cafea la stand pentru cine termină meciul.', 'A BT T-shirt and a coffee at the booth for everyone who finishes the match.'), dur: 0, durMin: '60', durAt: '22:00', aud: 0, radius: 200, sex: 0, ages: ALL(AGE_BANDS.length), spend: ALL(SPEND_BANDS.length), time: ALL(TIME_BANDS.length), other: 0 })
+interface Form { creating: boolean; confirm: boolean; title: string; desc: string; prize: string; dur: number; durMin: string; durAt: string; aud: number; zone: ZoneId; radius: number; sex: number; ages: number[]; spend: number[]; time: number[]; other: number }
+const fresh = (): Form => ({ creating: false, confirm: false, title: tNow('Meci de padel cu BT', 'Padel match with BT'), desc: tNow('Joci un meci la terenul BT, cu rachete de la noi.', 'Play a match at the BT court, rackets on us.'), prize: tNow('Tricou BT și o cafea la stand pentru cine termină meciul.', 'A BT T-shirt and a coffee at the booth for everyone who finishes the match.'), dur: 0, durMin: '60', durAt: '22:00', aud: 0, zone: HOME_ZONE, radius: 200, sex: 0, ages: ALL(AGE_BANDS.length), spend: ALL(SPEND_BANDS.length), time: ALL(TIME_BANDS.length), other: 0 })
 export const useForm = create<Form & { set(p: Partial<Form>): void; reset(): void }>()(set => ({ ...fresh(), set: p => set(p), reset: () => set(fresh()) }))
 
 function todayAt(hm: string, now: number) {
@@ -63,7 +64,7 @@ function CreateForm({ now, onNav }: { now: number; onNav(v: View): void }) {
 
   const at = Math.floor(now / 5000) * 5000
   const audience = AUD[d.aud]
-  const w = { audience, radius: d.radius, sex: SEXES[d.sex], ages: d.ages, spend: d.spend, time: d.time, other: OTHER[d.other] }
+  const w = { audience, zone: d.zone, radius: d.radius, sex: SEXES[d.sex], ages: d.ages, spend: d.spend, time: d.time, other: OTHER[d.other] }
   const r = reachOf(targetOf(w), at)
   const reach = r.total
   const who = whoText(w, lang)
@@ -108,9 +109,10 @@ function CreateForm({ now, onNav }: { now: number; onNav(v: View): void }) {
   const audienceSection = (
     <Section n={3} title={t('Publicul', 'Audience')} desc={t('Cine primește activarea pe telefon. Fără filtre, o primesc toți din zonă.', 'Who gets the activation on their phone. With no filters, everyone in the area gets it.')}>
       <Group title={t('Unde', 'Where')}>
-        <FieldShell label={t('Zonă', 'Area')} help={audience === 'mine' ? t('Cei din Promenadă, zona standului.', 'People in the Promenade, the booth’s zone.') : audience === 'all' ? t('Toți cei din festival.', 'Everyone at the festival.') : undefined}>
-          <ToggleGroup full label={t('Zonă', 'Area')} options={[t('Zona mea', 'My zone'), t('Rază', 'Radius'), t('Toată lumea', 'Everyone')]} chosen={d.aud} onChoose={i => d.set({ aud: i, confirm: false })} />
+        <FieldShell label={t('Zonă', 'Area')} help={audience === 'all' ? t('Toți cei din festival.', 'Everyone at the festival.') : undefined}>
+          <ToggleGroup full label={t('Zonă', 'Area')} options={[t('O zonă', 'A zone'), t('Rază', 'Radius'), t('Toată lumea', 'Everyone')]} chosen={d.aud} onChoose={i => d.set({ aud: i, confirm: false })} />
         </FieldShell>
+        {audience === 'mine' && <FieldShell label={t('Zona din festival', 'Festival zone')} help={d.zone === HOME_ZONE ? t(`Cei din ${ZONE_BY_ID[d.zone].ro}, zona standului.`, `People in the ${ZONE_BY_ID[d.zone].en}, the booth’s zone.`) : t(`Cei din ${ZONE_BY_ID[d.zone].ro}. Premiul se ridică tot de la stand, din ${ZONE_BY_ID[HOME_ZONE].ro}.`, `People in the ${ZONE_BY_ID[d.zone].en}. The prize is still picked up at the booth, in the ${ZONE_BY_ID[HOME_ZONE].en}.`)}><ToggleGroup full label={t('Zona din festival', 'Festival zone')} options={ZONES.map(z => t(z.ro, z.en))} chosen={ZONES.findIndex(z => z.id === d.zone)} onChoose={i => d.set({ zone: ZONES[i].id, confirm: false })} /></FieldShell>}
         {audience === 'radius' && <FieldShell label={t('Raza față de stand', 'Distance from the booth')}><ToggleGroup full label={t('Raza', 'Radius')} options={RADII.map(m => `${m} m`)} chosen={RADII.indexOf(d.radius as (typeof RADII)[number])} onChoose={i => d.set({ radius: RADII[i], confirm: false })} /></FieldShell>}
       </Group>
       <Group title={t('Cine', 'Who')}>

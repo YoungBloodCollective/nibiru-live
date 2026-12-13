@@ -65,7 +65,7 @@ export function ProfileScreen() {
           ) : (
             <button type="button" onClick={() => setEditing(true)} className={cx('user-card-title-lg flex max-w-full items-center gap-2 rounded-sm text-left', !profile?.nick && 'text-primary', FOCUS)}><span className="truncate">{profile?.nick || t('Adaugă-ți numele', 'Add your name')}</span><Pencil className="size-4 shrink-0 text-muted-foreground" aria-hidden /></button>
           )}
-          <p className="user-body-sm mt-[3px] text-muted-foreground">{squad ? `${t('Gașca', 'Crew')} ${squad.name || squad.code} · ${t(`${members} oameni`, `${members} people`)}` : t('Încă nu ești într-o gașcă', 'Not in a crew yet')}</p>
+          <p className="user-body-sm mt-[3px] text-muted-foreground">{squad ? `${squad.name || `${t('Gașca', 'Crew')} ${squad.code}`} · ${t(`${members} oameni`, `${members} people`)}` : t('Încă nu ești într-o gașcă', 'Not in a crew yet')}</p>
         </div>
       </div>
       <Gap h={22} />

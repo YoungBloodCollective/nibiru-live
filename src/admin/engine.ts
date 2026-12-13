@@ -2,7 +2,7 @@ import { addMeshTransport, meshNode, onPublic, publishPublic, startMesh } from '
 import { useSquad } from '../state/squad'
 import { WsTransport } from '../mesh/transports/ws'
 import { AROUND_M, DEMO_SPEED, inPool, PRIZE_MAX, VISIT_MIN, matchesTarget, NEAR_M, PRIVACY_MIN, type Audience, type Evt, type Offer, type Other, type Sex, type Target } from '../intranet/protocol'
-import { STAND } from '../intranet/zones'
+import { STAND, type ZoneId } from '../intranet/zones'
 import { HOME_ZONE, peopleAt, useAdmin, useLive, type AdminOffer, type Note, type Ping, type Stay } from './store'
 import { RELAY_URL } from './host'
 
@@ -183,6 +183,7 @@ export interface Draft {
   prize: string
   duration: Duration
   audience: Audience
+  zone?: ZoneId
   radius: number
   sex: Sex
   ages: number[]
@@ -191,8 +192,8 @@ export interface Draft {
   other: Other
 }
 
-export function targetOf(d: Pick<Draft, 'audience' | 'radius' | 'sex' | 'ages' | 'spend' | 'time' | 'other'>): Target {
-  return { audience: d.audience, zone: HOME_ZONE, radius: d.audience === 'radius' ? d.radius : undefined, sex: d.sex, ages: d.ages, spend: d.spend, time: d.time, other: d.other, brand: BRAND }
+export function targetOf(d: Pick<Draft, 'audience' | 'zone' | 'radius' | 'sex' | 'ages' | 'spend' | 'time' | 'other'>): Target {
+  return { audience: d.audience, zone: d.audience === 'mine' ? d.zone ?? HOME_ZONE : HOME_ZONE, radius: d.audience === 'radius' ? d.radius : undefined, sex: d.sex, ages: d.ages, spend: d.spend, time: d.time, other: d.other, brand: BRAND }
 }
 
 export function untilOf(d: Duration, now: number) {
@@ -212,7 +213,7 @@ export async function sendActivation(d: Draft) {
     desc: d.desc.trim().slice(0, 140) || undefined,
     poiId: STAND.poiId,
     place: { ro: 'Terenul de padel BT', en: 'BT padel court' },
-    zone: HOME_ZONE,
+    zone: t.zone,
     prize: d.prize.trim().slice(0, PRIZE_MAX),
     minutes: VISIT_MIN,
     sentAt: now,

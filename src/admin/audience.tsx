@@ -1,5 +1,6 @@
 import { AGE_BANDS, SPEND_BANDS, TIME_BANDS, type Audience, type Other, type Sex } from '../intranet/protocol'
 import type { Lang } from '../intranet/i18n'
+import { ZONE_BY_ID, type ZoneId } from '../intranet/zones'
 import { gate } from './engine'
 import { MeterRow, PAIR_GRID, PairRow, Split, useFmt } from './ui'
 
@@ -16,11 +17,11 @@ export function ageText(ages: number[], lang: Lang) {
   return lang === 'en' ? `aged ${from}–${to}` : `${from}–${to}${to >= 20 ? ' de' : ''} ani`
 }
 
-export interface Who { audience: Audience; radius?: number; sex: Sex; ages: number[]; spend?: number[]; time?: number[]; other?: Other }
+export interface Who { audience: Audience; zone?: ZoneId; radius?: number; sex: Sex; ages: number[]; spend?: number[]; time?: number[]; other?: Other }
 
 export function whoText(w: Who, lang: Lang) {
   const en = lang === 'en'
-  const parts = [w.audience === 'mine' ? (en ? 'people in my zone' : 'cei din zona mea') : w.audience === 'radius' ? (en ? `people within ${w.radius} m` : `cei pe o rază de ${w.radius} m`) : en ? 'everyone at the festival' : 'toți cei din festival']
+  const parts = [w.audience === 'mine' ? (w.zone ? (en ? `people in ${ZONE_BY_ID[w.zone].en}` : `cei din ${ZONE_BY_ID[w.zone].ro}`) : en ? 'people in my zone' : 'cei din zona mea') : w.audience === 'radius' ? (en ? `people within ${w.radius} m` : `cei pe o rază de ${w.radius} m`) : en ? 'everyone at the festival' : 'toți cei din festival']
   if (w.sex !== 'all') parts.push(w.sex === 'f' ? (en ? 'women' : 'femei') : en ? 'men' : 'bărbați')
   const at = ageText(w.ages, lang)
   if (at) parts.push(at)

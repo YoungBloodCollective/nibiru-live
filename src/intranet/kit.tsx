@@ -62,14 +62,14 @@ export function TabBar({ active, onTab, badge }: { active: UserTab; onTab(t: Use
   const t = useT()
   return (
     <div className="absolute inset-x-0 bottom-0 z-40 border-t border-border bg-background" data-theme="dark">
-      <nav aria-label={t('Principal', 'Main')} className="mx-auto grid max-w-[480px] grid-cols-4 items-start bg-background px-(--space-gutter-feed) pt-2" style={{ height: 'calc(var(--size-tabbar) + env(safe-area-inset-bottom, 0px))' }}>
+      <nav aria-label={t('Principal', 'Main')} className="mx-auto flex max-w-[480px] items-start gap-1 bg-background px-(--space-gutter-feed) pt-[11px]" style={{ height: 'calc(var(--size-tabbar) + env(safe-area-inset-bottom, 0px))' }}>
         {TABS.map(([id, Icon, ro, en]) => (
-          <button key={id} type="button" onClick={() => { if (id !== active) haptic(); onTab(id) }} aria-current={id === active ? 'page' : undefined} className={cx('group flex flex-col items-center gap-1 rounded-xl py-1 text-muted-foreground aria-[current=page]:text-foreground', FOCUS)}>
-            <span className="relative flex h-8 w-14 items-center justify-center rounded-full group-aria-[current=page]:bg-primary group-aria-[current=page]:text-primary-foreground">
-              <Icon className="size-6 shrink-0" aria-hidden />
-              {!!badge?.[id] && id !== active && <span className="absolute -top-1 right-1 flex size-[18px] items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">{badge[id]}</span>}
+          <button key={id} type="button" onClick={() => { if (id !== active) haptic(); onTab(id) }} aria-current={id === active ? 'page' : undefined} className={cx('relative flex h-[50px] min-w-0 items-center justify-center gap-2.5 rounded-full text-foreground transition-[flex-grow,background-color] duration-200 aria-[current=page]:flex-[2.4] aria-[current=page]:bg-primary aria-[current=page]:px-4 aria-[current=page]:text-primary-foreground flex-1', FOCUS)}>
+            <span className="relative flex shrink-0">
+              <Icon className="size-7" strokeWidth={1.9} aria-hidden />
+              {!!badge?.[id] && id !== active && <span className="absolute -top-2 -right-2.5 flex size-[18px] items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">{badge[id]}</span>}
             </span>
-            <span className="text-[12px] leading-4 font-semibold">{t(ro, en)}</span>
+            <span className={id === active ? 'truncate py-1 text-[17px] leading-[1.3] font-extrabold tracking-[0.02em] uppercase' : 'sr-only'}>{t(ro, en)}</span>
           </button>
         ))}
       </nav>
