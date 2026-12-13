@@ -21,6 +21,7 @@ if [[ "$STEP" == all || "$STEP" == archive ]]; then
   xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$ARCHIVE" CURRENT_PROJECT_VERSION="$(date +%Y%m%d%H%M)" CODE_SIGNING_ALLOWED=NO "${AUTH[@]}" archive 2>&1 | grep -E "error:|\*\* ARCHIVE" | sort -u
   cp "$OUT/project.pbxproj.bak" "$PBX"
   trap - EXIT
+  codesign -f --deep -s - --entitlements ios/App/App/App.entitlements "$ARCHIVE/Products/Applications/App.app" >/dev/null 2>&1
 fi
 if [[ "$STEP" == all || "$STEP" == upload ]]; then
   cat > "$OUT/ExportOptions.plist" <<EOF

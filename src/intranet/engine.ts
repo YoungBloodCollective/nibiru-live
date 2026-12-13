@@ -1,4 +1,4 @@
-import { meshLinkCount, onPublic, publishPublic, setHidden, startMesh } from '../state/mesh'
+import { chatForChannel, meshLinkCount, onPublic, publishPublic, setHidden, startMesh } from '../state/mesh'
 import { useStore } from '../state/store'
 import { useSquad } from '../state/squad'
 import { ageBand, distBand, matchesTarget, offerExpired, PRIZE_MAX, spendBand, timeBand, VISIT_MIN, type Evt, type Offer, type Profile } from './protocol'
@@ -139,7 +139,7 @@ function syncNative() {
 
 async function drainNative() {
   if (!HAS_NATIVE) return
-  const { events, open } = await Native.drain().catch(() => ({ events: [], open: undefined }))
+  const { events, open, chat } = await Native.drain().catch(() => ({ events: [], open: undefined, chat: undefined }))
   const st = useIntranet.getState()
   if (st.consent === 'yes' && st.offersOn && !st.incognito) {
     for (const e of events) {
@@ -149,6 +149,11 @@ async function drainNative() {
     }
   }
   if (open && st.offers[open]) { useStore.getState().setTab('home'); st.openOffer(open) }
+  const kind = chat ? chatForChannel(chat.ch) : null
+  if (chat && kind) {
+    useStore.getState().setTab('gasca')
+    st.setCrewView('chat', kind === 'dm' ? chat.from : null)
+  }
 }
 
 export async function setBgZones(on: boolean): Promise<ZoneAuth | null> {

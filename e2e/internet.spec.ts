@@ -5,7 +5,7 @@ import { startRelay } from '../server/relay/index.mjs'
 
 test('al patrulea din gașcă: prietenul fără internet ajunge la cel de departe prin telefonul care are internet', async ({ browser }, info) => {
   test.skip(info.project.name !== 'mobil', 'gașca se testează pe telefon')
-  const relay = await startRelay(0)
+  const relay = await startRelay({ port: 0, send: null })
   const cloud = `ws://127.0.0.1:${relay.port}`
   const festival = await browser.newContext({ ...info.project.use })
   const departe = await browser.newContext({ ...info.project.use })

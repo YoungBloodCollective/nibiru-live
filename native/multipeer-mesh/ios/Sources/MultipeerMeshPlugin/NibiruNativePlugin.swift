@@ -167,11 +167,14 @@ public final class ZoneWatch: NSObject, CLLocationManagerDelegate, UNUserNotific
     func drain() -> [String: Any] {
         let events = state["events"] as? [[String: Any]] ?? []
         let open = state["open"] as? String
+        let chat = state["chat"] as? [String: String]
         state["events"] = []
         state["open"] = nil
+        state["chat"] = nil
         save()
         var out: [String: Any] = ["events": events]
         if let open = open { out["open"] = open }
+        if let chat = chat { out["chat"] = chat }
         return out
     }
 
@@ -261,10 +264,15 @@ public final class ZoneWatch: NSObject, CLLocationManagerDelegate, UNUserNotific
     }
 
     public func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
-        if let id = response.notification.request.content.userInfo["offer"] as? String {
+        let info = response.notification.request.content.userInfo
+        if let id = info["offer"] as? String {
             state["open"] = id
             save()
             plugin?.emit("open", ["offer": id])
+        } else if let ch = info["ch"] as? String {
+            state["chat"] = ["ch": ch, "from": info["from"] as? String ?? ""]
+            save()
+            plugin?.emit("open", ["chat": ch])
         }
         completionHandler()
     }
@@ -362,6 +370,36 @@ final class PositionWatch: NSObject, CLLocationManagerDelegate {
     }
 }
 
+public final class PushHub {
+    public static let shared = PushHub()
+    private var waiters: [(String?) -> Void] = []
+    private var token: String?
+
+    public func didRegister(_ data: Data) {
+        token = data.map { String(format: "%02x", $0) }.joined()
+        finish()
+    }
+
+    public func didFail() { finish() }
+
+    func register(_ done: @escaping (String?) -> Void) {
+        waiters.append(done)
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { ok, _ in
+            DispatchQueue.main.async {
+                guard ok else { self.finish(); return }
+                UIApplication.shared.registerForRemoteNotifications()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 12) { self.finish() }
+            }
+        }
+    }
+
+    private func finish() {
+        let w = waiters
+        waiters = []
+        for f in w { f(token) }
+    }
+}
+
 @objc(NibiruNativePlugin)
 public class NibiruNativePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "NibiruNativePlugin"
@@ -373,6 +411,7 @@ public class NibiruNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "zonesDisable", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setOffers", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "drain", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pushRegister", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "geoStart", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "geoStop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "geoCurrent", returnType: CAPPluginReturnPromise)
@@ -438,5 +477,20 @@ public class NibiruNativePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func drain(_ call: CAPPluginCall) {
         DispatchQueue.main.async { call.resolve(ZoneWatch.shared.drain()) }
+    }
+
+    @objc func pushRegister(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            PushHub.shared.register { token in
+                var out: [String: Any] = ["topic": Bundle.main.bundleIdentifier ?? ""]
+                #if DEBUG
+                out["sandbox"] = true
+                #else
+                out["sandbox"] = false
+                #endif
+                if let token = token { out["token"] = token }
+                call.resolve(out)
+            }
+        }
     }
 }

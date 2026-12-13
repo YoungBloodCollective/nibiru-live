@@ -10,11 +10,12 @@ interface NibiruNativePlugin {
   zonesEnable(o: { zones: { id: string; lat: number; lon: number; r: number }[] }): Promise<{ auth: ZoneAuth }>
   zonesDisable(): Promise<void>
   setOffers(o: { offers: NativeOffer[] }): Promise<void>
-  drain(): Promise<{ events: ZoneEvent[]; open?: string }>
+  drain(): Promise<{ events: ZoneEvent[]; open?: string; chat?: { ch: string; from: string } }>
+  pushRegister(): Promise<{ token?: string; topic: string; sandbox: boolean }>
   geoStart(): Promise<void>
   geoStop(): Promise<void>
   geoCurrent(): Promise<NativeFix>
-  addListener(e: 'open', cb: (d: { offer: string }) => void): Promise<PluginListenerHandle>
+  addListener(e: 'open', cb: (d: { offer?: string; chat?: string }) => void): Promise<PluginListenerHandle>
   addListener(e: 'position', cb: (d: NativeFix) => void): Promise<PluginListenerHandle>
   addListener(e: 'geoError', cb: (d: { code: number }) => void): Promise<PluginListenerHandle>
 }

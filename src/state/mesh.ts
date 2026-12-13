@@ -4,7 +4,8 @@ import { BroadcastTransport } from '../mesh/transports/broadcast'
 import { MultipeerTransport, multipeerAvailable } from '../mesh/transports/multipeer'
 import { SimTransport } from '../mesh/transports/sim'
 import { CloudTransport } from '../mesh/transports/cloud'
-import { HAS_NATIVE } from '../native'
+import { HAS_NATIVE, Native } from '../native'
+import { useLang } from '../intranet/i18n'
 import type { AnnBody, ChatBody, Envelope, Kind, LocBody, Voice } from '../mesh/types'
 import { playVoice } from './voice'
 import { nearestPlace } from '../data/venue'
@@ -151,8 +152,23 @@ export const CLOUD_DEFAULT = 'wss://nibiru-relay.azurewebsites.net'
 const CLOUD_URL = new URLSearchParams(location.search).get('cloud') ?? (HAS_NATIVE || !['localhost', '127.0.0.1'].includes(location.hostname) ? CLOUD_DEFAULT : null)
 let cloud: CloudTransport | null = null
 
+let pushReg: Promise<{ token?: string; topic: string; sandbox: boolean } | null> | null = null
+
 function syncCloud() {
-  cloud?.setChannels([...(squadKey ? [squadKey.ch] : []), ...chans.keys()])
+  if (!cloud) return
+  const list = [...(squadKey ? [squadKey.ch] : []), ...chans.keys()]
+  cloud.setChannels(list)
+  if (!HAS_NATIVE || !list.length) return
+  pushReg ??= Native.pushRegister().catch(() => null)
+  void pushReg.then(r => {
+    if (!r?.token || !cloud) return
+    const kinds = Object.fromEntries(list.map(ch => [ch, ch === squadKey?.ch ? 'crew' : 'dm']))
+    cloud.setPush({ token: r.token, topic: r.topic, sandbox: r.sandbox, id: useSquad.getState().profile?.id, lang: useLang.getState().lang, kinds })
+  })
+}
+
+export function chatForChannel(ch: string) {
+  return squadKey?.ch === ch ? 'crew' : chans.has(ch) ? 'dm' : null
 }
 
 function onPairChat(env: Envelope, b: ChatBody, code: string) {

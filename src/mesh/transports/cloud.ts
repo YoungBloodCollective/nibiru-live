@@ -8,23 +8,33 @@ export class CloudTransport implements Transport {
   private timer = 0
   private wait = 2000
   private chans = new Set<string>()
+  private push: unknown = null
   private kick = () => this.connect()
+  private seen = () => { if (this.up) this.ws?.send(JSON.stringify({ away: document.visibilityState !== 'visible' })) }
 
   constructor(private url: string, private ev: TransportEvents) {}
 
   async start() {
     this.stopped = false
     window.addEventListener('online', this.kick)
+    document.addEventListener('visibilitychange', this.seen)
     this.connect()
   }
 
   async stop() {
     this.stopped = true
     window.removeEventListener('online', this.kick)
+    document.removeEventListener('visibilitychange', this.seen)
     window.clearTimeout(this.timer)
     this.ws?.close()
     this.ws = null
     this.down()
+  }
+
+  setPush(p: unknown) {
+    if (JSON.stringify(p) === JSON.stringify(this.push)) return
+    this.push = p
+    if (this.up) this.subscribe()
   }
 
   setChannels(list: string[]) {
@@ -51,7 +61,7 @@ export class CloudTransport implements Transport {
   }
 
   private subscribe() {
-    this.ws?.send(JSON.stringify({ sub: [...this.chans] }))
+    this.ws?.send(JSON.stringify(this.push ? { sub: [...this.chans], push: this.push } : { sub: [...this.chans] }))
   }
 
   private connect() {
