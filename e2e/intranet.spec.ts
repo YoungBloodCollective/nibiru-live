@@ -12,7 +12,7 @@ test('telefon la teren: oferta de la admin, premiile pe card, vizita verificată
     p.on('console', m => { if (m.type() === 'error' && !m.text().includes('7790')) errors.push(m.text()) })
   }
   await phone.goto('/?profil=ioana')
-  await expect(phone.getByRole('heading', { name: /Activări pentru tine/ })).toBeVisible()
+  await expect(phone.getByRole('heading', { name: /Activări\s*lângă tine/ })).toBeVisible()
   await phone.getByRole('button', { name: 'Gașcă' }).click()
   await phone.getByRole('button', { name: 'Pornește locația' }).click()
   await expect(phone.getByRole('heading', { name: /Ești\s*în joc/ })).toBeVisible()
@@ -29,9 +29,9 @@ test('telefon la teren: oferta de la admin, premiile pe card, vizita verificată
 
   await phone.bringToFront()
   await phone.getByRole('button', { name: 'Acasă' }).click()
-  const card = phone.locator('article').filter({ hasText: 'Meci de padel' })
-  await expect(card.getByText('Tricou BT și o cafea')).toBeVisible()
-  await card.getByRole('button', { name: /Vezi activarea/ }).click()
+  const card = phone.getByRole('button', { name: /Meci de padel/ })
+  await expect(card).toContainText('Tricou BT și o cafea')
+  await card.click()
   await expect(phone.getByText('Premiile le primești de la echipa BT, la stand.')).toBeVisible()
   await phone.getByRole('button', { name: 'Înapoi' }).click()
   await expect(card.getByText('Ai fost')).toBeVisible({ timeout: 20_000 })
