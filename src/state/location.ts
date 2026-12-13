@@ -96,6 +96,11 @@ function onFix(p: GeolocationPosition) {
   useStore.getState().setMe({ pos: [Math.round(pos[0] * 10) / 10, Math.round(pos[1] * 10) / 10], acc: Math.round(p.coords.accuracy), source: 'gps', outside: false, real: !relative })
 }
 
+export function gpsPos(): XZ | null {
+  const me = useStore.getState().me
+  return me.real ? me.pos : me.source === 'gps' ? lastRaw : null
+}
+
 export function startTracking() {
   if (watchId !== null || !GEO) return
   watchId = GEO.watchPosition(onFix, () => undefined, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 })

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, MapPin, Search, User, Users } from 'lucide-react'
 import { useStore } from '../state/store'
-import { startTracking } from '../state/location'
+import { gpsPos, startTracking } from '../state/location'
 import { useExplore } from '../ui/Explore'
 import { useBrandNote } from './crew/Consent'
 import { useLang, useT } from './i18n'
@@ -11,11 +11,10 @@ import { eligible, offerState, setOffersOn, type OfferState } from './engine'
 import type { Offer } from './protocol'
 import { distTo, PLACES, STAND, zoneName, zoneOf } from './zones'
 
-export const NEAR_M = 500
+export const NEAR_M = 1000
 
 export function offerDist(o: Offer) {
-  const me = useStore.getState().me
-  return me.real ? distTo(me.pos, PLACES[o.poiId] ?? STAND) : null
+  return distTo(gpsPos(), PLACES[o.poiId] ?? STAND)
 }
 
 export function isNear(o: Offer, d: number | null) {

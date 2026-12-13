@@ -1,6 +1,7 @@
 import { openChat } from './ChatBanner'
 import { chatForChannel, meshLinkCount, onPublic, publishPublic, setHidden, startMesh } from '../state/mesh'
 import { useStore } from '../state/store'
+import { gpsPos } from '../state/location'
 import { useSquad } from '../state/squad'
 import { ageBand, distBand, matchesTarget, offerExpired, PRIZE_MAX, spendBand, timeBand, VISIT_MIN, type Evt, type Offer, type Profile } from './protocol'
 import { useIntranet } from './state'
@@ -89,8 +90,8 @@ function tick() {
   for (const o of Object.values(st.offers)) {
     if (offerState(o) !== 'active') continue
     const place = PLACES[o.poiId]
-    if (o.audience === 'radius' && me.real && !st.sent[`${o.id}:near`] && eligible(o)) {
-      const d = distTo(me.pos, place ?? STAND)
+    if (o.audience === 'radius' && !st.sent[`${o.id}:near`] && eligible(o)) {
+      const d = distTo(gpsPos(), place ?? STAND)
       if (d !== null && d <= Math.max(o.radius ?? 100, 100)) {
         st.markSent(`${o.id}:near`)
         pingOffer(o, o.prize ? tNow(`Ești lângă ${o.place.ro}. Premii: ${o.prize}`, `You’re near the ${o.place.en}. Prizes: ${o.prize}`) : tNow(`Ești lângă ${o.place.ro}. Treci pe la stand.`, `You’re near the ${o.place.en}. Drop by the booth.`), tNow('Lângă tine', 'Near you'))
