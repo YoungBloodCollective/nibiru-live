@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 import type { Offer, Profile } from '../intranet/protocol'
 import type { ZoneId } from '../intranet/zones'
 
-export const NOTIF_LIMIT = 5
+export const NOTIF_LIMIT = 50
 export const HOME_ZONE: ZoneId = 'promenade'
 
 export interface RealCounts { received: number; receivedAt: number[]; visitAt: number[] }
