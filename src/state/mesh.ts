@@ -1,4 +1,4 @@
-import { deriveSquad, type SquadKey } from '../mesh/crypto'
+import { deriveSquad, newSquadCode, normalizeCode, type SquadKey } from '../mesh/crypto'
 import { MeshNode } from '../mesh/node'
 import { BroadcastTransport } from '../mesh/transports/broadcast'
 import { MultipeerTransport, multipeerAvailable } from '../mesh/transports/multipeer'
@@ -15,6 +15,9 @@ let node: MeshNode | null = null
 let squadKey: SquadKey | null = null
 let last = { at: 0, pos: null as XZ | null, v: [0, 0] as XZ }
 let hidden = false
+const pairKeys = new Map<string, SquadKey>()
+let chans = new Map<string, string>()
+let chanSig = ''
 type PublicHandler = (env: Envelope, body: unknown) => void
 const publicHandlers = new Set<PublicHandler>()
 
@@ -65,10 +68,12 @@ export async function startMesh() {
         sq.upsertFriend({ id: env.from, nick: env.nick, color: b.color, pos: [b.x, b.z], acc: b.acc, ts: env.ts, hops: env.hops ?? 1, vel, rx: Date.now() })
       } else if (env.k === 'chat') {
         const b = body as ChatBody
+        const code = chans.get(env.ch)
+        if (code) return onPairChat(env, b, code)
         const pos = typeof b.x === 'number' && typeof b.z === 'number' ? ([b.x, b.z] as XZ) : undefined
         const voice = b.voice && typeof b.voice.b64 === 'string' && b.voice.b64.length < 400_000 ? b.voice : undefined
         if (b.to && b.to !== sq.profile?.id) return
-        sq.addMessage({ id: env.id, from: env.from, nick: env.nick, color: b.color, text: b.text, ts: env.ts, mine: false, hops: env.hops ?? 1, pos, place: b.place, voice, to: b.to })
+        sq.addMessage({ id: env.id, from: env.from, nick: env.nick, color: b.color, text: b.text, ts: env.ts, mine: false, hops: env.hops ?? 1, pos, place: b.place, voice, to: b.to, peer: b.to ? env.from : undefined })
         if (voice && sq.autoplay && Date.now() - env.ts < 60_000) void playVoice(env.id, voice)
         if (useStore.getState().tab !== 'gasca') useStore.getState().showToast(`${env.nick}: ${b.text}`)
       } else if (env.k === 'ann') {
@@ -82,6 +87,8 @@ export async function startMesh() {
     onStatus: (t, state, detail) => useSquad.getState().setTransport(t, state, detail),
   })
   await applySquad()
+  await applyContacts()
+  useSquad.subscribe(() => void applyContacts())
   await node.addTransport(new BroadcastTransport(profile.id, profile.nick, node))
   if (multipeerAvailable()) await node.addTransport(new MultipeerTransport(profile.nick, node))
   if (useSquad.getState().simFriends) await setSimFriends(true)
@@ -108,6 +115,71 @@ export async function applySquad() {
   node?.setSquad(squadKey)
   last = { at: 0, pos: null, v: [0, 0] }
   void beacon(true)
+}
+
+async function pairKey(code: string) {
+  const norm = normalizeCode(code)
+  let k = pairKeys.get(norm)
+  if (!k) {
+    k = await deriveSquad(`pair:${norm}`)
+    pairKeys.set(norm, k)
+  }
+  return k
+}
+
+export async function applyContacts() {
+  const sq = useSquad.getState()
+  const codes = [...new Set([...Object.values(sq.contacts).map(c => c.code), ...sq.invites])]
+  const sig = codes.join(',')
+  if (sig === chanSig && node) return
+  chanSig = sig
+  const keys = await Promise.all(codes.map(pairKey))
+  chans = new Map(keys.map((k, i) => [k.ch, codes[i]]))
+  node?.setChannels(keys)
+}
+
+function onPairChat(env: Envelope, b: ChatBody, code: string) {
+  const sq = useSquad.getState()
+  const known = sq.contacts[env.from]
+  if (!known || known.nick !== env.nick) sq.addContact({ id: env.from, nick: env.nick, code, at: known?.at ?? Date.now() })
+  if (sq.invites.includes(code)) sq.setInvites(sq.invites.filter(c => c !== code))
+  if (b.hello) return
+  const voice = b.voice && typeof b.voice.b64 === 'string' && b.voice.b64.length < 400_000 ? b.voice : undefined
+  sq.addMessage({ id: env.id, from: env.from, nick: env.nick, color: b.color, text: b.text, ts: env.ts, mine: false, hops: env.hops ?? 1, voice, peer: env.from })
+  if (voice && sq.autoplay && Date.now() - env.ts < 60_000) void playVoice(env.id, voice)
+  const here = useIntranetChat()
+  const open = useStore.getState().tab === 'gasca' && (here === env.from || here === 'inbox')
+  if (!open) useStore.getState().showToast(`${env.nick}: ${b.text}`)
+}
+
+let chatOpen: () => string | null = () => null
+export const setChatOpenProbe = (f: () => string | null) => { chatOpen = f }
+const useIntranetChat = () => chatOpen()
+
+export async function myInvite() {
+  const sq = useSquad.getState()
+  const cur = sq.invites[sq.invites.length - 1]
+  if (cur) return cur
+  const code = newSquadCode()
+  sq.setInvites([...sq.invites, code])
+  await applyContacts()
+  return code
+}
+
+export async function addContact(c: { code: string; id: string; nick: string }) {
+  const sq = useSquad.getState()
+  if (!sq.profile || c.id === sq.profile.id) return false
+  await startMesh()
+  sq.addContact({ id: c.id, nick: c.nick, code: c.code, at: Date.now() })
+  await applyContacts()
+  const p = useSquad.getState().profile!
+  await node?.publish('chat', { text: '', color: p.color, hello: true } satisfies ChatBody, { key: await pairKey(c.code) })
+  return true
+}
+
+async function keyFor(to?: string) {
+  const c = to ? useSquad.getState().contacts[to] : undefined
+  return c ? pairKey(c.code) : undefined
 }
 
 export async function leaveSquad() {
@@ -154,9 +226,9 @@ export async function sendChat(text: string, withPlace = false, to?: string) {
   const pos = withPlace ? useStore.getState().me.pos : null
   const place = pos ? `Lângă ${nearestPlace(pos).name}` : undefined
   const body: ChatBody = { text: t, color: sq.profile.color, ...(to ? { to } : {}), ...(pos ? { x: Math.round(pos[0]), z: Math.round(pos[1]), place } : {}) }
-  const env = await node.publish('chat', body)
+  const env = await node.publish('chat', body, { key: await keyFor(to) })
   if (!env) return
-  sq.addMessage({ id: env.id, from: sq.profile.id, nick: sq.profile.nick, color: sq.profile.color, text: t, ts: env.ts, mine: true, hops: 0, sentTo: node.linkCount() || undefined, pos: pos ?? undefined, place, to })
+  sq.addMessage({ id: env.id, from: sq.profile.id, nick: sq.profile.nick, color: sq.profile.color, text: t, ts: env.ts, mine: true, hops: 0, sentTo: node.linkCount() || undefined, pos: pos ?? undefined, place, to, peer: to })
 }
 
 export async function sendAnnouncement(text: string) {
@@ -172,7 +244,7 @@ export async function sendVoice(voice: Voice, to?: string) {
   if (!node || !sq.profile || !voice.b64) return
   const text = `Mesaj vocal, ${Math.max(1, Math.round(voice.ms / 1000))} s`
   const body: ChatBody = { text, color: sq.profile.color, voice, ...(to ? { to } : {}) }
-  const env = await node.publish('chat', body, { ttl: 3 })
+  const env = await node.publish('chat', body, { ttl: 3, key: await keyFor(to) })
   if (!env) return
-  sq.addMessage({ id: env.id, from: sq.profile.id, nick: sq.profile.nick, color: sq.profile.color, text, ts: env.ts, mine: true, hops: 0, sentTo: node.linkCount() || undefined, voice, to })
+  sq.addMessage({ id: env.id, from: sq.profile.id, nick: sq.profile.nick, color: sq.profile.color, text, ts: env.ts, mine: true, hops: 0, sentTo: node.linkCount() || undefined, voice, to, peer: to })
 }

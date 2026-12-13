@@ -37,7 +37,7 @@ export function Consent() {
   }
   const close = () => {
     if (consent === null) setConsent('no')
-    setCrewView(hasSquad ? 'zones' : 'setup')
+    setCrewView('inbox')
   }
 
   if (consent === 'no') {
@@ -84,7 +84,7 @@ export function Consent() {
       <Gap h={24} />
       <div className="px-(--space-gutter)">
         {accepted
-          ? <PageButton onClick={() => setCrewView(hasSquad ? 'zones' : 'setup')}>{hasSquad ? t('Vezi gașca', 'See your crew') : t('Fă-ți gașca', 'Set up your crew')}</PageButton>
+          ? <PageButton onClick={() => setCrewView('inbox')}>{hasSquad ? t('Vezi gașca', 'See your crew') : t('Fă-ți gașca', 'Set up your crew')}</PageButton>
           : <PageButton arrow={false} onClick={accept}>{t('Pornește locația', 'Turn on location')}</PageButton>}
         <p className="user-body-sm mt-[14px] text-center text-muted-foreground">{privacy}</p>
         {!accepted && <p className="user-body-sm mt-[8px] text-center text-muted-foreground">{brands}</p>}

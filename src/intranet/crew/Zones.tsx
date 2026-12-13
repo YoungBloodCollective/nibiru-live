@@ -1,11 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { EyeOff, MapPin, MessageCircle, UserPlus, WifiOff } from 'lucide-react'
+import { EyeOff, MapPin, MessageCircle, WifiOff } from 'lucide-react'
 import { leaveSquad } from '../../state/mesh'
 import { useSquad, type Friend } from '../../state/squad'
 import { useStore } from '../../state/store'
-import { setIncognito } from '../engine'
 import { useLang, useT, type Lang } from '../i18n'
-import { Banner, Btn, cx, FOCUS, Gap, IconBtn, NetAlert, PersonAvatar, Phone, Segmented, SettingRow, Switch, Tag, toneFor } from '../kit'
+import { Banner, Btn, cx, DetailHeader, FOCUS, Gap, NetAlert, PersonAvatar, Phone, Segmented, Tag, toneFor } from '../kit'
 import { useIntranet } from '../state'
 import { VenueMap } from '../VenueMap'
 import { zoneName, zoneOf, ZONES, type ZoneId } from '../zones'
@@ -72,32 +71,11 @@ export function Zones() {
   const crewName = squad.name || t('Gașca ta', 'Your crew')
   const empty = list.length === 0
 
-  const toggle = (on: boolean) => {
-    if (offline) setQueued(q => !q)
-    void setIncognito(on)
-  }
-
-  const header = (
-    <header className="flex items-center gap-[10.5px] px-(--space-gutter)">
-      <h1 className="user-page-title flex-1">{t('Gașca', 'Crew')}</h1>
-      <IconBtn icon={<UserPlus className="size-[18px]" />} label={t('Adaugă un prieten', 'Add a friend')} onClick={() => setCrewView('setup')} />
-      <IconBtn icon={<MessageCircle className="size-[18px]" />} label={t('Chat', 'Chat')} onClick={() => setCrewView('chat')} />
-    </header>
-  )
+  const header = <DetailHeader title={t('Unde sunt', 'Where they are')} onBack={() => setCrewView('chat')} />
   const controls = (
     <div className="flex items-center justify-between gap-3 px-(--space-gutter)">
       <Segmented label={t('Vedere', 'View')} options={[t('Listă', 'List'), t('Hartă', 'Map')]} chosen={view} onChoose={setView} />
       <p className="user-meta min-w-0 truncate text-muted-foreground">{empty ? '' : `${crewName} · ${list.length}`}</p>
-    </div>
-  )
-  const help = queued
-    ? (incognito ? t('Pornește când revii în rețea.', 'Turns on when you’re back online.') : t('Se oprește când revii în rețea.', 'Turns off when you’re back online.'))
-    : incognito ? t('Nici gașca, nici brandurile nu te văd pe zone.', 'Neither your crew nor brands can see your zone.') : t('Acum ești vizibil pentru gașca ta.', 'Right now your crew can see you.')
-  const incognitoCard = (
-    <div className="px-(--space-gutter-feed)">
-      <div className="rounded-xl border border-border bg-card px-[14px]">
-        <SettingRow title={<label htmlFor="incognito">{t('Mod incognito', 'Incognito mode')}</label>} help={help} control={<Switch id="incognito" on={incognito} label={t('Mod incognito', 'Incognito mode')} onChange={toggle} />} />
-      </div>
     </div>
   )
   const where = myZoneName ?? t('nicio zonă', 'no zone')
@@ -128,7 +106,7 @@ export function Zones() {
           <p className="user-body-sm">{t('Ieși din gașcă? Mesajele de pe telefonul ăsta se șterg.', 'Leave the crew? Messages on this phone are deleted.')}</p>
           <div className="mt-3 flex justify-center gap-2">
             <Btn v="outline" s="pill" className="dark:border-border-strong" onClick={() => setLeaving(false)}>{t('Rămân', 'Stay')}</Btn>
-            <Btn s="pill" onClick={() => { setLeaving(false); void leaveSquad().then(() => setCrewView('setup')) }}>{t('Ies', 'Leave')}</Btn>
+            <Btn s="pill" onClick={() => { setLeaving(false); void leaveSquad().then(() => setCrewView('inbox')) }}>{t('Ies', 'Leave')}</Btn>
           </div>
         </div>
       ) : (
@@ -145,8 +123,6 @@ export function Zones() {
         <div className="border-y border-border"><VenueMap pins={pins} /></div>
         <Gap h={16} />
         <p className="user-body-sm px-(--space-gutter) text-muted-foreground">{t('Pe hartă se vede zona fiecăruia, niciodată punctul exact.', 'The map shows each friend’s zone, never their exact spot.')}</p>
-        <Gap h={18} />
-        {incognitoCard}
         {leave}
       </Phone>
     )
@@ -162,8 +138,6 @@ export function Zones() {
           <h2 className="user-section-lg"><span className="text-primary">{t('Gașcă', 'Empty')}</span> {t('goală', 'crew')}</h2>
           <p className="user-body-sm mt-[7px] text-muted-foreground">{t('Aici apar prietenii tăi, grupați pe zone: Arenă, Berărie, Promenadă, The Fool.', 'Your friends show up here, grouped by zone: Arena, Beer Garden, Promenade, The Fool.')}</p>
         </div>
-        <Gap h={22} />
-        {incognitoCard}
         {leave}
       </Phone>
     )
@@ -172,7 +146,7 @@ export function Zones() {
   const none = groups.get(null) ?? []
   return (
     <Phone>
-      {header}<Gap h={22} />{consentBanner}{net}{meLine}<Gap h={16} />{controls}<Gap h={16} />{incognitoCard}<Gap h={16} />
+      {header}<Gap h={22} />{consentBanner}{net}{meLine}<Gap h={16} />{controls}<Gap h={16} />
       <div className="flex flex-col gap-(--space-stack) px-(--space-gutter-feed)">
         {ZONES.filter(z => groups.get(z.id)?.length).map(z => (
           <ZoneCard key={z.id} title={<span className="text-primary">{lang === 'en' ? z.en : z.ro}</span>} n={groups.get(z.id)!.length}>

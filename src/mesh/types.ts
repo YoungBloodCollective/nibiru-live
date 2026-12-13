@@ -30,7 +30,7 @@ export interface Envelope {
 }
 
 export interface Voice { mime: string; b64: string; ms: number }
-export interface ChatBody { text: string; color: string; x?: number; z?: number; place?: string; voice?: Voice; to?: string; crew?: string }
+export interface ChatBody { text: string; color: string; x?: number; z?: number; place?: string; voice?: Voice; to?: string; crew?: string; hello?: boolean }
 export interface LocBody { x: number; z: number; acc: number; color: string; vx?: number; vz?: number; bat?: number; left?: boolean; hidden?: boolean; crew?: string }
 export interface AnnBody { text: string }
 

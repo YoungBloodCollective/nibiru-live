@@ -34,3 +34,26 @@ describe('mesh: poziții', () => {
     expect(wb.out.length).toBe(1)
   })
 })
+
+describe('mesh: contacte 1:1', () => {
+  it('mesajul pe canalul unui contact ajunge doar la cine are cheia contactului', async () => {
+    const crew = await deriveSquad('ABCD-EFGH')
+    const pair = await deriveSquad('PAIR-CODE')
+    const got: Record<string, string[]> = { b: [], c: [] }
+    const mk = (id: string) => new MeshNode({ id, nick: id }, { onDeliver: d => got[id]?.push((d.body as { text: string }).text), onLinks: () => undefined, onStatus: () => undefined })
+    const a = mk('a')
+    const b = mk('b')
+    const c = mk('c')
+    for (const n of [a, b, c]) n.setSquad(crew)
+    b.setChannels([pair])
+    const w = new Wire()
+    await a.addTransport(w)
+    const env = (await a.publish('chat', { text: 'doar pentru b', color: '#fff' }, { key: pair }))!
+    expect(env.ch).toBe(pair.ch)
+    b.onData('w', 'a', JSON.stringify(env))
+    c.onData('w', 'a', JSON.stringify(env))
+    await new Promise(r => setTimeout(r, 50))
+    expect(got.b).toEqual(['doar pentru b'])
+    expect(got.c).toEqual([])
+  })
+})

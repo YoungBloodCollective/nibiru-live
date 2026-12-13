@@ -42,7 +42,7 @@ function apply() {
     }
   } else if (r.kind === 'plan' || r.kind === 'now') st.setTab(r.kind)
   else {
-    if (st.tab !== 'home' && st.tab !== 'profile') st.setTab('map')
+    if (st.tab !== 'home' && st.tab !== 'profile' && st.tab !== 'gasca') st.setTab('map')
     st.select(null)
   }
   applying = false

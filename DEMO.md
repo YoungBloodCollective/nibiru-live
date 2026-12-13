@@ -154,6 +154,13 @@ Aplicația pornește acum pe noul aspect: patru file jos (Acasă, Gașcă, Hart�
 
 **Ce rămâne de demo:** sexul și vârsta fiecărui telefon sunt alese la întâmplare la prima pornire. Când telefonul nu e chiar în festival, poziția pornește de la intrare și „Merg acolo” îl mută la teren, ca demo-ul să meargă din sală.
 
+## Conversații 1:1 (intranet)
+
+1. Pe telefonul Anei: Gașcă, „Adaugă”, „Contact nou”. Apare QR-ul ei.
+2. Pe telefonul lui Radu: Gașcă, „Adaugă”, „Contact nou”, „Fotografiază codul lui”, apoi scanează QR-ul Anei. Se deschide conversația, iar la Ana apare în „Mesaje”.
+3. Fără cameră: Ana apasă „Trimite linkul”, iar Radu deschide linkul.
+   > „Mesajele 1:1 au cheia lor. Nici gașca, nici organizatorul nu le pot citi.”
+
 ## Dacă ceva nu merge
 
 | Problemă | Ce faci |

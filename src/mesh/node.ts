@@ -28,6 +28,7 @@ export class MeshNode implements TransportEvents {
   private locTs = new Map<string, number>()
   private links = new Map<string, { transport: string; id: string; name: string }>()
   private squad: SquadKey | null = null
+  private extra = new Map<string, SquadKey>()
 
   constructor(public readonly me: { id: string; nick: string }, private cb: MeshCallbacks) {}
 
@@ -35,6 +36,12 @@ export class MeshNode implements TransportEvents {
     this.squad = squad
     if (!squad) return
     for (const env of this.store) if (env.ch === squad.ch) void this.deliver(env, 'store')
+  }
+
+  setChannels(keys: SquadKey[]) {
+    const before = this.extra
+    this.extra = new Map(keys.map(k => [k.ch, k]))
+    for (const env of this.store) if (this.extra.has(env.ch) && !before.has(env.ch)) void this.deliver(env, 'store')
   }
 
   async addTransport(t: Transport) {
@@ -63,11 +70,12 @@ export class MeshNode implements TransportEvents {
     return this.links.size
   }
 
-  async publish(k: Kind, body: unknown, opts: { public?: boolean; anonId?: string; ttl?: number; ts?: number } = {}) {
+  async publish(k: Kind, body: unknown, opts: { public?: boolean; anonId?: string; ttl?: number; ts?: number; key?: SquadKey } = {}) {
     const isPublic = opts.public || k === 'ann' || k === 'offer' || k === 'evt'
-    if (!isPublic && !this.squad) return null
-    const base = { v: 1 as const, id: uid(), k, from: opts.anonId ?? this.me.id, nick: opts.anonId ? '' : this.me.nick, ts: opts.ts ?? Date.now(), ttl: opts.ttl ?? DEFAULT_TTL[k], ch: isPublic ? PUBLIC_CH : this.squad!.ch, hops: 0 }
-    const env: Envelope = isPublic ? { ...base, body } : { ...base, ...(await seal(this.squad!.key, body, aad(base))) }
+    const key = opts.key ?? this.squad
+    if (!isPublic && !key) return null
+    const base = { v: 1 as const, id: uid(), k, from: opts.anonId ?? this.me.id, nick: opts.anonId ? '' : this.me.nick, ts: opts.ts ?? Date.now(), ttl: opts.ttl ?? DEFAULT_TTL[k], ch: isPublic ? PUBLIC_CH : key!.ch, hops: 0 }
+    const env: Envelope = isPublic ? { ...base, body } : { ...base, ...(await seal(key!.key, body, aad(base))) }
     this.remember(env)
     this.broadcast(env)
     return env
@@ -113,8 +121,9 @@ export class MeshNode implements TransportEvents {
       this.cb.onDeliver({ env, body: env.body, via })
       return
     }
-    if (!this.squad || env.ch !== this.squad.ch || !env.iv || !env.enc) return
-    const body = await open(this.squad.key, env.iv, env.enc, aad(env))
+    const key = this.squad && env.ch === this.squad.ch ? this.squad : this.extra.get(env.ch)
+    if (!key || !env.iv || !env.enc) return
+    const body = await open(key.key, env.iv, env.enc, aad(env))
     if (body) this.cb.onDeliver({ env, body, via })
   }
 

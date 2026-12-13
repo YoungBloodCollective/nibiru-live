@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Clock, MapPin, Mic, Pause, Play, Send, Users } from 'lucide-react'
-import { sendChat, sendVoice } from '../../state/mesh'
+import { Check, ChevronLeft, Clock, MapPin, Mic, Pause, Play, Send } from 'lucide-react'
+import { sendChat, sendVoice, setChatOpenProbe } from '../../state/mesh'
 import { useSquad, type ChatMsg } from '../../state/squad'
 import { MAX_MS, playVoice, startRecording, stopVoice, usePlaying, voiceSupported, type Recording } from '../../state/voice'
 import type { Voice } from '../../mesh/types'
 import { useLang, useT } from '../i18n'
-import { Btn, cx, DetailHeader, FOCUS, Gap, INPUT, NetAlert, PersonAvatar, Phone, SecondaryBadge, Tag, TONE_TEXT, toneFor } from '../kit'
+import { Btn, BTN_BASE, BTN_V, cx, FOCUS, Gap, INPUT, NetAlert, PersonAvatar, Phone, TONE_TEXT, toneFor } from '../kit'
 import { useIntranet } from '../state'
 import { zoneName, zoneOf } from '../zones'
-import { clock } from './actions'
+import { AWAY_MS, clock } from './actions'
+
+setChatOpenProbe(() => { const s = useIntranet.getState(); return s.crewView === 'chat' ? s.chatWith : s.crewView })
 
 const BARS = [8, 14, 20, 12, 18, 24, 10, 16, 22, 9, 15, 11]
 
@@ -138,8 +140,8 @@ function MicButton({ to, onState }: { to?: string; onState(s: string | null, sti
 export function Chat() {
   const t = useT()
   const lang = useLang(s => s.lang)
-  const squad = useSquad(s => s.squad)!
-  const me = useSquad(s => s.profile?.id ?? '')
+  const squad = useSquad(s => s.squad)
+  const contacts = useSquad(s => s.contacts)
   const messages = useSquad(s => s.messages)
   const friends = useSquad(s => s.friends)
   const online = useSquad(s => s.links.length > 0)
@@ -149,9 +151,9 @@ export function Chat() {
   const end = useRef<HTMLDivElement>(null)
   const friend = withId ? friends[withId] : undefined
   const direct = !!withId
-  const thread = direct ? messages.filter(m => (m.from === withId && m.to === me) || (m.mine && m.to === withId)) : messages.filter(m => !m.to)
+  const thread = direct ? messages.filter(m => m.peer === withId) : messages.filter(m => !m.peer && !m.to)
   useEffect(() => {
-    useSquad.getState().markRead()
+    useSquad.getState().markRead(direct ? withId! : 'crew')
     end.current?.scrollIntoView({ block: 'end' })
   }, [thread.length])
   useEffect(() => {
@@ -166,12 +168,15 @@ export function Chat() {
     setText('')
   }
   const lastNick = [...messages].reverse().find(m => m.from === withId)?.nick
-  const title = direct ? (friend?.nick || lastNick || t('Prieten', 'Friend')) : (squad.name || t('Gașca ta', 'Your crew'))
+  const title = direct ? (contacts[withId!]?.nick || friend?.nick || lastNick || t('Prieten', 'Friend')) : (squad?.name || t('Gașca ta', 'Your crew'))
   const fz = friend && !friend.hidden ? zoneOf(friend.pos) : null
-  const right = direct
-    ? (friend?.hidden ? <Tag>{t('Incognito', 'Incognito')}</Tag> : <Tag icon={<MapPin />}>{zoneName(fz, lang)}</Tag>)
-    : <SecondaryBadge><Users className="size-3" aria-hidden /> {Object.keys(friends).length + 1}</SecondaryBadge>
-  const quick = [t('Sunt la scenă', 'I’m at the stage'), t('Vin la voi', 'Coming to you'), t('Unde sunteți?', 'Where are you?')]
+  const members = Object.values(friends)
+  const onlineN = 1 + members.filter(f => Date.now() - f.ts < AWAY_MS).length
+  const sub = direct
+    ? (friend ? (friend.hidden ? t('în mod incognito', 'in incognito mode') : t(`în ${zoneName(fz, lang)}`, `in the ${zoneName(fz, lang)}`)) : t('doar voi doi vedeți mesajele', 'only the two of you see these'))
+    : t(`${onlineN} din ${members.length + 1} online`, `${onlineN} of ${members.length + 1} online`)
+  const right = direct ? null : <Btn v="outline" s="pill" className="dark:border-border-strong" onClick={() => useIntranet.getState().setCrewView('zones')}><MapPin className="size-4" /> {t('Unde sunt', 'Where')}</Btn>
+  const quick = direct ? [t('Sunt la scenă', 'I’m at the stage'), t('Vin la tine', 'Coming to you'), t('Unde ești?', 'Where are you?')] : [t('Sunt la scenă', 'I’m at the stage'), t('Vin la voi', 'Coming to you'), t('Unde sunteți?', 'Where are you?')]
   const bottom = (
     <div className="absolute inset-x-0 bottom-0 border-t border-border bg-background pt-3 pb-7" style={{ paddingBottom: 'max(28px, env(safe-area-inset-bottom, 0px))' }}>
       <div className="flex gap-2 overflow-x-auto px-(--space-gutter) [scrollbar-width:none]" aria-label={t('Răspunsuri rapide', 'Quick replies')}>
@@ -187,7 +192,12 @@ export function Chat() {
   )
   return (
     <Phone tab={false} bottom={bottom}>
-      <DetailHeader title={title} right={right} onBack={() => useIntranet.getState().setCrewView('zones')} />
+      <header className="flex items-center gap-[11.5px] px-(--space-gutter)">
+        <button type="button" data-slot="button" onClick={() => useIntranet.getState().setCrewView('inbox')} aria-label={t('Înapoi', 'Back')} className={cx(BTN_BASE, BTN_V.default, 'size-[30.5px] shrink-0 rounded-full')}><ChevronLeft className="size-[18px]" /></button>
+        {direct && <PersonAvatar nick={title} tone={toneFor(withId!)} size="size-9" />}
+        <div className="min-w-0 flex-1"><h1 className="user-card-title-lg truncate">{title}</h1><p className="user-meta truncate text-muted-foreground">{sub}</p></div>
+        {right}
+      </header>
       <Gap h={16} />
       {!online && <><NetAlert kind="offline" text={t('Mesajele pleacă singure când revine rețeaua.', 'Messages go out on their own once the connection is back.')} /><Gap h={16} /></>}
       <div className="flex flex-col gap-3 px-(--space-gutter) pb-[150px]">

@@ -68,7 +68,7 @@ export function JoinCrew() {
   return (
     <>
       <Phone bottom={cta}>
-        <DetailHeader title={t('Gașca ta', 'Crew')} onBack={() => useIntranet.getState().setCrewView('consent')} />
+        <DetailHeader title={t('Gașca ta', 'Crew')} onBack={() => useIntranet.getState().setCrewView('inbox')} />
         <Gap h={14} />
         <p className="user-body-sm px-(--space-gutter) text-muted-foreground">{t('Intri în gașca prietenilor tăi. O gașcă are între 2 și 12 oameni.', 'Join your friends’ crew. A crew has 2 to 12 people.')}</p>
         <div className="px-(--space-gutter)"><Btn v="outline" s="pill" className="mt-3 dark:border-border-strong" onClick={() => { setAskNick(!nickOk); setNaming(true) }}><Plus className="size-4" /> {t('N-au gașcă? Fă tu una nouă', 'No crew yet? Start a new one')}</Btn></div>
@@ -138,7 +138,7 @@ export function CrewCreated() {
   return (
     <>
       <Phone>
-        <DetailHeader title={name} onBack={() => useIntranet.getState().setCrewView('zones')} />
+        <DetailHeader title={name} onBack={() => useIntranet.getState().setCrewView('inbox')} />
         <Gap h={14} />
         <p className="user-body-sm px-(--space-gutter) text-muted-foreground">{t(`Gașca e făcută. Arată codul prietenilor sau adaugă-i tu. Sunteți ${count} din ${MAX_CREW}.`, `Your crew is set up. Show friends the code or add them yourself. You’re ${count} of ${MAX_CREW}.`)}</p>
         <Gap h={16} />
@@ -172,7 +172,7 @@ export function CrewCreated() {
           <FieldCard icon={<Camera />} label={t('Poză cu biletul', 'Photo of the ticket')} value={t('Fotografiază biletul lui', 'Photograph their ticket')} onClick={() => setScan(true)} />
         </div>
         <Gap h={14.5} />
-        <div className="px-(--space-gutter)"><PageButton onClick={() => useIntranet.getState().setCrewView('zones')}>{t('Vezi gașca', 'See your crew')}</PageButton></div>
+        <div className="px-(--space-gutter)"><PageButton onClick={() => useIntranet.getState().setCrewView('inbox')}>{t('Gata', 'Done')}</PageButton></div>
       </Phone>
       {scan && <Overlay><Scanner title={t('Fotografiază biletul', 'Photograph the ticket')} hint={t('Ține codul de pe bilet în pătrat.', 'Hold the code on the ticket inside the square.')} onResult={scanned} onClose={() => setScan(false)} /></Overlay>}
     </>

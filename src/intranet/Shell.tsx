@@ -16,6 +16,14 @@ const FROM_USER: Record<UserTab, Tab> = { home: 'home', crew: 'gasca', map: 'map
 
 export const INTRANET = !new URLSearchParams(location.search).has('clasic')
 if (INTRANET && useStore.getState().tab === 'map' && !new URLSearchParams(location.search).has('harta')) useStore.setState({ tab: 'home' })
+const CONTACT_LINK = new URLSearchParams(location.search).get('contact')
+if (INTRANET && CONTACT_LINK) {
+  const q = new URLSearchParams(location.search)
+  q.delete('contact')
+  history.replaceState(null, '', `${location.pathname}${q.size ? `?${q}` : ''}${location.hash}`)
+  useIntranet.setState({ pendingContact: CONTACT_LINK, crewView: 'contact' })
+  useStore.setState({ tab: 'gasca' })
+}
 
 export function IntranetLayer() {
   const tab = useStore(s => s.tab)
@@ -28,6 +36,7 @@ export function IntranetLayer() {
   const t = useT()
   const user = TO_USER[tab] ?? 'home'
   useEffect(() => { void startIntranet() }, [])
+
   useEffect(() => { if (!TO_USER[tab]) setTab('home') }, [tab, setTab])
   useEffect(() => { if (tab !== 'map') useIntranet.getState().setReturnTo(null) }, [tab])
   const hideBar = (user === 'crew' && (consent === null || crewView === 'chat' || crewView === 'consent')) || !!offerOpen

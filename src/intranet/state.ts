@@ -5,7 +5,7 @@ import type { ZoneId } from './zones'
 
 export interface Visit { offerId: string; brand: string; title: string; place: { ro: string; en: string }; zone: ZoneId; at: number; minutes: number; prize: string; pending: boolean }
 
-export type CrewView = 'zones' | 'chat' | 'setup' | 'consent'
+export type CrewView = 'inbox' | 'zones' | 'chat' | 'setup' | 'join' | 'contact' | 'consent'
 
 interface IntranetState {
   consent: 'yes' | 'no' | null
@@ -24,6 +24,7 @@ interface IntranetState {
   offerOpen: string | null
   crewView: CrewView
   chatWith: string | null
+  pendingContact: string | null
   returnTo: string | null
   setConsent(c: 'yes' | 'no'): void
   setOffersOn(v: boolean): void
@@ -40,6 +41,7 @@ interface IntranetState {
   closeBanner(key: string): void
   openOffer(id: string | null): void
   setCrewView(v: CrewView, chatWith?: string | null): void
+  setPendingContact(p: string | null): void
   setReturnTo(id: string | null): void
 }
 
@@ -63,8 +65,9 @@ export const useIntranet = create<IntranetState>()(
       arrived: { day: '', at: 0 },
       bannerClosed: {},
       offerOpen: null,
-      crewView: 'zones',
+      crewView: 'inbox',
       chatWith: null,
+      pendingContact: null,
       returnTo: null,
       setConsent: consent => set({ consent }),
       setOffersOn: offersOn => set({ offersOn }),
@@ -101,6 +104,7 @@ export const useIntranet = create<IntranetState>()(
       closeBanner: key => set({ bannerClosed: { ...get().bannerClosed, [key]: true } }),
       openOffer: offerOpen => set({ offerOpen }),
       setCrewView: (crewView, chatWith = null) => set({ crewView, chatWith }),
+      setPendingContact: pendingContact => set({ pendingContact }),
       setReturnTo: returnTo => set({ returnTo }),
     }),
     {
