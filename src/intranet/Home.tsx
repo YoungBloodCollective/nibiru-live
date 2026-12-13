@@ -18,8 +18,8 @@ export function offerDist(o: Offer) {
 }
 
 export function isNear(o: Offer, d: number | null) {
-  const me = useStore.getState().me
-  return (d !== null && d <= NEAR_M) || (o.audience === 'mine' && me.real && zoneOf(me.pos) === o.zone)
+  const pos = gpsPos()
+  return (d !== null && d <= NEAR_M) || (o.audience === 'mine' && !!pos && zoneOf(pos) === o.zone)
 }
 
 export function useTick(ms = 15000) {

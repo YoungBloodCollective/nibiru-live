@@ -98,7 +98,7 @@ function onFix(p: GeolocationPosition) {
 
 export function gpsPos(): XZ | null {
   const me = useStore.getState().me
-  return me.real ? me.pos : me.source === 'gps' ? lastRaw : null
+  return me.real || me.source === 'gps' ? me.pos : null
 }
 
 export function startTracking() {
