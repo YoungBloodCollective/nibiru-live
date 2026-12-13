@@ -18,7 +18,7 @@ export interface Offer {
   poiId: string
   place: { ro: string; en: string }
   zone: ZoneId
-  stars: number
+  prize: string
   minutes: number
   sentAt: number
   until: number
@@ -30,7 +30,7 @@ export interface Offer {
   spend?: number[]
   time?: number[]
   other?: Other
-  status: 'active' | 'budget' | 'stopped' | 'deleted'
+  status: 'active' | 'stopped' | 'deleted'
   speed: number
   rev: number
 }
@@ -90,6 +90,8 @@ export function timeBand(min: number) {
 const PRAG = typeof location === 'undefined' ? NaN : Number(new URLSearchParams(location.search).get('prag'))
 export const PRIVACY_MIN = Number.isInteger(PRAG) && PRAG >= 1 ? PRAG : 5
 export const DEMO_SPEED = 60
+export const VISIT_MIN = 3
+export const PRIZE_MAX = 200
 
 export function offerExpired(o: Offer, now = Date.now()) {
   return o.until > 0 && now > o.until

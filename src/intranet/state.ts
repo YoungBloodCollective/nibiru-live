@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 import type { Offer } from './protocol'
 import type { ZoneId } from './zones'
 
-export interface Visit { offerId: string; brand: string; title: string; place: { ro: string; en: string }; zone: ZoneId; at: number; minutes: number; stars: number; pending: boolean }
+export interface Visit { offerId: string; brand: string; title: string; place: { ro: string; en: string }; zone: ZoneId; at: number; minutes: number; prize: string; pending: boolean }
 
 export type CrewView = 'zones' | 'chat' | 'setup' | 'consent'
 
@@ -12,7 +12,6 @@ interface IntranetState {
   offersOn: boolean
   incognito: boolean
   bgZones: boolean
-  stars: number
   visits: Visit[]
   offers: Record<string, Offer>
   dwell: Record<string, number>
@@ -54,7 +53,6 @@ export const useIntranet = create<IntranetState>()(
       offersOn: true,
       incognito: false,
       bgZones: false,
-      stars: 0,
       visits: [],
       offers: {},
       dwell: {},
@@ -96,7 +94,7 @@ export const useIntranet = create<IntranetState>()(
         set({ dwell: { ...get().dwell, [id]: v } })
         return v
       },
-      addVisit: v => set({ visits: [v, ...get().visits.filter(x => x.offerId !== v.offerId)], stars: get().stars + v.stars }),
+      addVisit: v => set({ visits: [v, ...get().visits.filter(x => x.offerId !== v.offerId)] }),
       markSent: key => set({ sent: { ...get().sent, [key]: true } }),
       flushPending: () => { if (get().visits.some(v => v.pending)) set({ visits: get().visits.map(v => ({ ...v, pending: false })) }) },
       seeZone: z => { if (!get().seenZones.includes(z)) set({ seenZones: [...get().seenZones, z] }) },
@@ -107,7 +105,7 @@ export const useIntranet = create<IntranetState>()(
     }),
     {
       name: `nibiru-live:intranet${PROFIL ? `:${PROFIL}` : ''}`,
-      partialize: s => ({ consent: s.consent, offersOn: s.offersOn, incognito: s.incognito, bgZones: s.bgZones, stars: s.stars, visits: s.visits, offers: s.offers, dwell: s.dwell, sent: s.sent, seenZones: s.seenZones, demo: s.demo, wallet: s.wallet, arrived: s.arrived, bannerClosed: s.bannerClosed }),
+      partialize: s => ({ consent: s.consent, offersOn: s.offersOn, incognito: s.incognito, bgZones: s.bgZones, visits: s.visits, offers: s.offers, dwell: s.dwell, sent: s.sent, seenZones: s.seenZones, demo: s.demo, wallet: s.wallet, arrived: s.arrived, bannerClosed: s.bannerClosed }),
     },
   ),
 )

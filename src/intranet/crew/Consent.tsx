@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Check, MessageCircle, Star, Users, X } from 'lucide-react'
+import { Check, Gift, MessageCircle, Users, X } from 'lucide-react'
 import { startTracking } from '../../state/location'
 import { useSquad } from '../../state/squad'
 import { useT } from '../i18n'
@@ -53,7 +53,7 @@ export function Consent() {
         <ul className="flex flex-col gap-3 px-(--space-gutter)">
           <Lost ok>{t('Primești activări generice', 'You get generic activations')}</Lost>
           <Lost ok={false}>{t('Nu vezi gașca pe zone', 'You don’t see your crew by zone')}</Lost>
-          <Lost ok={false}>{t('Nu primești puncte la standuri', 'You don’t get points at booths')}</Lost>
+          <Lost ok={false}>{t('Nu primești activări de la standurile din jur', 'You don’t get activations from nearby booths')}</Lost>
         </ul>
         <Gap h={27} />
         <div className="px-(--space-gutter)">
@@ -79,7 +79,7 @@ export function Consent() {
       <ul className="flex flex-col gap-3 px-(--space-gutter)">
         <Benefit icon={<Users aria-hidden />}>{t('Vezi în ce zonă e fiecare din gașcă', 'See which zone each friend is in')}</Benefit>
         <Benefit icon={<MessageCircle aria-hidden />}>{t('Chat care merge și fără internet', 'Chat that works without internet')}</Benefit>
-        <Benefit icon={<Star aria-hidden />}>{t('Puncte când stai la standuri', 'Points when you spend time at booths')}</Benefit>
+        <Benefit icon={<Gift aria-hidden />}>{t('Activări și premii de la standurile din jur', 'Activations and prizes from nearby booths')}</Benefit>
       </ul>
       <Gap h={24} />
       <div className="px-(--space-gutter)">

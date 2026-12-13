@@ -4,7 +4,7 @@ import { useAdmin, type AdminOffer } from './store'
 import { funnel, gate, isLive, offerEnd, offerPhase, type Phase } from './engine'
 import { Breakdown, whoText } from './audience'
 import { Notes } from './notes'
-import { AdminShell, BarChart, CARD, CARD_HEADER, CardHeader, FunnelRow, hhmm, Legend, useFmt, type View } from './ui'
+import { AdminShell, BarChart, CARD, CardHeader, FunnelRow, hhmm, Legend, useFmt, type View } from './ui'
 
 const MIN = 60_000
 const STEP5 = 5 * MIN
@@ -83,19 +83,15 @@ export function A3Result({ now, onNav }: { now: number; onNav(v: View): void }) 
       <CardHeader title={o.title} desc={t(`${hhmm(o.sentAt)}–${hhmm(end)} · ${whoText(o, 'ro')}`, `${hhmm(o.sentAt)}–${hhmm(end)} · ${whoText(o, 'en')}`)} action={<PhaseBadge phase={phase} />} />
       <div data-slot="card-content" className="grid gap-5 px-6">
         <FunnelRow name={t('Au primit', 'Received')} def={t('notificarea, pe telefon', 'the notification, on their phone')} width={gate(f.received) != null && f.received ? 100 : 0} value={val(f.received)} pct={gate(f.received) == null ? below : t('toți', 'all')} />
-        <FunnelRow last name={t('Au venit', 'Came')} def={t(`au stat ${o.minutes}${de(o.minutes)} minute la stand`, `stayed ${o.minutes} minutes at the booth`)} width={gate(f.came) == null ? 0 : pct(f.came, f.received)} value={val(f.came)} pct={sub(f.came, f.received)} />
+        <FunnelRow last name={t('Au venit', 'Came')} def={t(`au stat cel puțin ${o.minutes}${de(o.minutes)} minute la stand`, `stayed at least ${o.minutes} minutes at the booth`)} width={gate(f.came) == null ? 0 : pct(f.came, f.received)} value={val(f.came)} pct={sub(f.came, f.received)} />
       </div>
     </div>
   )
 
-  const hideSpent = gate(f.came) == null
-  const pointsCard = (
-    <div data-slot="card" className={cx(CARD, 'gap-2 py-5')}>
-      <div data-slot="card-header" className={CARD_HEADER}>
-        <div data-slot="card-description" className="text-sm text-muted-foreground">{t('Puncte acordate', 'Points given')}</div>
-        <div data-slot="card-title" className="admin-kpi tabular-nums">{hideSpent ? DASH : n(f.spent)}</div>
-      </div>
-      <div data-slot="card-footer" className="flex items-center px-6"><p className="admin-caption text-muted-foreground">{hideSpent ? below : t(`${f.came}${de(f.came)} vizite × ${o.stars}${de(o.stars)} puncte`, `${f.came} visits × ${o.stars} points`)}</p></div>
+  const prizeCard = (
+    <div data-slot="card" className={cx(CARD, 'gap-3 py-5')}>
+      <CardHeader title={t('Premii', 'Prizes')} />
+      <div data-slot="card-content" className="px-6"><p className="admin-body whitespace-pre-line">{o.prize || DASH}</p></div>
     </div>
   )
 
@@ -126,7 +122,7 @@ export function A3Result({ now, onNav }: { now: number; onNav(v: View): void }) 
     <AdminShell {...head} context={<>{t(`${closed.length} ${closed.length === 1 ? 'activare încheiată' : 'activări încheiate'} azi · standul BT, Promenadă`, `${closed.length} ${closed.length === 1 ? 'activation' : 'activations'} ended today · BT booth, Promenade`)}</>}>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,340px)] items-start gap-(--space-admin-gap)">
         <div className="grid min-w-0 gap-(--space-admin-gap)"><Table rows={closed} now={now} selectedId={a.offer.id} />{funnelCard}{chartCard}</div>
-        <div className="grid min-w-0 gap-(--space-admin-gap)">{pointsCard}<Notes a={a} />{seenCard}</div>
+        <div className="grid min-w-0 gap-(--space-admin-gap)">{prizeCard}<Notes a={a} />{seenCard}</div>
       </div>
     </AdminShell>
   )

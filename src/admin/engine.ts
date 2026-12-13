@@ -1,7 +1,7 @@
 import { addMeshTransport, meshNode, onPublic, publishPublic, startMesh } from '../state/mesh'
 import { useSquad } from '../state/squad'
 import { WsTransport } from '../mesh/transports/ws'
-import { AROUND_M, DEMO_SPEED, inPool, matchesTarget, NEAR_M, PRIVACY_MIN, type Audience, type Evt, type Offer, type Other, type Sex, type Target } from '../intranet/protocol'
+import { AROUND_M, DEMO_SPEED, inPool, PRIZE_MAX, VISIT_MIN, matchesTarget, NEAR_M, PRIVACY_MIN, type Audience, type Evt, type Offer, type Other, type Sex, type Target } from '../intranet/protocol'
 import { STAND } from '../intranet/zones'
 import { HOME_ZONE, peopleAt, useAdmin, useLive, type AdminOffer, type Note, type Ping, type Stay } from './store'
 import { RELAY_URL } from './host'
@@ -100,12 +100,12 @@ export function gate(n: number) {
 
 export function funnel(a: AdminOffer, at: number) {
   const came = a.real.visitAt.filter(x => x <= at).length
-  return { received: a.real.received, came, spent: came * a.offer.stars }
+  return { received: a.real.received, came }
 }
 
 export type Phase = 'live' | 'ended' | 'stopped'
 export function offerPhase(a: AdminOffer, now: number): Phase {
-  if (a.offer.status === 'stopped' || a.offer.status === 'budget') return 'stopped'
+  if (a.offer.status === 'stopped') return 'stopped'
   if (a.offer.until > 0 && now > a.offer.until) return 'ended'
   return 'live'
 }
@@ -180,8 +180,7 @@ export type Duration = { kind: 'min'; min: number } | { kind: 'until'; at: numbe
 export interface Draft {
   title: string
   desc: string
-  points: number
-  minutes: number
+  prize: string
   duration: Duration
   audience: Audience
   radius: number
@@ -214,8 +213,8 @@ export async function sendActivation(d: Draft) {
     poiId: STAND.poiId,
     place: { ro: 'Terenul de padel BT', en: 'BT padel court' },
     zone: HOME_ZONE,
-    stars: d.points,
-    minutes: d.minutes,
+    prize: d.prize.trim().slice(0, PRIZE_MAX),
+    minutes: VISIT_MIN,
     sentAt: now,
     until: untilOf(d.duration, now),
     audience: d.audience,

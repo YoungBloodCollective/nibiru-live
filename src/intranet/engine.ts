@@ -1,20 +1,20 @@
 import { meshLinkCount, onPublic, publishPublic, setHidden, startMesh } from '../state/mesh'
 import { useStore } from '../state/store'
 import { useSquad } from '../state/squad'
-import { ageBand, distBand, matchesTarget, offerExpired, spendBand, timeBand, type Evt, type Offer, type Profile } from './protocol'
+import { ageBand, distBand, matchesTarget, offerExpired, PRIZE_MAX, spendBand, timeBand, VISIT_MIN, type Evt, type Offer, type Profile } from './protocol'
 import { useIntranet } from './state'
 import { atPlace, distTo, PLACES, STAND, ZONES, zoneOf, type ZoneId } from './zones'
 import { toLatLon } from '../geo/geo'
 import { haptic, HAS_NATIVE, Native, type ZoneAuth } from '../native'
-import { ro, tNow } from './i18n'
+import { tNow } from './i18n'
 
 const SID = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('')
 let started = false
 
-export type OfferState = 'active' | 'expired' | 'budget' | 'used' | 'off' | 'generic'
+export type OfferState = 'active' | 'expired' | 'used' | 'off' | 'generic'
 
-export function isGeneric(o: Offer) {
-  return o.stars === 0 || useIntranet.getState().consent !== 'yes'
+export function isGeneric() {
+  return useIntranet.getState().consent !== 'yes'
 }
 
 const AGE_PARAM = Number(new URLSearchParams(location.search).get('varsta'))
@@ -48,8 +48,7 @@ export function offerState(o: Offer, now = Date.now()): OfferState {
   if (st.visits.some(v => v.offerId === o.id)) return 'used'
   if (!st.offersOn) return 'off'
   if (offerExpired(o, now) || o.status === 'stopped') return 'expired'
-  if (isGeneric(o)) return 'generic'
-  if (o.status === 'budget') return 'budget'
+  if (isGeneric()) return 'generic'
   return 'active'
 }
 
@@ -65,9 +64,9 @@ async function evt(e: Evt, once?: string) {
 }
 
 function onOffer(o: Offer) {
-  if (!o || typeof o.id !== 'string' || typeof o.stars !== 'number') return
+  if (!o || typeof o.id !== 'string' || typeof o.title !== 'string') return
   if (o.status === 'deleted') return useIntranet.getState().removeOffer(o.id)
-  o = { ...o, desc: typeof o.desc === 'string' && o.desc.trim() ? o.desc.trim().slice(0, 140) : undefined }
+  o = { ...o, desc: typeof o.desc === 'string' && o.desc.trim() ? o.desc.trim().slice(0, 140) : undefined, prize: typeof o.prize === 'string' ? o.prize.trim().slice(0, PRIZE_MAX) : '', minutes: typeof o.minutes === 'number' && o.minutes > 0 ? o.minutes : VISIT_MIN }
   if (offerExpired(o) && !useIntranet.getState().offers[o.id]) return
   const fresh = useIntranet.getState().upsertOffer(o)
   if (!fresh || !eligible(o) || !useIntranet.getState().offersOn) return
@@ -88,15 +87,11 @@ function tick() {
     if (!place || !atPlace(me.pos, place)) continue
     const dwell = st.addDwell(o.id, o.speed || 1)
     if (dwell < o.minutes * 60) continue
-    st.addVisit({ offerId: o.id, brand: o.brand, title: o.title, place: o.place, zone: o.zone, at: Date.now(), minutes: o.minutes, stars: o.stars, pending: !isOnline(meshLinkCount()) })
-    useStore.getState().showToast(`+${o.stars} ${useLangWord()} · ${o.brand}`)
+    st.addVisit({ offerId: o.id, brand: o.brand, title: o.title, place: o.place, zone: o.zone, at: Date.now(), minutes: o.minutes, prize: o.prize, pending: !isOnline(meshLinkCount()) })
+    useStore.getState().showToast(tNow(`Ai fost la ${o.brand}. Premiile le primești la stand.`, `You made it to ${o.brand}. Get your prize at the booth.`))
     haptic('success')
     void evt({ t: 'visit', offer: o.id, min: o.minutes, sid: SID }, `${o.id}:visit`)
   }
-}
-
-function useLangWord() {
-  return localStorage.getItem('nibiru-live:lang')?.includes('"en"') ? 'points' : 'puncte'
 }
 
 export function onReturn() {
@@ -111,9 +106,9 @@ function nativeOffers() {
   if (st.consent !== 'yes' || !st.offersOn || !st.bgZones) return [] as { id: string; zone: string; until: number; title: string; body: string }[]
   const now = Date.now()
   return Object.values(st.offers)
-    .filter(o => !isGeneric(o) && o.status === 'active' && !offerExpired(o, now) && !st.visits.some(v => v.offerId === o.id))
+    .filter(o => !isGeneric() && o.status === 'active' && !offerExpired(o, now) && !st.visits.some(v => v.offerId === o.id))
     .filter(o => matchesTarget({ ...myProfile(now), zone: o.zone, db: 0 }, o))
-    .map(o => ({ id: o.id, zone: o.zone, until: o.until, title: `${o.brand}: ${o.title}`, body: tNow(`Ești lângă ${o.place.ro}. Primești ${ro(o.stars, 'punct', 'puncte')} dacă stai ${ro(o.minutes, 'minut', 'minute')}.`, `You’re near ${o.place.en}. Stay ${o.minutes} minutes and get ${o.stars} points.`) }))
+    .map(o => ({ id: o.id, zone: o.zone, until: o.until, title: `${o.brand}: ${o.title}`, body: o.prize ? tNow(`Ești lângă ${o.place.ro}. Premii: ${o.prize}`, `You’re near the ${o.place.en}. Prizes: ${o.prize}`).slice(0, 160) : tNow(`Ești lângă ${o.place.ro}. Treci pe la stand.`, `You’re near the ${o.place.en}. Drop by the booth.`) }))
 }
 
 let lastSync = ''

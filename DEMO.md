@@ -130,7 +130,7 @@ Rândul de sus din Gașca arată calea: „2 telefoane conectate prin WiFi”, �
 
 **Ce spunem cinstit, dacă întreabă juriul:** merge cât aplicația e deschisă (iOS o oprește în buzunar); prin WiFi merge oriunde ajunge rețeaua festivalului, fără internet; fără WiFi, legătura directă are zeci de metri și mesajele sar din telefon în telefon.
 
-## Intranetul festivalului (activări, puncte, gașca pe zone)
+## Intranetul festivalului (activări, premii, gașca pe zone)
 
 Aplicația pornește acum pe noul aspect: patru file jos (Acasă, Gașcă, Hartă, Profil). Vechiul aspect rămâne la `?clasic`. Adminul brandului e la `/?admin`, pe laptop.
 
@@ -141,12 +141,12 @@ Aplicația pornește acum pe noul aspect: patru file jos (Acasă, Gașcă, Hart�
 - Vârsta din profilul demo e aleasă la întâmplare între 18 și 31 de ani. Cu `?varsta=16` telefonul intră în grupa 14–17.
 
 **Pe scenă:**
-1. Adminul, „Activare”, „Creează activare nouă”: „Meci de padel cu BT”, 50 de puncte, 20 de minute minime, zona mea, „Lansează activarea”, apoi „Lansează acum”. Pagina devine dashboard-ul live: câți sunt la 20 m de stand, câți au primit notificarea, câți au venit. Live Dashboard arată radarul din jurul standului.
+1. Adminul, „Activare”, „Creează activare nouă”: „Meci de padel cu BT”, premiile („Tricou BT și o cafea…”), zona mea, „Lansează activarea”, apoi „Lansează acum”. Pagina devine dashboard-ul live: câți sunt la 20 m de stand, câți au primit notificarea, câți au venit. Live Dashboard arată radarul din jurul standului.
    > „Brandul vede doar zone și totaluri. Sub 5 oameni nu primește nicio cifră.”
-2. Pe telefon apare oferta în Acasă. „Vezi oferta”, „Merg acolo”: harta arată terenul de padel BT.
-3. Telefonul stă la teren. La demo timpul merge de 60 de ori mai repede: 20 de minute trec în 20 de secunde. Pe ecranul ofertei se vede cât ai stat.
-4. Vizita e verificată: „+50 puncte” apare singur, în Profil soldul crește, iar în admin „Au venit” crește cu unu. „Închei acum” mută activarea în „Rezultate”, cu demografia celor care au fost în zonă.
-   > „Nu scanezi nimic. Punctele vin pe brățară, iar brandul vede doar totalul.”
+2. Pe telefon apare activarea în Acasă, cu premiile pe card (cel mult două rânduri). „Vezi activarea” arată textul întreg, iar „Arată-mi drumul” desenează traseul până la terenul de padel BT.
+3. Telefonul stă la teren. Vizita contează după 3 minute la cel mult 20 m; la demo timpul merge de 60 de ori mai repede, deci trec în 3 secunde.
+4. Vizita e verificată: apare „Ai fost la BT. Premiile le primești la stand.”, cardul trece pe „Ai fost”, vizita intră în Profil, iar în admin „Au venit” crește cu unu. „Închei acum” mută activarea în „Rezultate”, cu demografia celor care au fost în zonă.
+   > „Nu scanezi nimic. Telefonul confirmă vizita, iar brandul vede doar totalul.”
 
 **Ce e real:** toate cifrele din admin vin de la telefoane: câți sunt în zonă, sex și vârstă, cine a primit oferta, cine a venit. Nu mai e nimic simulat. Sub 5 oameni adminul arată „—”; pentru demo-ul cu 3 telefoane deschideți adminul cu `?prag=1` (de exemplu `https://nibiru-admin.ybctech.ro/?prag=1`). Conversiile (plata cu brățara) nu există încă, așa că adminul nu le mai arată.
 

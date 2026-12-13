@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { ArrowRight, ChevronRight, Pencil, Plus, Settings } from 'lucide-react'
-import { useStore } from '../state/store'
+import { ChevronRight, Pencil, Plus, Settings } from 'lucide-react'
 import { useSquad } from '../state/squad'
 import { renameMe } from '../state/mesh'
-import { num, ro, useLang, useT } from './i18n'
-import { Avatar, Banner, CardButton, cx, FOCUS, Gap, IconBtn, INPUT, NetAlert, Phone, SettingRow, StatusBadge, Switch, initials } from './kit'
+import { useLang, useT } from './i18n'
+import { Avatar, Banner, cx, FOCUS, Gap, IconBtn, INPUT, NetAlert, Phone, SettingRow, StatusBadge, Switch, initials } from './kit'
 import { useIntranet, type Visit } from './state'
 import { setBgZones, setIncognito, setOffersOn, useOnline } from './engine'
 import { HAS_NATIVE } from '../native'
@@ -22,9 +21,8 @@ function VisitRow({ v }: { v: Visit }) {
   const lang = useLang(s => s.lang)
   return (
     <li className="flex items-center gap-3 border-t border-border py-3 first:border-t-0">
-      <div className="min-w-0 flex-1"><p className="user-btn truncate">{v.title} · {v.brand}</p><p className="user-meta text-muted-foreground">{zoneName(v.zone, lang)} · {when(v.at, t)} · {v.minutes} min</p></div>
+      <div className="min-w-0 flex-1"><p className="user-btn truncate">{v.title} · {v.brand}</p><p className="user-meta text-muted-foreground">{zoneName(v.zone, lang)} · {when(v.at, t)}</p>{v.prize && <p className="user-meta mt-[2px] line-clamp-1 text-subtle-foreground">{t('Premii', 'Prizes')}: {v.prize}</p>}</div>
       {v.pending && <StatusBadge dot="bg-warning">{t('În așteptare', 'Pending')}</StatusBadge>}
-      <p className={cx('user-card-title tabular-nums', v.pending && 'text-muted-foreground')}>+{v.stars}</p>
     </li>
   )
 }
@@ -36,7 +34,6 @@ export function ProfileScreen() {
   const squad = useSquad(s => s.squad)
   const members = useSquad(s => Object.keys(s.friends).length) + 1
   const online = useOnline()
-  const stars = useIntranet(s => s.stars)
   const visits = useIntranet(s => s.visits)
   const offersOn = useIntranet(s => s.offersOn)
   const incognito = useIntranet(s => s.incognito)
@@ -72,16 +69,9 @@ export function ProfileScreen() {
         </div>
       </div>
       <Gap h={22} />
-      {!online && !pending.length && <><NetAlert kind="offline" text={t('Soldul e cel salvat pe telefon.', 'This is the balance saved on your phone.')} /><Gap h={16} /></>}
-      {pending.length > 0 && <><NetAlert kind="queued" text={t(`+${ro(pending.reduce((a, v) => a + v.stars, 0), 'punct', 'puncte')} de la ${pending[0].brand} ajung pe brățară când revii în rețea.`, `+${pending.reduce((a, v) => a + v.stars, 0)} points from ${pending[0].brand} reach your wristband once you’re back online.`)} /><Gap h={16} /></>}
-      {showBanner && <><Banner text={visits.length === 1 ? t(`Prima ta recompensă: +${ro(latest.stars, 'punct', 'puncte')} de la ${latest.brand}, pentru „${latest.title}”.`, `Your first reward: +${latest.stars} points from ${latest.brand}, for “${latest.title}”.`) : t(`+${ro(latest.stars, 'punct', 'puncte')} de la ${latest.brand}, pentru „${latest.title}”.`, `+${latest.stars} points from ${latest.brand}, for “${latest.title}”.`)} action={t('Vezi', 'See')} onAction={() => document.getElementById('vizite')?.scrollIntoView({ behavior: 'smooth' })} onClose={() => useIntranet.getState().closeBanner(bannerKey)} /><Gap h={16} /></>}
-      <div className="px-(--space-gutter-feed)"><div className="rounded-xl border border-border bg-card p-[14px]">
-        <p className="user-label uppercase text-muted-foreground">{t('Punctele tale', 'Your points')}</p>
-        <p className="user-page-title mt-1 tabular-nums"><span className="text-primary">{num(stars, lang)}</span></p>
-        <p className="user-body-sm mt-[3px] text-muted-foreground">{stars === 0 ? t('Mergi la o activare și punctele vin singure pe brățară.', 'Go to an activation and the points reach your wristband on their own.') : t('Sunt pe brățară.', 'They’re on your wristband.')}</p>
-        <CardButton onClick={() => useStore.getState().setTab('map')}>{t('Unde le cheltui', 'Where to spend them')} <ArrowRight className="size-5" /></CardButton>
-      </div></div>
-      <Gap h={24} />
+      {!online && !pending.length && <><NetAlert kind="offline" text={t('Vizitele sunt cele salvate pe telefon.', 'These are the visits saved on your phone.')} /><Gap h={16} /></>}
+      {pending.length > 0 && <><NetAlert kind="queued" text={t(`Vizita la ${pending[0].brand} se confirmă când revii în rețea.`, `Your visit to ${pending[0].brand} is confirmed once you’re back online.`)} /><Gap h={16} /></>}
+      {showBanner && <><Banner text={visits.length === 1 ? t(`Prima ta vizită: ${latest.brand}, „${latest.title}”. Premiile le primești la stand.`, `Your first visit: ${latest.brand}, “${latest.title}”. Get your prize at the booth.`) : t(`Ai fost la ${latest.brand}, „${latest.title}”. Premiile le primești la stand.`, `You visited ${latest.brand}, “${latest.title}”. Get your prize at the booth.`)} action={t('Vezi', 'See')} onAction={() => document.getElementById('vizite')?.scrollIntoView({ behavior: 'smooth' })} onClose={() => useIntranet.getState().closeBanner(bannerKey)} /><Gap h={16} /></>}
       <div id="vizite" className="px-(--space-gutter-feed)">
         <h2 className="user-section-sm">{lang === 'ro' ? <><span className="text-primary">Vizite</span> verificate</> : <>Verified <span className="text-primary">visits</span></>}</h2>
         {visits.length === 0 ? <p className="user-body-sm mt-[7px] text-muted-foreground">{t('Încă nu ai nicio vizită verificată.', 'No verified visits yet.')}</p> : <ul className="mt-2 rounded-xl border border-border bg-card px-[14px]">{visits.map(v => <VisitRow key={v.offerId} v={v} />)}</ul>}

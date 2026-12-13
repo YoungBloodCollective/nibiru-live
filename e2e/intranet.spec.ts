@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test.use({ geolocation: { latitude: 43.96532157590013, longitude: 28.6434502336859, accuracy: 5 }, permissions: ['geolocation'] })
 
-test('telefon la teren: oferta de la admin, vizita verificată, punctele în profil și vizita în Rezultate', async ({ context }, info) => {
+test('telefon la teren: oferta de la admin, premiile pe card, vizita verificată în profil și în Rezultate', async ({ context }, info) => {
   test.skip(info.project.name !== 'mobil', 'telefonul e pe mobil')
   const errors: string[] = []
   const phone = await context.newPage()
@@ -22,7 +22,7 @@ test('telefon la teren: oferta de la admin, vizita verificată, punctele în pro
   await admin.getByRole('button', { name: 'Creează activare nouă' }).click()
   await expect(admin.getByTestId('reach')).toHaveText('1', { timeout: 30_000 })
   await admin.getByLabel('Numele activării').fill('Meci de padel')
-  await admin.getByLabel('Timp minim la stand').fill('1')
+  await admin.getByLabel('Premii', { exact: true }).fill('Tricou BT și o cafea')
   await admin.getByRole('button', { name: 'Lansează activarea' }).click()
   await admin.getByRole('button', { name: 'Lansează acum' }).click()
   await expect(admin.getByRole('heading', { name: 'Activare live' })).toBeVisible()
@@ -30,14 +30,13 @@ test('telefon la teren: oferta de la admin, vizita verificată, punctele în pro
   await phone.bringToFront()
   await phone.getByRole('button', { name: 'Acasă' }).click()
   const card = phone.locator('article').filter({ hasText: 'Meci de padel' })
-  await expect(card.getByText('+50 puncte')).toBeVisible()
+  await expect(card.getByText('Tricou BT și o cafea')).toBeVisible()
   await card.getByRole('button', { name: /Vezi activarea/ }).click()
-  await expect(phone.getByText('Stai cel puțin 1 minut.')).toBeVisible()
+  await expect(phone.getByText('Premiile le primești de la echipa BT, la stand.')).toBeVisible()
   await phone.getByRole('button', { name: 'Înapoi' }).click()
-  await expect(card.getByText('Folosită')).toBeVisible({ timeout: 20_000 })
+  await expect(card.getByText('Ai fost')).toBeVisible({ timeout: 20_000 })
 
   await phone.getByRole('button', { name: 'Profil' }).last().click()
-  await expect(phone.getByText('Punctele tale').locator('..').getByText('50', { exact: true })).toBeVisible()
   await expect(phone.locator('#vizite').getByText('Meci de padel · BT')).toBeVisible()
   await admin.bringToFront()
   const came = admin.locator('[data-slot=card]', { has: admin.getByText('Au venit', { exact: true }) }).locator('.admin-kpi')
@@ -51,6 +50,6 @@ test('telefon la teren: oferta de la admin, vizita verificată, punctele în pro
   const row = admin.getByRole('row', { name: /Meci de padel/ })
   await expect(row.getByRole('cell').nth(3)).toHaveText('1')
   await expect(admin.getByText('Coadă mare la teren')).toBeVisible()
-  await expect(admin.locator('[data-slot=card]', { has: admin.getByText('Puncte acordate', { exact: true }) }).locator('.admin-kpi')).toHaveText('50')
+  await expect(admin.getByText('Tricou BT și o cafea')).toBeVisible()
   expect(errors).toEqual([])
 })

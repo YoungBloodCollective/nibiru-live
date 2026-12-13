@@ -1,6 +1,6 @@
 import { haptic } from '../native'
 import type { ReactNode } from 'react'
-import { ArrowRight, ChevronLeft, Clock, House, MapPin, User, Users, WifiOff, X } from 'lucide-react'
+import { ArrowRight, ChevronLeft, Clock, Gift, House, MapPin, User, Users, WifiOff, X } from 'lucide-react'
 import { useT } from './i18n'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
@@ -147,7 +147,7 @@ export function Segmented({ label, options, chosen, onChoose }: { label: string;
   )
 }
 
-export interface OfferCardProps { thumb: string; tone?: string; title: string; sub: string; badge?: ReactNode; leftFig?: string; leftLabel?: string; rightTop?: string; rightFig?: string; rightNote?: string; rightMuted?: boolean; body?: string; desc?: string; button?: ReactNode }
+export interface OfferCardProps { thumb: string; tone?: string; title: string; sub: string; badge?: ReactNode; prize?: string; prizeLabel?: string; muted?: boolean; body?: string; desc?: string; button?: ReactNode }
 export function OfferCard(o: OfferCardProps) {
   return (
     <article className="rounded-xl border border-border bg-card p-[14px]">
@@ -159,11 +159,11 @@ export function OfferCard(o: OfferCardProps) {
           <p className="user-body-sm mt-[7px] text-muted-foreground">{o.sub}</p>
         </div>
       </div>
-      {o.desc && <p className="user-body-card mt-[12px] line-clamp-3 text-subtle-foreground">{o.desc}</p>}
-      {o.rightFig ? (
-        <div className="mt-[15px] grid grid-cols-[1fr_1fr] border-t border-border pt-[8px]">
-          <div className="pt-[19.5px]"><p className="user-figure">{o.leftFig}</p><p className="user-label-sm mt-[4px] uppercase text-muted-foreground">{o.leftLabel}</p></div>
-          <div><p className="user-body-sm leading-[19.5px]! text-muted-foreground">{o.rightTop}</p><p className={cx('user-figure', o.rightMuted ? 'text-muted-foreground' : 'text-primary')}>{o.rightFig}</p><p className="user-meta mt-[4.5px] text-muted-foreground">{o.rightNote}</p></div>
+      {o.desc && <p className={cx('user-body-card mt-[12px] text-subtle-foreground', o.prize ? 'line-clamp-2' : 'line-clamp-3')}>{o.desc}</p>}
+      {o.prize ? (
+        <div className="mt-[15px] flex gap-3 border-t border-border pt-[12px]">
+          <Gift className={cx('mt-[2px] size-5 shrink-0', o.muted ? 'text-muted-foreground' : 'text-primary')} aria-hidden />
+          <div className="min-w-0"><p className="user-label-sm uppercase text-muted-foreground">{o.prizeLabel}</p><p className={cx('user-body-card mt-[4px] line-clamp-2', o.muted ? 'text-muted-foreground' : 'text-foreground')}>{o.prize}</p></div>
         </div>
       ) : o.body ? <p className="user-body-card mt-[15px] border-t border-border pt-[12px] text-subtle-foreground">{o.body}</p> : null}
       {o.button}

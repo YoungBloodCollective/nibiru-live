@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import { BellOff, Plus, Rocket, Sparkles, Square, Trash2 } from 'lucide-react'
 import { AlertBox, Btn, BrandBadge, cx, INPUT } from '../intranet/kit'
 import { tNow } from '../intranet/i18n'
-import { AGE_BANDS, AROUND_M, PRIVACY_MIN, RADII, SPEND_BANDS, TIME_BANDS, type Audience, type Other, type Sex } from '../intranet/protocol'
+import { AGE_BANDS, AROUND_M, PRIVACY_MIN, PRIZE_MAX, RADII, VISIT_MIN, SPEND_BANDS, TIME_BANDS, type Audience, type Other, type Sex } from '../intranet/protocol'
 import { NOTIF_LIMIT, useAdmin, useLive, type AdminOffer } from './store'
 import { aroundStand, deleteActivation, endActivation, funnel, gate, liveActivation, reachOf, sendActivation, targetOf, untilOf, type Duration } from './engine'
 import { Breakdown, whoText } from './audience'
@@ -18,8 +18,8 @@ const STEP5 = 5 * MIN
 const DASH = '—'
 const ALL = (n: number) => Array.from({ length: n }, (_, i) => i)
 
-interface Form { creating: boolean; confirm: boolean; title: string; desc: string; points: string; minutes: string; dur: number; durMin: string; durAt: string; aud: number; radius: number; sex: number; ages: number[]; spend: number[]; time: number[]; other: number }
-const fresh = (): Form => ({ creating: false, confirm: false, title: tNow('Meci de padel cu BT', 'Padel match with BT'), desc: tNow('Joci un meci la terenul BT și primești puncte pe brățară.', 'Play a match at the BT court and get points on your wristband.'), points: '50', minutes: '20', dur: 0, durMin: '60', durAt: '22:00', aud: 0, radius: 200, sex: 0, ages: ALL(AGE_BANDS.length), spend: ALL(SPEND_BANDS.length), time: ALL(TIME_BANDS.length), other: 0 })
+interface Form { creating: boolean; confirm: boolean; title: string; desc: string; prize: string; dur: number; durMin: string; durAt: string; aud: number; radius: number; sex: number; ages: number[]; spend: number[]; time: number[]; other: number }
+const fresh = (): Form => ({ creating: false, confirm: false, title: tNow('Meci de padel cu BT', 'Padel match with BT'), desc: tNow('Joci un meci la terenul BT, cu rachete de la noi.', 'Play a match at the BT court, rackets on us.'), prize: tNow('Tricou BT și o cafea la stand pentru cine termină meciul.', 'A BT T-shirt and a coffee at the booth for everyone who finishes the match.'), dur: 0, durMin: '60', durAt: '22:00', aud: 0, radius: 200, sex: 0, ages: ALL(AGE_BANDS.length), spend: ALL(SPEND_BANDS.length), time: ALL(TIME_BANDS.length), other: 0 })
 export const useForm = create<Form & { set(p: Partial<Form>): void; reset(): void }>()(set => ({ ...fresh(), set: p => set(p), reset: () => set(fresh()) }))
 
 function todayAt(hm: string, now: number) {
@@ -68,23 +68,18 @@ function CreateForm({ now, onNav }: { now: number; onNav(v: View): void }) {
   const reach = r.total
   const who = whoText(w, lang)
 
-  const pointsN = Number(d.points)
-  const minN = Number(d.minutes)
-  const durMinN = Number(d.durMin)
+    const durMinN = Number(d.durMin)
   const atTs = todayAt(d.durAt, now)
   const duration: Duration = d.dur === 0 ? { kind: 'min', min: durMinN } : d.dur === 1 ? { kind: 'until', at: atTs } : { kind: 'day' }
-  const pointsOk = /^\d+$/.test(d.points) && pointsN >= 10 && pointsN <= 200
-  const minOk = /^\d+$/.test(d.minutes) && minN >= 1 && minN <= 60
   const durOk = d.dur === 0 ? /^\d+$/.test(d.durMin) && durMinN >= 5 && durMinN <= 720 : d.dur === 1 ? Number.isFinite(atTs) && atTs > now + 5 * MIN : true
-  const cost = pointsOk ? reach * pointsN : 0
   const left = Math.max(0, NOTIF_LIMIT - notifUsed)
-  const blocked = r.below || left === 0 || !pointsOk || !minOk || !durOk || !d.title.trim()
+  const blocked = r.below || left === 0 || !durOk || !d.title.trim() || !d.prize.trim()
 
   const send = async () => {
     if (busy) return
     setBusy(true)
     try {
-      const o = await sendActivation({ title: d.title, desc: d.desc, points: pointsN, minutes: minN, duration, ...w })
+      const o = await sendActivation({ title: d.title, desc: d.desc, prize: d.prize, duration, ...w })
       if (o) d.reset()
     } finally { setBusy(false) }
   }
@@ -98,11 +93,8 @@ function CreateForm({ now, onNav }: { now: number; onNav(v: View): void }) {
   )
 
   const reward = (
-    <Section n={2} title={t('Recompensă și durată', 'Reward and duration')} desc={t('Cât primește omul și cât stă activarea pe telefoane.', 'What people get and how long the activation stays on phones.')}>
-      <div className="grid grid-cols-2 gap-4">
-        <Field id="ac-puncte" label={t('Puncte', 'Points')} value={d.points} inputMode="numeric" suffix={t('puncte', 'points')} onChange={v => d.set({ points: v.replace(/\D/g, '').slice(0, 3), confirm: false })} error={!pointsOk ? t('Între 10 și 200.', 'Between 10 and 200.') : undefined} help={t('Între 10 și 200.', 'Between 10 and 200.')} />
-        <Field id="ac-min" label={t('Timp minim la stand', 'Minimum time at the booth')} value={d.minutes} inputMode="numeric" suffix="min" onChange={v => d.set({ minutes: v.replace(/\D/g, '').slice(0, 2), confirm: false })} error={!minOk ? t('Între 1 și 60.', 'Between 1 and 60.') : undefined} help={t(`La cel mult ${AROUND_M} m de stand.`, `Within ${AROUND_M} m of the booth.`)} />
-      </div>
+    <Section n={2} title={t('Premii și durată', 'Prizes and duration')} desc={t(`Ce primește omul la stand și cât stă activarea pe telefoane. Vizita contează după ${VISIT_MIN} minute la cel mult ${AROUND_M} m.`, `What people get at the booth and how long the activation stays on phones. A visit counts after ${VISIT_MIN} minutes within ${AROUND_M} m.`)}>
+      <TextArea id="ac-premii" label={t('Premii', 'Prizes')} value={d.prize} maxLength={PRIZE_MAX} rows={3} aside={`${d.prize.length}/${PRIZE_MAX}`} onChange={v => d.set({ prize: v, confirm: false })} help={!d.prize.trim() ? undefined : t('Pe cardul din Acasă apar primele două rânduri; textul întreg, în ecranul activării.', 'The Home card shows the first two lines; the full text is on the activation screen.')} error={!d.prize.trim() ? t('Scrie ce primesc oamenii.', 'Write what people get.') : undefined} />
       <FieldShell label={t('Cât ține activarea', 'How long it runs')} error={!durOk ? (d.dur === 0 ? t('Între 5 și 720 de minute.', 'Between 5 and 720 minutes.') : t('Alege o oră care n-a trecut încă.', 'Pick a time that hasn’t passed yet.')) : undefined} help={d.dur === 2 ? t('Până la închiderea festivalului.', 'Until the festival closes.') : t(`Se încheie la ${hhmm(untilOf(duration, now))}.`, `Ends at ${hhmm(untilOf(duration, now))}.`)}>
         <div className={cx('grid gap-4', d.dur === 2 ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_140px]')}>
           <ToggleGroup full label={t('Cât ține activarea', 'How long it runs')} options={[t('Minute', 'Minutes'), t('Până la ora', 'Until'), t('Toată ziua', 'All day')]} chosen={d.dur} onChoose={i => d.set({ dur: i, confirm: false })} />
@@ -136,7 +128,7 @@ function CreateForm({ now, onNav }: { now: number; onNav(v: View): void }) {
   const footer = d.confirm ? (
     <div role="group" aria-label={t('Confirmare', 'Confirmation')} className="grid gap-3 rounded-lg border bg-sunken p-3">
       <p className="admin-label">{t(`Trimiți activarea la ${n(reach)}${de(reach)} oameni?`, `Send the activation to ${n(reach)} people?`)}</p>
-      <p className={HELP}>{t(`Costă cel mult ${n(cost)}${de(cost)} puncte și folosește o notificare din cele ${left} rămase azi.`, `It costs at most ${n(cost)} points and uses one of your ${left} remaining notifications today.`)}</p>
+      <p className={HELP}>{t(`Folosește o notificare din cele ${left} rămase azi.`, `It uses one of your ${left} remaining notifications today.`)}</p>
       <div className="grid grid-cols-2 gap-2"><Btn v="outline" onClick={() => d.set({ confirm: false })} disabled={busy}>{t('Înapoi', 'Back')}</Btn><Btn onClick={send} disabled={busy}>{t('Lansează acum', 'Launch now')} <Rocket /></Btn></div>
     </div>
   ) : (
@@ -152,8 +144,7 @@ function CreateForm({ now, onNav }: { now: number; onNav(v: View): void }) {
           {r.below ? <p className="admin-label text-destructive">{t('Prea puțini oameni', 'Too few people')}</p> : <p className="flex items-baseline gap-2"><span className="admin-kpi tabular-nums" data-testid="reach">{n(reach)}</span><span className={HELP}>{t(`din ${n(r.pool)} în zonă`, `of ${n(r.pool)} in the area`)}</span></p>}
         </div>
         {r.below ? <p className={ERR}>{t('Publicul e sub pragul minim. Lărgește zona sau filtrele.', 'This audience is below the minimum. Widen the area or the filters.')}</p> : <Breakdown people={r.people} show={['sex', 'age', 'spend']} />}
-        <dl className="grid grid-cols-2 gap-4 border-t pt-4">
-          <div className="grid gap-1"><dt className={HELP}>{t('Cost maxim', 'Maximum cost')}</dt><dd className="admin-heading tabular-nums">{r.below || !pointsOk ? DASH : t(`${n(cost)} puncte`, `${n(cost)} points`)}</dd></div>
+        <dl className="grid gap-4 border-t pt-4">
           <div className="grid gap-1"><dt className={HELP}>{t('Notificări rămase azi', 'Notifications left today')}</dt><dd className="admin-heading tabular-nums">{left} {t(`din ${NOTIF_LIMIT}`, `of ${NOTIF_LIMIT}`)}</dd></div>
         </dl>
         {left === 0 && <AlertBox icon={<BellOff />} destructive title={t('Limită de notificări atinsă', 'Notification limit reached')} text={t('Poți trimite din nou mâine.', 'You can send again tomorrow.')} />}
@@ -225,13 +216,12 @@ function LiveActivation({ a, now, onNav }: { a: AdminOffer; now: number; onNav(v
     <div className="flex gap-2"><Btn s="sm" v="outline" onClick={() => setAsk('end')}><Square /> {t('Închei acum', 'End now')}</Btn><Btn s="sm" v="outline" onClick={() => setAsk('delete')} className="text-destructive"><Trash2 /> {t('Șterge activarea', 'Delete activation')}</Btn></div>
   )
 
-  const reward = t(`${o.stars}${de(o.stars)} puncte pentru ${o.minutes}${de(o.minutes)} minute la cel mult ${AROUND_M} m`, `${o.stars} points for ${o.minutes} minutes within ${AROUND_M} m`)
   const summary = (
     <div data-slot="card" className={cx(CARD, 'gap-3 py-5')}>
       <CardHeader title={o.title} desc={o.desc} action={<BrandBadge>Live</BrandBadge>} />
       <div data-slot="card-content" className="grid gap-1 px-6">
         <p className="admin-caption text-muted-foreground">{t('Public', 'Audience')}: <span className="text-foreground">{whoText(o, lang)}</span></p>
-        <p className="admin-caption text-muted-foreground">{t('Recompensă', 'Reward')}: <span className="text-foreground">{reward}</span></p>
+        <p className="admin-caption text-muted-foreground">{t('Premii', 'Prizes')}: <span className="text-foreground">{o.prize || DASH}</span></p>
         <p className="admin-caption text-muted-foreground">{t('Durată', 'Duration')}: <span className="text-foreground">{t(`pornită la ${hhmm(o.sentAt)}`, `started at ${hhmm(o.sentAt)}`)}{left == null ? t(', toată ziua', ', all day') : t(`, se încheie la ${hhmm(o.until)} (mai ține ${left} min)`, `, ends at ${hhmm(o.until)} (${left} min left)`)}</span></p>
       </div>
     </div>
@@ -241,8 +231,8 @@ function LiveActivation({ a, now, onNav }: { a: AdminOffer; now: number; onNav(v
     <div className="grid grid-cols-4 gap-(--space-admin-gap)">
       <StatCard name={t(`În jurul activării (${AROUND_M} m)`, `Around the activation (${AROUND_M} m)`)} value={near && near < PRIVACY_MIN ? DASH : n(near)} foot={t('acum, după GPS', 'now, from GPS')} />
       <StatCard name={t('Au primit notificarea', 'Got the notification')} value={val(f.received)} foot={t(`${n(a.reach)} în public la lansare`, `${n(a.reach)} in the audience at launch`)} />
-      <StatCard name={t('Au venit', 'Came')} value={val(f.came)} foot={t(`au stat ${o.minutes}${de(o.minutes)} minute la stand`, `stayed ${o.minutes} minutes at the booth`)} />
-      <StatCard name={t('Puncte acordate', 'Points given')} value={gate(f.came) == null ? DASH : n(f.spent)} foot={t(`${o.stars}${de(o.stars)} puncte de vizită`, `${o.stars} points per visit`)} />
+      <StatCard name={t('Au venit', 'Came')} value={val(f.came)} foot={t(`au stat cel puțin ${o.minutes}${de(o.minutes)} minute la stand`, `stayed at least ${o.minutes} minutes at the booth`)} />
+      <StatCard name={t('Rata de venire', 'Show-up rate')} value={gate(f.came) == null || !f.received ? DASH : `${Math.round((f.came / f.received) * 100)}%`} foot={t('din cei care au primit notificarea', 'of those who got the notification')} />
     </div>
   )
 

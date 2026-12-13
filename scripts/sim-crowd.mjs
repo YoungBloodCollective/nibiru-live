@@ -102,12 +102,12 @@ function onOffer(o) {
     const others = pr.ov.some(b => b !== o.brand)
     return (o.sex === 'all' || o.sex === p.sx) && fits(p, o.ages, p.ab, 5) && fits(p, o.spend, pr.sb, 4) && fits(p, o.time, pr.tb, 4) && (!o.other || o.other === 'any' || (o.other === 'yes' ? others : !others))
   })
-  const lure = Math.min(1.7, Math.max(0.6, 0.55 + o.stars / 90))
+  const lure = Math.min(1.7, Math.max(0.6, 0.9 + (o.prize ? o.prize.length : 0) / 200))
   const speed = o.speed || 60
   let coming = 0
   for (const p of who) {
     setTimeout(() => send({ t: 'received', offer: o.id }), rnd(800, 20_000))
-    if (o.stars <= 0 || p.busy) continue
+    if (p.busy) continue
     const k = (COME[o.audience] ?? 0) * lure * (p.ab === 1 ? 1.15 : p.ab === 4 ? 0.7 : 1) * (p.zone === o.zone ? 1 : 0.7)
     if (Math.random() > k) continue
     coming++

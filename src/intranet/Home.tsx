@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, MapPin, Search, Star, User, Users } from 'lucide-react'
+import { ArrowRight, MapPin, Search, User, Users } from 'lucide-react'
 import { useStore } from '../state/store'
 import { startTracking } from '../state/location'
 import { useExplore } from '../ui/Explore'
@@ -36,8 +36,7 @@ export function OfferBadge({ st }: { st: OfferState }) {
   const t = useT()
   if (st === 'generic') return <SecondaryBadge>{t('Activare generică', 'Generic activation')}</SecondaryBadge>
   if (st === 'expired') return <StatusBadge dot="bg-muted-foreground">{t('Expirată', 'Expired')}</StatusBadge>
-  if (st === 'budget') return <StatusBadge dot="bg-warning">{t('Puncte terminate', 'Out of points')}</StatusBadge>
-  if (st === 'used') return <StatusBadge dot="bg-success">{t('Folosită', 'Used')}</StatusBadge>
+  if (st === 'used') return <StatusBadge dot="bg-success">{t('Ai fost', 'Visited')}</StatusBadge>
   return <StatusBadge dot="bg-success">{t('Activă', 'Active')}</StatusBadge>
 }
 
@@ -47,7 +46,6 @@ function HomeOffer({ o }: { o: Offer }) {
   const st = offerState(o)
   const left = minutesLeft(o)
   const leftText = st === 'expired' ? t('s-a încheiat', 'ended') : left === null ? t('până la închidere', 'until closing') : t(`mai ține ${left} min`, `${left} min left`)
-  const generic = st === 'generic'
   return (
     <OfferCard
       thumb={o.brand}
@@ -55,14 +53,10 @@ function HomeOffer({ o }: { o: Offer }) {
       badge={<OfferBadge st={st} />}
       sub={`${o.brand} · ${zoneName(o.zone, lang)} · ${leftText}`}
       desc={o.desc}
-      {...(generic ? { body: t(`${o.brand} te așteaptă la ${o.place.ro}. Treci când vrei.`, `${o.brand} is waiting for you at the ${o.place.en}. Drop by anytime.`) } : {
-        leftFig: `${o.minutes} min`,
-        leftLabel: t('Cât stai', 'Time to stay'),
-        rightTop: st === 'used' ? t('Ai primit', 'You got') : t('Primești', 'You get'),
-        rightFig: t(`+${o.stars} puncte`, `+${o.stars} points`),
-        rightNote: t('pe brățară, după vizită', 'on your wristband, after the visit'),
-        rightMuted: st === 'expired' || st === 'budget',
-      })}
+      prize={o.prize || undefined}
+      prizeLabel={t('Premii', 'Prizes')}
+      muted={st === 'expired'}
+      body={!o.prize ? t(`${o.brand} te așteaptă la ${o.place.ro}. Treci când vrei.`, `${o.brand} is waiting for you at the ${o.place.en}. Drop by anytime.`) : undefined}
       button={<CardButton onClick={() => useIntranet.getState().openOffer(o.id)}>{t('Vezi activarea', 'See the activation')} <ArrowRight className="size-5" /></CardButton>}
     />
   )
@@ -111,14 +105,14 @@ export function HomeScreen() {
       <Gap h={30} />
       <div className="px-(--space-gutter-feed)">
         <h2 className="user-section-lg"><span className="text-primary">{t('Activări', 'Activations')}</span> {t('pentru tine', 'for you')}</h2>
-        <p className="user-body-sm mt-[5.5px] text-muted-foreground">{!offersOn ? t('Activările sunt oprite. Nu mai primești notificări de la branduri. Gașca și chatul rămân.', 'Activations are off. You no longer get notifications from brands. Your crew and chat stay.') : t('Vin de la brandurile din festival. Punctele ajung pe brățară.', 'From the brands at the festival. Points go on your wristband.')}</p>
+        <p className="user-body-sm mt-[5.5px] text-muted-foreground">{!offersOn ? t('Activările sunt oprite. Nu mai primești notificări de la branduri. Gașca și chatul rămân.', 'Activations are off. You no longer get notifications from brands. Your crew and chat stay.') : t('Vin de la brandurile din festival. Treci pe la stand și primești premiile.', 'From the brands at the festival. Drop by the booth and get the prizes.')}</p>
       </div>
       <Gap h={12} />
       {!offersOn ? (
         <div className="px-(--space-gutter)"><Gap h={8} /><PageButton arrow={false} onClick={() => void setOffersOn(true)}>{t('Pornește activările', 'Turn on activations')}</PageButton></div>
       ) : consent !== 'yes' ? (
         <div className="px-(--space-gutter-feed)"><div className="rounded-xl border border-dashed border-border-strong/60 px-[14px] py-[18px]">
-          <p className="user-body-sm">{t('Pornește locația ca să primești activări de la standurile din jur. Punctele vin doar când telefonul confirmă că ai stat la stand.', 'Turn on location to get activations from the booths around you. Points only come when your phone confirms you stayed at the booth.')}</p>
+          <p className="user-body-sm">{t('Pornește locația ca să primești activări de la standurile din jur, cu premiile lor.', 'Turn on location to get activations from the booths around you, with their prizes.')}</p>
           <Gap h={12} />
           <PageButton arrow={false} onClick={turnOn}>{t('Pornește locația', 'Turn on location')}</PageButton>
           <p className="user-caption mt-[10px] text-muted-foreground">{brandNote}</p>
@@ -142,7 +136,6 @@ export function HomeScreen() {
       <div className="flex flex-col gap-[14.5px] px-(--space-gutter)">
         <Action tone="sky" icon={<Users />} title={t('Găsește-ți gașca', 'Find your crew')} body={t('Vezi în ce zonă sunt prietenii tăi și scrie-le, chiar și când nu ai semnal.', 'See which zone your friends are in and message them, even with no signal.')} label={t('Deschide gașca', 'Open crew')} onClick={() => setTab('gasca')} />
         <Action tone="violet" icon={<MapPin />} title={t('Harta festivalului', 'Festival map')} body={t('Zone, standuri și scene, toate într-un loc.', 'Zones, booths and stages, all in one place.')} label={t('Deschide harta', 'Open map')} onClick={() => setTab('map')} />
-        <Action tone="yellow" icon={<Star />} title={t('Punctele tale', 'Your points')} body={t('Vezi câte puncte ai pe brățară și unde le poți cheltui.', 'See how many points are on your wristband and where to spend them.')} label={t('Vezi punctele', 'See points')} onClick={() => setTab('profile')} />
       </div>
     </Phone>
   )

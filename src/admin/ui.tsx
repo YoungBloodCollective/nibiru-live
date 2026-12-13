@@ -213,10 +213,10 @@ export function Slider({ id, label, value, steps, unit, onChange }: { id: string
   )
 }
 
-export function TextArea({ id, label, value, help, maxLength, disabled, aside, onChange }: { id: string; label: string; value: string; help?: ReactNode; maxLength: number; disabled?: boolean; aside?: ReactNode; onChange(v: string): void }) {
+export function TextArea({ id, label, value, help, error, maxLength, disabled, aside, rows = 2, onChange }: { id: string; label: string; value: string; help?: ReactNode; error?: ReactNode; maxLength: number; disabled?: boolean; aside?: ReactNode; rows?: number; onChange(v: string): void }) {
   return (
-    <FieldShell id={id} label={label} aside={aside} help={help}>
-      <textarea id={id} value={value} rows={2} maxLength={maxLength} disabled={disabled} onChange={e => onChange(e.target.value)} className={cx(INPUT, 'h-auto min-h-16 resize-none py-2')} />
+    <FieldShell id={id} label={label} aside={aside} help={help} error={error}>
+      <textarea id={id} value={value} rows={rows} aria-invalid={error ? true : undefined} maxLength={maxLength} disabled={disabled} onChange={e => onChange(e.target.value)} className={cx(INPUT, 'h-auto min-h-16 resize-none py-2')} />
     </FieldShell>
   )
 }
