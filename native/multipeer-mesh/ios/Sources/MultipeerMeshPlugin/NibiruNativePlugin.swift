@@ -95,6 +95,7 @@ public final class ZoneWatch: NSObject, CLLocationManagerDelegate, UNUserNotific
                     await m.add(cond, identifier: id, assuming: .unsatisfied)
                 }
             }
+            await self.syncOfferConditions(m)
             self.listen(m)
         }
     }
@@ -119,6 +120,48 @@ public final class ZoneWatch: NSObject, CLLocationManagerDelegate, UNUserNotific
     func setOffers(_ offers: [[String: Any]]) {
         state["offers"] = offers
         save()
+        guard enabled, manager.authorizationStatus == .authorizedAlways else { return }
+        if #available(iOS 17.0, *) {
+            Task { @MainActor [weak self] in
+                guard let self = self else { return }
+                await self.syncOfferConditions(await self.sharedMonitor())
+            }
+        } else { syncOfferRegions() }
+    }
+
+    private static let offerPrefix = "offer:"
+
+    private var radiusOffers: [String: (CLLocationCoordinate2D, Double)] {
+        let told = state["told"] as? [String] ?? []
+        var out: [String: (CLLocationCoordinate2D, Double)] = [:]
+        for o in state["offers"] as? [[String: Any]] ?? [] {
+            guard o["kind"] as? String == "radius", let id = o["id"] as? String, !told.contains(id), let lat = o["lat"] as? Double, let lon = o["lon"] as? Double else { continue }
+            out[Self.offerPrefix + id] = (CLLocationCoordinate2D(latitude: lat, longitude: lon), max(o["r"] as? Double ?? 100, 100))
+        }
+        return out
+    }
+
+    @available(iOS 17.0, *)
+    @MainActor private func syncOfferConditions(_ m: CLMonitor) async {
+        let want = radiusOffers
+        let have = await m.identifiers.filter { $0.hasPrefix(Self.offerPrefix) }
+        for id in have where want[id] == nil { await m.remove(id) }
+        for (id, (center, r)) in want where !have.contains(id) {
+            await m.add(CLMonitor.CircularGeographicCondition(center: center, radius: r), identifier: id, assuming: .unsatisfied)
+        }
+    }
+
+    private func syncOfferRegions() {
+        guard CLLocationManager.isMonitoringAvailable(for: CLCircularRegion.self) else { return }
+        let want = radiusOffers
+        for r in manager.monitoredRegions where r.identifier.hasPrefix(Self.offerPrefix) && want[r.identifier] == nil { manager.stopMonitoring(for: r) }
+        let have = Set(manager.monitoredRegions.map { $0.identifier })
+        for (id, (center, r)) in want where !have.contains(id) {
+            let region = CLCircularRegion(center: center, radius: min(r, manager.maximumRegionMonitoringDistance), identifier: id)
+            region.notifyOnEntry = true
+            region.notifyOnExit = false
+            manager.startMonitoring(for: region)
+        }
     }
 
     func drain() -> [String: Any] {
@@ -145,6 +188,7 @@ public final class ZoneWatch: NSObject, CLLocationManagerDelegate, UNUserNotific
             region.notifyOnExit = true
             manager.startMonitoring(for: region)
         }
+        syncOfferRegions()
     }
 
     private func finishAuth() {
@@ -163,6 +207,10 @@ public final class ZoneWatch: NSObject, CLLocationManagerDelegate, UNUserNotific
 
     private func record(_ zone: String, _ kind: String, at date: Date) {
         guard enabled else { return }
+        if zone.hasPrefix(Self.offerPrefix) {
+            if kind == "enter" { notifyOffer(String(zone.dropFirst(Self.offerPrefix.count)), at: date.timeIntervalSince1970 * 1000) }
+            return
+        }
         let at = date.timeIntervalSince1970 * 1000
         var events = state["events"] as? [[String: Any]] ?? []
         events.append(["zone": zone, "kind": kind, "at": at])
@@ -172,15 +220,36 @@ public final class ZoneWatch: NSObject, CLLocationManagerDelegate, UNUserNotific
         plugin?.emit("zone", ["zone": zone, "kind": kind, "at": at])
     }
 
+    private func live(_ o: [String: Any], at: Double) -> Bool {
+        guard let id = o["id"] as? String, !(state["told"] as? [String] ?? []).contains(id) else { return false }
+        let until = o["until"] as? Double ?? 0
+        return until == 0 || until > at
+    }
+
     private func notify(zone: String, at: Double) {
-        guard UIApplication.shared.applicationState != .active else { return }
-        var told = state["told"] as? [String] ?? []
-        let offers = (state["offers"] as? [[String: Any]] ?? []).filter { o in
-            guard o["zone"] as? String == zone, let id = o["id"] as? String, !told.contains(id) else { return false }
-            let until = o["until"] as? Double ?? 0
-            return until == 0 || until > at
+        let offers = (state["offers"] as? [[String: Any]] ?? []).filter { live($0, at: at) }
+        let here = offers.first { o in
+            let kind = o["kind"] as? String ?? "zone"
+            return kind == "zone" && o["zone"] as? String == zone
         }
-        guard let o = offers.first, let id = o["id"] as? String else { return }
+        if let o = here ?? offers.first(where: { $0["kind"] as? String == "all" }) { post(o) }
+    }
+
+    private func notifyOffer(_ id: String, at: Double) {
+        guard let o = (state["offers"] as? [[String: Any]] ?? []).first(where: { $0["id"] as? String == id }), live(o, at: at) else { return }
+        post(o)
+        save()
+        if #available(iOS 17.0, *) {
+            Task { @MainActor [weak self] in
+                guard let self = self else { return }
+                await self.syncOfferConditions(await self.sharedMonitor())
+            }
+        } else { syncOfferRegions() }
+    }
+
+    private func post(_ o: [String: Any]) {
+        guard UIApplication.shared.applicationState != .active, let id = o["id"] as? String else { return }
+        var told = state["told"] as? [String] ?? []
         told.append(id)
         state["told"] = Array(told.suffix(100))
         let content = UNMutableNotificationContent()

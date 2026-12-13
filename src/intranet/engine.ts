@@ -5,7 +5,7 @@ import { ageBand, distBand, matchesTarget, offerExpired, PRIZE_MAX, spendBand, t
 import { useIntranet } from './state'
 import { atPlace, distTo, PLACES, STAND, ZONES, zoneOf, type ZoneId } from './zones'
 import { toLatLon } from '../geo/geo'
-import { haptic, HAS_NATIVE, Native, type ZoneAuth } from '../native'
+import { haptic, HAS_NATIVE, Native, type NativeOffer, type ZoneAuth } from '../native'
 import { tNow } from './i18n'
 
 const SID = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('')
@@ -84,6 +84,14 @@ function tick() {
   for (const o of Object.values(st.offers)) {
     if (offerState(o) !== 'active') continue
     const place = PLACES[o.poiId]
+    if (o.audience === 'radius' && me.real && !st.sent[`${o.id}:near`] && eligible(o)) {
+      const d = distTo(me.pos, place ?? STAND)
+      if (d !== null && d <= Math.max(o.radius ?? 100, 100)) {
+        st.markSent(`${o.id}:near`)
+        useStore.getState().showToast(o.prize ? tNow(`${o.brand}: ești lângă ${o.place.ro}. Premii: ${o.prize}`, `${o.brand}: you’re near the ${o.place.en}. Prizes: ${o.prize}`) : tNow(`${o.brand}: ești lângă ${o.place.ro}. Treci pe la stand.`, `${o.brand}: you’re near the ${o.place.en}. Drop by the booth.`))
+        haptic('medium')
+      }
+    }
     if (!place || !atPlace(me.pos, place)) continue
     const dwell = st.addDwell(o.id, o.speed || 1)
     if (dwell < o.minutes * 60) continue
@@ -101,14 +109,22 @@ export function onReturn() {
   void drainNative()
 }
 
-function nativeOffers() {
+export function nativeOffers() {
   const st = useIntranet.getState()
-  if (st.consent !== 'yes' || !st.offersOn || !st.bgZones) return [] as { id: string; zone: string; until: number; title: string; body: string }[]
+  if (st.consent !== 'yes' || !st.offersOn || !st.bgZones) return [] as NativeOffer[]
   const now = Date.now()
   return Object.values(st.offers)
-    .filter(o => !isGeneric() && o.status === 'active' && !offerExpired(o, now) && !st.visits.some(v => v.offerId === o.id))
+    .filter(o => !isGeneric() && o.status === 'active' && !offerExpired(o, now) && !st.visits.some(v => v.offerId === o.id) && !st.sent[`${o.id}:near`])
     .filter(o => matchesTarget({ ...myProfile(now), zone: o.zone, db: 0 }, o))
-    .map(o => ({ id: o.id, zone: o.zone, until: o.until, title: `${o.brand}: ${o.title}`, body: o.prize ? tNow(`Ești lângă ${o.place.ro}. Premii: ${o.prize}`, `You’re near the ${o.place.en}. Prizes: ${o.prize}`).slice(0, 160) : tNow(`Ești lângă ${o.place.ro}. Treci pe la stand.`, `You’re near the ${o.place.en}. Drop by the booth.`) }))
+    .map((o): NativeOffer => {
+      const title = `${o.brand}: ${o.title}`
+      const prize = o.prize ? tNow(` Premii: ${o.prize}`, ` Prizes: ${o.prize}`) : ''
+      if (o.audience === 'all') return { id: o.id, zone: o.zone, until: o.until, kind: 'all', title, body: tNow(`Activare nouă la ${o.place.ro}.`, `New activation at the ${o.place.en}.`) + prize }
+      const body = (o.prize ? tNow(`Ești lângă ${o.place.ro}.`, `You’re near the ${o.place.en}.`) + prize : tNow(`Ești lângă ${o.place.ro}. Treci pe la stand.`, `You’re near the ${o.place.en}. Drop by the booth.`)).slice(0, 160)
+      if (o.audience === 'mine') return { id: o.id, zone: o.zone, until: o.until, kind: 'zone', title, body }
+      const ll = toLatLon((PLACES[o.poiId] ?? STAND).center)
+      return { id: o.id, zone: o.zone, until: o.until, kind: 'radius', lat: ll.lat, lon: ll.lon, r: Math.max(o.radius ?? 100, 100), title, body }
+    })
 }
 
 let lastSync = ''

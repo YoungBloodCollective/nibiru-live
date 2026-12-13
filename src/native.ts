@@ -2,7 +2,7 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 
 export type ZoneAuth = 'always' | 'whenInUse' | 'denied' | 'notDetermined'
 export interface ZoneEvent { zone: string; kind: 'enter' | 'exit'; at: number }
-export interface NativeOffer { id: string; zone: string; title: string; body: string; until: number }
+export interface NativeOffer { id: string; zone: string; title: string; body: string; until: number; kind: 'all' | 'zone' | 'radius'; lat?: number; lon?: number; r?: number }
 
 interface NibiruNativePlugin {
   haptic(o: { kind: 'light' | 'medium' | 'success' | 'warning' }): Promise<void>
