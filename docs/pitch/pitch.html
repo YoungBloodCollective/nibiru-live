@@ -31,17 +31,17 @@ h1 em { font-style: normal; color: var(--pink); }
 .light h1 em { color: #000; background: var(--pink); padding: 0 12px; border-radius: 10px; }
 .lead { font-size: 27px; line-height: 1.4; color: var(--muted); margin-top: 20px; max-width: 1400px; }
 .light .lead { color: var(--paper-muted); }
-.phone { width: 300px; border-radius: 46px; border: 9px solid #1d1d1d; box-shadow: 0 0 0 2px #3a3a3a, 0 30px 80px rgba(255,160,209,.12); overflow: hidden; background: #000; flex-shrink: 0; }
+.phone { width: 300px; border-radius: 46px; border: 9px solid #1d1d1d; outline: 2px solid #3a3a3a; overflow: hidden; background: #000; flex-shrink: 0; }
 .phone img { width: 100%; display: block; }
-.shot { border-radius: 18px; overflow: hidden; border: 1px solid var(--paper-line); box-shadow: 0 24px 70px rgba(0,0,0,.14); background: #fff; }
-.dark .shot { border-color: #333; box-shadow: 0 24px 70px rgba(0,0,0,.6); }
+.shot { border-radius: 18px; overflow: hidden; border: 1px solid #d4d4d4; background: #fff; }
+.dark .shot { border-color: #333; }
 .shot img { width: 100%; display: block; }
 .cap { font-size: 19px; font-weight: 700; color: var(--pink); margin-top: 14px; text-align: center; }
 .light .cap { color: #000; }
 .note { font-size: 16px; color: var(--muted); }
 .light .note { color: var(--paper-muted); }
 .pill { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 10px 22px; font-weight: 800; font-size: 20px; }
-.blob { position: absolute; border-radius: 50%; opacity: .16; z-index: 0; }
+.blob { position: absolute; border-radius: 50%; z-index: 0; }
 .slide > :not(.blob) { position: relative; z-index: 1; }
 .foot { position: absolute !important; }
 .crop { overflow: hidden; }
@@ -63,8 +63,8 @@ ul.dots li::before { content: ''; position: absolute; left: 0; top: 11px; width:
 <body>
 
 <section class="slide dark">
-  <div class="blob" style="width:900px;height:900px;right:-260px;top:-320px;background:var(--violet)"></div>
-  <div class="blob" style="width:520px;height:520px;left:-220px;bottom:-260px;background:var(--pink)"></div>
+  <div class="blob" style="width:900px;height:900px;right:-260px;top:-320px;background:#1b1624"></div>
+  <div class="blob" style="width:520px;height:520px;left:-220px;bottom:-260px;background:#291a21"></div>
   <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Hackathon pitch · 2026</span></div>
   <div class="row" style="flex:1;align-items:center;gap:80px">
     <div class="grow">
@@ -81,7 +81,7 @@ ul.dots li::before { content: ''; position: absolute; left: 0; top: 11px; width:
 </section>
 
 <section class="slide dark">
-  <div class="blob" style="width:700px;height:700px;right:-260px;top:-300px;background:var(--violet)"></div>
+  <div class="blob" style="width:700px;height:700px;right:-260px;top:-300px;background:#1b1624"></div>
   <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Problema</span></div>
   <div class="kicker">01 · Problema</div>
   <h1>100.000 de oameni.<br>Un singur punct slab: <em>comunicarea.</em></h1>
@@ -101,7 +101,7 @@ ul.dots li::before { content: ''; position: absolute; left: 0; top: 11px; width:
 </section>
 
 <section class="slide dark">
-  <div class="blob" style="width:700px;height:700px;right:-260px;top:-300px;background:var(--sky)"></div>
+  <div class="blob" style="width:700px;height:700px;right:-260px;top:-300px;background:#1c2429"></div>
   <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Soluția</span></div>
   <div class="kicker">02 · Soluția</div>
   <h1>O rețea locală a festivalului.<br><em>Fără internet.</em></h1>
@@ -113,12 +113,12 @@ ul.dots li::before { content: ''; position: absolute; left: 0; top: 11px; width:
     <div style="width:70px;display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--pink);font-weight:900">→</div>
     <div class="card grow" style="border-color:var(--pink);background:#1a0f16"><div class="label" style="color:var(--sky)">Pentru sponsori</div><h3>Activări pe date live</h3><p>Cine e lângă stand acum, activări targetate, rezultate imediat.</p></div>
   </div>
-  <p style="font-size:24px;font-weight:700;margin-top:40px">Nu am refăcut harta: Nibiru are deja una bună. Am construit funcțiile care îi lipsesc aplicației.</p>
+  <p style="font-size:24px;font-weight:700;margin-top:40px">Nu am refăcut harta: Nibiru are deja una bună. Am construit funcții care aduc valoare în plus aplicației.</p>
   <div class="foot"><span>Hackathon pitch · 2026</span><b>02</b></div>
 </section>
 
 <section class="slide dark">
-  <div class="blob" style="width:760px;height:760px;right:-300px;top:-320px;background:var(--pink)"></div>
+  <div class="blob" style="width:760px;height:760px;right:-300px;top:-320px;background:#291a21"></div>
   <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Produsul · 1 din 2</span></div>
   <div class="row" style="flex:1;gap:70px;margin-top:20px">
     <div style="width:700px">
@@ -127,23 +127,23 @@ ul.dots li::before { content: ''; position: absolute; left: 0; top: 11px; width:
       <ul class="dots" style="margin-top:34px">
         <li>Îți faci gașca cu un cod sau un QR și vezi în ce zonă e fiecare</li>
         <li>Mesaje pe grup și 1:1, criptate: le văd doar cei din conversație</li>
-        <li>Mesajele trec din telefon în telefon prin rețeaua locală</li>
+        <li>Mesajele trec din telefon în telefon, prin Bluetooth sau prin rețeaua locală</li>
         <li>Notificare sus pe ecran pentru fiecare mesaj nou</li>
         <li>Când apare internetul: sincronizare prin cloud și push cu aplicația închisă</li>
       </ul>
       <div class="row" style="margin-top:44px;gap:14px;align-items:center;font-size:20px;font-weight:800">
         <span class="pill" style="background:var(--pink);color:#000">Telefon</span>
         <span style="color:var(--pink)">⟷</span>
-        <span class="pill" style="border:2px solid var(--sky);color:var(--sky)">Rețeaua locală a festivalului</span>
+        <span class="pill" style="border:2px solid var(--sky);color:var(--sky)">Bluetooth sau rețeaua locală</span>
         <span style="color:var(--pink)">⟷</span>
         <span class="pill" style="background:var(--pink);color:#000">Telefon</span>
       </div>
       <p class="note" style="margin-top:14px;font-size:18px">Fără internet mobil. Fără Wi-Fi cu internet.</p>
     </div>
     <div class="row grow" style="gap:26px;justify-content:flex-end;align-items:flex-start;margin-top:30px">
+      <div><div class="phone" style="width:262px"><img src="img/c-notif.png"></div><div class="cap">Notificare în app cu mesaje</div></div>
       <div><div class="phone" style="width:262px"><img src="img/c-inbox.png"></div><div class="cap">Gașca și mesajele</div></div>
       <div><div class="phone" style="width:262px"><img src="img/c-chat.png"></div><div class="cap">Chat de grup</div></div>
-      <div><div class="phone" style="width:262px"><img src="img/c-banner.png"></div><div class="cap">Mesaj privat, notificat</div></div>
     </div>
   </div>
   <div class="foot"><span>Capturi din aplicația reală</span><b>03</b></div>
@@ -156,7 +156,7 @@ ul.dots li::before { content: ''; position: absolute; left: 0; top: 11px; width:
   <div class="row" style="margin-top:32px;gap:36px;align-items:flex-start;justify-content:center">
     <div style="width:752px">
       <div class="shot crop" style="height:470px"><img src="img/a-live0.png"></div>
-      <div class="cap">1 · Live: câți oameni sunt în zonă, sex și vârstă</div>
+      <div class="cap">1 · Live: câți oameni sunt în zonă și date demografice</div>
     </div>
     <div style="width:752px">
       <div class="shot crop" style="height:470px"><img src="img/a-new.png"></div>
@@ -168,7 +168,7 @@ ul.dots li::before { content: ''; position: absolute; left: 0; top: 11px; width:
 </section>
 
 <section class="slide dark">
-  <div class="blob" style="width:760px;height:760px;right:-300px;top:-320px;background:var(--sky)"></div>
+  <div class="blob" style="width:760px;height:760px;right:-300px;top:-320px;background:#1c2429"></div>
   <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Produsul · 2 din 2</span></div>
   <div class="row" style="flex:1;gap:70px;margin-top:20px">
     <div style="width:640px">
@@ -190,7 +190,7 @@ ul.dots li::before { content: ''; position: absolute; left: 0; top: 11px; width:
 </section>
 
 <section class="slide dark">
-  <div class="blob" style="width:700px;height:700px;right:-260px;top:-300px;background:var(--violet)"></div>
+  <div class="blob" style="width:700px;height:700px;right:-260px;top:-300px;background:#1b1624"></div>
   <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Business</span></div>
   <div class="kicker">04 · Modelul de business</div>
   <h1>Al treilea stream de <em>revenue.</em></h1>
@@ -205,7 +205,7 @@ ul.dots li::before { content: ''; position: absolute; left: 0; top: 11px; width:
       <div class="card" style="padding:34px 38px">
         <div class="label" style="color:var(--sky)">Ce vinde festivalul</div>
         <ul class="dots" style="--c:var(--sky);margin-top:10px">
-          <li>Licență + implementare pentru organizator</li>
+          <li>Licență pentru branduri, vendori și parteneri care rulează campanii și flash events în app, pe date live</li>
           <li>Pachete pentru sponsori: activări targetate și rezultate</li>
           <li>Date anonime și agregate, cu acordul participantului</li>
         </ul>
@@ -217,7 +217,7 @@ ul.dots li::before { content: ''; position: absolute; left: 0; top: 11px; width:
 </section>
 
 <section class="slide dark">
-  <div class="blob" style="width:700px;height:700px;right:-260px;top:-300px;background:var(--yellow)"></div>
+  <div class="blob" style="width:700px;height:700px;right:-260px;top:-300px;background:#282211"></div>
   <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Next steps</span></div>
   <div class="kicker">05 · Next steps</div>
   <h1>Nu e doar un concept. <em>Rulează deja.</em></h1>
@@ -233,8 +233,8 @@ ul.dots li::before { content: ''; position: absolute; left: 0; top: 11px; width:
 </section>
 
 <section class="slide dark">
-  <div class="blob" style="width:900px;height:900px;right:-260px;top:-320px;background:var(--pink)"></div>
-  <div class="blob" style="width:520px;height:520px;left:-220px;bottom:-260px;background:var(--sky)"></div>
+  <div class="blob" style="width:900px;height:900px;right:-260px;top:-320px;background:#291a21"></div>
+  <div class="blob" style="width:520px;height:520px;left:-220px;bottom:-260px;background:#1c2429"></div>
   <div class="top"><span class="brand">Orbita Nibiru</span><span class="sec">Hackathon pitch · 2026</span></div>
   <div class="row" style="flex:1;align-items:center;gap:80px">
     <div class="grow">
