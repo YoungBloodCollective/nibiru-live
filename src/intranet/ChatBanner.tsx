@@ -11,6 +11,13 @@ export function openChat(peer: string | null) {
   st.setCrewView('chat', peer)
 }
 
+export function openPing(p: { peer: string | null; offer?: string }) {
+  if (!p.offer) return openChat(p.peer)
+  useStore.getState().hideChatPing()
+  useStore.getState().setTab('home')
+  useIntranet.getState().openOffer(p.offer)
+}
+
 export function ChatBanner() {
   const ping = useStore(s => s.chatPing)
   const hide = useStore(s => s.hideChatPing)
@@ -32,7 +39,7 @@ export function ChatBanner() {
       className="chat-ping"
       data-testid="chat-ping"
       style={dy < 0 ? { transform: `translateY(${dy}px)`, animation: 'none' } : undefined}
-      onClick={() => { if (!moved.current) openChat(ping.peer) }}
+      onClick={() => { if (!moved.current) openPing(ping) }}
       onTouchStart={e => { from.current = e.touches[0].clientY; moved.current = false }}
       onTouchMove={e => {
         if (from.current === null) return
@@ -44,7 +51,7 @@ export function ChatBanner() {
     >
       <span className="chat-ping-av" style={{ background: ping.color ?? 'var(--pink, #ffa0d1)' }}>{ping.nick.trim().slice(0, 1).toUpperCase() || '?'}</span>
       <span className="chat-ping-body">
-        <span className="chat-ping-top"><b>{ping.nick}</b><small>{ping.peer ? t('Mesaj direct', 'Direct message') : t('Gașca ta', 'Your crew')}</small></span>
+        <span className="chat-ping-top"><b>{ping.nick}</b><small>{ping.tag ?? (ping.peer ? t('Mesaj direct', 'Direct message') : t('Gașca ta', 'Your crew'))}</small></span>
         <span className="chat-ping-text">{ping.text}</span>
       </span>
     </button>

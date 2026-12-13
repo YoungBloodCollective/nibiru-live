@@ -22,7 +22,7 @@ test('activare pe zona The Fool: telefonul din The Fool o vede la „lângă tin
 
   await phone.bringToFront()
   await phone.getByRole('button', { name: 'Acasă' }).click()
-  const poster = phone.getByRole('button', { name: /Concurs la The Fool/ })
+  const poster = phone.getByRole('button', { name: /Concurs la The Fool/ }).and(phone.locator(':not([data-testid=chat-ping])'))
   await expect(poster).toContainText('în zona ta', { timeout: 20_000 })
   await expect(phone.getByRole('heading', { name: /Activări\s*pentru tine/ })).toHaveCount(0)
 })

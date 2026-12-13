@@ -29,7 +29,11 @@ test('telefon la teren: oferta de la admin, premiile pe card, vizita verificată
 
   await phone.bringToFront()
   await phone.getByRole('button', { name: 'Acasă' }).click()
-  const card = phone.getByRole('button', { name: /Meci de padel/ })
+  const ping = phone.getByTestId('chat-ping')
+  await expect(ping).toContainText('Activare nouă')
+  await expect(ping).toContainText('Meci de padel')
+  expect((await ping.boundingBox())!.y).toBeLessThan(120)
+  const card = phone.getByRole('button', { name: /Meci de padel/ }).and(phone.locator(':not([data-testid=chat-ping])'))
   await expect(card).toContainText('Tricou BT și o cafea')
   await card.click()
   await expect(phone.getByText('Premiile le primești de la echipa BT, la stand.')).toBeVisible()

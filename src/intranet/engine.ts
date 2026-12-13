@@ -72,7 +72,11 @@ function onOffer(o: Offer) {
   const fresh = useIntranet.getState().upsertOffer(o)
   if (!fresh || !eligible(o) || !useIntranet.getState().offersOn) return
   void evt({ t: 'received', offer: o.id }, `${o.id}:received`)
-  if (o.rev === 1 && Date.now() - o.sentAt < 120_000) useStore.getState().showToast(`${o.brand}: ${o.title}`)
+  if (o.rev === 1 && Date.now() - o.sentAt < 120_000) pingOffer(o, o.title, tNow('Activare nouă', 'New activation'))
+}
+
+function pingOffer(o: Offer, text: string, tag: string) {
+  useStore.getState().showChatPing({ nick: o.brand, text, peer: null, offer: o.id, tag, color: '#a3d8f4' })
 }
 
 function tick() {
@@ -89,7 +93,7 @@ function tick() {
       const d = distTo(me.pos, place ?? STAND)
       if (d !== null && d <= Math.max(o.radius ?? 100, 100)) {
         st.markSent(`${o.id}:near`)
-        useStore.getState().showToast(o.prize ? tNow(`${o.brand}: ești lângă ${o.place.ro}. Premii: ${o.prize}`, `${o.brand}: you’re near the ${o.place.en}. Prizes: ${o.prize}`) : tNow(`${o.brand}: ești lângă ${o.place.ro}. Treci pe la stand.`, `${o.brand}: you’re near the ${o.place.en}. Drop by the booth.`))
+        pingOffer(o, o.prize ? tNow(`Ești lângă ${o.place.ro}. Premii: ${o.prize}`, `You’re near the ${o.place.en}. Prizes: ${o.prize}`) : tNow(`Ești lângă ${o.place.ro}. Treci pe la stand.`, `You’re near the ${o.place.en}. Drop by the booth.`), tNow('Lângă tine', 'Near you'))
         haptic('medium')
       }
     }
@@ -97,7 +101,7 @@ function tick() {
     const dwell = st.addDwell(o.id, o.speed || 1)
     if (dwell < o.minutes * 60) continue
     st.addVisit({ offerId: o.id, brand: o.brand, title: o.title, place: o.place, zone: o.zone, at: Date.now(), minutes: o.minutes, prize: o.prize, pending: !isOnline(meshLinkCount()) })
-    useStore.getState().showToast(tNow(`Ai fost la ${o.brand}. Premiile le primești la stand.`, `You made it to ${o.brand}. Get your prize at the booth.`))
+    pingOffer(o, tNow('Ai terminat activarea. Premiile le primești la stand.', 'You finished the activation. Get your prize at the booth.'), tNow('Ai fost', 'Visited'))
     haptic('success')
     void evt({ t: 'visit', offer: o.id, min: o.minutes, sid: SID }, `${o.id}:visit`)
   }

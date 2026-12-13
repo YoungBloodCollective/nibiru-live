@@ -6,7 +6,7 @@ import { festivalNow, setDemoClock } from '../data/lineup'
 import { post } from './bus'
 import { sink } from '../data/source'
 
-export interface ChatPing { nick: string; color?: string; text: string; peer: string | null; nonce: number }
+export interface ChatPing { nick: string; color?: string; text: string; peer: string | null; offer?: string; tag?: string; nonce: number }
 
 export type Tab = 'map' | 'now' | 'plan' | 'program' | 'gasca' | 'home' | 'profile'
 
